@@ -48,9 +48,19 @@ void setScoringStreamEnabled(bool enabled) {
   gScoringStreamEnabled.store(enabled, std::memory_order_relaxed);
 }
 
-ScoringStream prepareScoringStream(const CanonicalVfInfo &vf,
-                                   const ParamDB &db, const UarchConfig &cfg) {
+namespace {
+// Shared plan builder. The counters (when requested) are computed from the
+// context produced by the single LICM below, before that context is moved into
+// the layout builder, so the compiler never runs a second hoist and the counted
+// graph is exactly the executed one.
+ScoringStream buildScoringStream(const CanonicalVfInfo &vf, const ParamDB &db,
+                                 const UarchConfig &cfg,
+                                 InstructionCounters *counters, bool *ok) {
   ScoringStream plan;
+  // A refusal or an unrequested/counted-failed walk must never leave the caller
+  // reading an uninitialised validity flag.
+  if (ok != nullptr)
+    *ok = false;
   // Pure configuration gates first. theoreticalLimitMode lets the IDU window
   // grow without a cap, so the number of simultaneously borrowed instructions is
   // not provably bounded; an unbounded window (or an overflowing bound) refuses
@@ -69,6 +79,13 @@ ScoringStream prepareScoringStream(const CanonicalVfInfo &vf,
   // The rewrite is handed over only when LICM actually moved something; an
   // unchanged program stays borrowed, so no canonical node is copied.
   auto hoisted = hoistLoopInvariantContext(vf, stats);
+  if (counters != nullptr) {
+    bool counted = false;
+    *counters =
+        countInstructionCounters(vf, hoisted ? *hoisted : vf.context, &counted);
+    if (ok != nullptr)
+      *ok = counted;
+  }
   // One static layout for both halves: the Engine-facing metadata and the
   // cursor's lowering plan are interned by the same Expander instead of one
   // being built for the metadata and thrown away before the cursor rebuilds it.
@@ -85,6 +102,20 @@ ScoringStream prepareScoringStream(const CanonicalVfInfo &vf,
   }
   plan.slotBound = slotBound;
   return plan;
+}
+} // namespace
+
+ScoringStream prepareScoringStream(const CanonicalVfInfo &vf,
+                                   const ParamDB &db, const UarchConfig &cfg) {
+  return buildScoringStream(vf, db, cfg, nullptr, nullptr);
+}
+
+ScoringStream prepareScoringStreamWithCounters(const CanonicalVfInfo &vf,
+                                               const ParamDB &db,
+                                               const UarchConfig &cfg,
+                                               InstructionCounters *counters,
+                                               bool *ok) {
+  return buildScoringStream(vf, db, cfg, counters, ok);
 }
 
 SimulationResult runScoringStream(ScoringStream &plan, Engine &engine,

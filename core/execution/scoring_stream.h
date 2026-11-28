@@ -2,6 +2,7 @@
 #include <memory>
 
 #include "core/execution/cursor.h"
+#include "core/execution/instruction_counters.h"
 #include "core/execution/prepare.h"
 
 namespace vfsim {
@@ -37,6 +38,17 @@ struct ScoringStream {
 
 ScoringStream prepareScoringStream(const CanonicalVfInfo &, const ParamDB &,
                                    const UarchConfig &);
+
+// Same plan construction, plus the compiler-selection counters derived from the
+// VERY SAME post-LICM context this plan is built from: no second LICM, no
+// dynamic stream pre-scan, and no extra work when counters is null. ok reports
+// whether every trip count resolved without overflow; when it is false the
+// caller must refuse the streamed answer instead of publishing zero counters.
+ScoringStream prepareScoringStreamWithCounters(const CanonicalVfInfo &,
+                                               const ParamDB &,
+                                               const UarchConfig &,
+                                               InstructionCounters *counters,
+                                               bool *ok = nullptr);
 
 // Slot bound implied by the queue configuration: every structure that can hold
 // a borrowed streamed instruction contributes its capacity. theoreticalLimitMode
