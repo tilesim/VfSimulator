@@ -24,13 +24,17 @@ struct ScoringStream {
   int64_t eventCount = -1;
   int64_t fetched = 0;
   int64_t prefetches = 0;
-  // Non-empty when this shape cannot be streamed at all (cursor decline, or a
-  // configuration whose in-flight window is not provably bounded): the caller
-  // must run the eager path for this program.
+  // Non-empty when this shape cannot be streamed at all (a cursor decline,
+  // i.e. a program the on-demand lowering cannot cover): the caller must run the
+  // eager path for this program. Resource configuration never declines: a
+  // window without a fixed cap streams through the on-demand pool instead.
   const char *declineReason = "";
   // Upper bound on simultaneous in-flight stream slots, derived from the queue
-  // configuration. The Engine enforces it (a breach means the bound is wrong,
-  // not that the program is unsupported).
+  // configuration, or 0 when the configuration has no representable fixed bound
+  // (theoretical limit mode lifts the IDU window cap, and window + width*delay
+  // can exceed int32). The Engine enforces a positive bound (a breach means the
+  // bound is wrong, not that the program is unsupported) and grows or reuses the
+  // pool on demand when there is none.
   int32_t slotBound = 0;
   // Diagnostic lowering split, filled only when VFSIM_PROFILE_LOWERING is on.
   LoweringProfile loweringProfile;
@@ -51,9 +55,11 @@ ScoringStream prepareScoringStreamWithCounters(const CanonicalVfInfo &,
                                                bool *ok = nullptr);
 
 // Slot bound implied by the queue configuration: every structure that can hold
-// a borrowed streamed instruction contributes its capacity. theoreticalLimitMode
-// removes the IDU window cap (and with it the bound), so that configuration is
-// refused instead of run unbounded.
+// a borrowed streamed instruction contributes its capacity. Returns 0 when the
+// configuration has no fixed bound to enforce: theoreticalLimitMode removes the
+// IDU window cap (IDU::canAccept ignores iduWindowWidth there), and the
+// window + width*delay arithmetic can exceed int32. 0 is not a refusal; it tells
+// the Engine to let the pool follow the real in-flight set instead of reserving.
 int32_t scoringStreamSlotBound(const UarchConfig &);
 
 // Attaches the on-demand provider to an Engine constructed from

@@ -9,7 +9,7 @@ namespace vfsim {
 class Engine {
 public:
   Engine(const PreparedProgram &, const UarchConfig &, const ParamDB &);
-  // Internal scoring-only bounded provider; default remains full eager.
+  // Internal scoring-only provider; default remains full eager.
   //
   // A streamed Engine is single-run by construction: the provider is detached
   // when that run ends, so a second run cannot be served. Two misuse cases are
@@ -17,6 +17,15 @@ public:
   //   * a program whose instructions were materialised (the stream never reads
   //     them), and
   //   * a second run on the same Engine (run() throws before touching a queue).
+  //
+  // maxSlots is the fixed number of simultaneously borrowed slots the caller
+  // derived from its queue configuration (0 = no fixed cap). With a fixed cap
+  // the pool is a safety net: exceeding it means that derivation is wrong and
+  // throws. Without one (theoretical limit mode, or a window whose bound is not
+  // representable) the pool simply follows the real in-flight set: it grows by
+  // the slots the IDU window actually borrows and hands released slots back, so
+  // an uncapped window is never reserved up front and no fetch or dispatch
+  // throttling is added to keep it small.
   void useInstructionStream(IFU::DoneFn done, IFU::FetchIntoFn fetch,
                             int32_t operandBlockSize = 0,
                             int32_t maxSlots = 0,
@@ -55,6 +64,12 @@ public:
   // they are state of the run, not of the provider.
   int64_t streamIssuedInstructions() const { return streamIssued_; }
   int64_t streamLiveValueHighWater() const { return streamLiveValueHighWater_; }
+  // Peak number of simultaneously borrowed stream slots, i.e. the size the pool
+  // had to grow to. The pool only ever grows when every existing slot is in
+  // flight, so this equals the pool capacity: a bounded configuration proves
+  // slot reuse by staying below its slot bound, and an uncapped window shows
+  // exactly the in-flight set it really borrowed.
+  int64_t streamSlotHighWater() const { return streamSlotHighWater_; }
 
 private:
   void reclaimStreamArena();
@@ -94,6 +109,7 @@ private:
   // Read by the compiler-side scoring entry after the run; kept across detach.
   int64_t streamIssued_ = 0;
   int64_t streamLiveValueHighWater_ = 0;
+  int64_t streamSlotHighWater_ = 0;
   std::deque<size_t> streamInFlight_;
   DynamicInst *acquireStreamSlot();
   // Returns the slot that was just acquired (the FIFO tail) to the free list.

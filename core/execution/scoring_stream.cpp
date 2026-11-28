@@ -17,6 +17,13 @@ std::atomic<bool> gScoringStreamEnabled{false};
 } // namespace
 
 int32_t scoringStreamSlotBound(const UarchConfig &cfg) {
+  // theoreticalLimitMode lifts the IDU window cap: IDU::canAccept accepts while
+  // the mode is on, so the number of simultaneously borrowed slots is the whole
+  // dynamic stream and there is no fixed bound to enforce. 0 tells the Engine to
+  // grow the pool with the actual in-flight set and reuse released slots, which
+  // keeps the streamed schedule identical without reserving an infinite window.
+  if (cfg.theoreticalLimitMode)
+    return 0;
   // In-flight borrowed instructions live in: the slot being fetched (1), the IDU
   // window, the store/load queues, the exq, and the per-port issue inflight caps.
   // Live borrowed slots are exactly: the slot being fetched (1), the IDU
@@ -61,20 +68,13 @@ ScoringStream buildScoringStream(const CanonicalVfInfo &vf, const ParamDB &db,
   // reading an uninitialised validity flag.
   if (ok != nullptr)
     *ok = false;
-  // Pure configuration gates first. theoreticalLimitMode lets the IDU window
-  // grow without a cap, so the number of simultaneously borrowed instructions is
-  // not provably bounded; an unbounded window (or an overflowing bound) refuses
-  // the streamed path. Both checks read the resolved configuration only, so they
-  // run before any static layout or cursor is built and a refusal costs nothing.
-  if (cfg.theoreticalLimitMode) {
-    plan.declineReason = "theoretical-limit-mode-unbounded";
-    return plan;
-  }
+  // The slot budget is a configuration-only question and never refuses the
+  // streamed path: a positive bound is enforced by the Engine, and 0 means the
+  // configuration has no representable fixed cap (theoretical limit mode, or an
+  // overflowing window + width*delay), in which case the Engine lets the pool
+  // follow the real in-flight set. Nothing is reserved up front either way, so
+  // this is read before any static layout is built.
   const int32_t slotBound = scoringStreamSlotBound(cfg);
-  if (slotBound <= 0) {
-    plan.declineReason = "stream-slot-bound-unavailable";
-    return plan;
-  }
   CompilerOptimizationStats stats;
   // The rewrite is handed over only when LICM actually moved something; an
   // unchanged program stays borrowed, so no canonical node is copied.

@@ -4,6 +4,7 @@
 #include "core/execution/engine.h"
 #include "api/common/instruction_catalog.h"
 #include <algorithm>
+#include <cassert>
 #include <limits>
 #include <memory>
 namespace vfsim {
@@ -84,18 +85,29 @@ DynamicInst *Engine::acquireStreamSlot() {
     index = streamFreeSlots_.back();
     streamFreeSlots_.pop_back();
   } else {
+    // Nothing to reuse: the pool follows the real in-flight set and grows by
+    // exactly this one slot. An uncapped window therefore never reserves its
+    // (unrepresentable) size up front; it pays for the slots it actually
+    // borrows and gets them back through the free list on release.
     streamSlots_.push_back(std::make_unique<DynamicInst>());
     index = streamSlots_.size() - 1;
   }
   if (streamMaxSlots_ > 0 && index >= static_cast<size_t>(streamMaxSlots_))
     throw std::runtime_error("stream slot pool exceeded numeric id bound");
   streamInFlight_.push_back(index);
+  if (static_cast<int64_t>(streamInFlight_.size()) > streamSlotHighWater_)
+    streamSlotHighWater_ = static_cast<int64_t>(streamInFlight_.size());
   lastAcquiredStreamSlot_ = index;
   DynamicInst *slot = streamSlots_[index].get();
-  if (streamOperandBlockSize_ > 0)
-    slot->srcIdBase =
-        static_cast<int32_t>(index) * streamOperandBlockSize_;
-  else
+  if (streamOperandBlockSize_ > 0) {
+    // Every slot owns an int32 block of operand ids. A pool that grew past that
+    // range would wrap the base and alias another slot's operands, so refuse
+    // instead of handing out a colliding id space.
+    const int64_t base = static_cast<int64_t>(index) * streamOperandBlockSize_;
+    if (base > std::numeric_limits<int32_t>::max())
+      throw std::runtime_error("stream slot operand id block exceeds int32");
+    slot->srcIdBase = static_cast<int32_t>(base);
+  } else
     slot->srcIdBase = -1;
   slot->dstIdBase = -1;
   return slot;
@@ -120,11 +132,32 @@ void Engine::returnStreamSlotTail() {
 void Engine::reclaimStreamArena() {
   if (streamInFlight_.empty())
     return;
+  // A slot is still borrowed while its instruction sits in the IDU window or in
+  // the post-dispatch delay line; after admit() the Engine only keeps Uop copies,
+  // so nothing references the slot any more. Both queues are FIFO in stream
+  // order (the cursor numbers events monotonically, the IDU accepts at the tail
+  // and dispatches from the head, and pipe_ is appended in dispatch order), so
+  // the oldest borrowed slot is the smaller of the two heads. Reading them costs
+  // O(1); scanning the whole window on every acquire attempt was quadratic once
+  // the window grows with the program (theoretical limit mode pulls the entire
+  // stream in one cycle).
+  const auto &window = idu_.borrowedWindow();
   int64_t minSeq = std::numeric_limits<int64_t>::max();
-  for (const auto *inst : idu_.borrowedWindow())
-    minSeq = std::min(minSeq, inst->streamSeq);
+  if (!window.empty())
+    minSeq = window.front()->streamSeq;
+  if (!pipe_.empty())
+    minSeq = std::min(minSeq, pipe_.front().second->streamSeq);
+#ifndef NDEBUG
+  // Assert builds keep the previous full scan as an oracle for that FIFO
+  // invariant: a provider handing out unordered streamSeq values must fail here
+  // instead of releasing a slot that is still referenced.
+  int64_t scanned = std::numeric_limits<int64_t>::max();
+  for (const auto *inst : window)
+    scanned = std::min(scanned, inst->streamSeq);
   for (const auto &[cycle, inst] : pipe_)
-    minSeq = std::min(minSeq, inst->streamSeq);
+    scanned = std::min(scanned, inst->streamSeq);
+  assert(scanned == minSeq);
+#endif
   while (!streamInFlight_.empty()) {
     const size_t index = streamInFlight_.front();
     if (streamSlots_[index]->streamSeq >= minSeq)
