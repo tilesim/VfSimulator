@@ -39,32 +39,40 @@ void LoopControl::initTopBlockNestedStarts(int64_t topBlockId,
   const auto it = topBlockLoopBounds_.find(static_cast<int>(topBlockId));
   const std::vector<int64_t> &bounds =
       it == topBlockLoopBounds_.end() ? std::vector<int64_t>{} : it->second;
-  const int64_t depth = static_cast<int64_t>(bounds.size());
-  if (depth <= 0)
+  if (bounds.empty())
     return;
 
   setTopBlockVloop(topBlockId, topVloopStart);
-  if (depth >= 1) {
-    const auto key0 = makeKey(topBlockId, "loop0", {});
-    vloopStart_[key0] = topVloopStart;
-    bodyOpenTime_[key0] = topVloopStart + vloopToDispatchDelay_;
-    if (traceRecordsEnabled_)
-      pushTrace({topBlockId, "loop0", {}, topVloopStart});
-  }
-  if (depth >= 2 && bounds[0] > 0) {
-    const auto key1 = makeKey(topBlockId, "loop1", {0});
-    vloopStart_[key1] = topVloopStart + nestedVloopInitialStartGap_;
-    bodyOpenTime_[key1] = vloopStart_[key1] + vloopToDispatchDelay_;
-    if (traceRecordsEnabled_)
-      pushTrace({topBlockId, "loop1", {0}, vloopStart_[key1]});
-  }
-  if (depth >= 3 && bounds[0] > 0 && bounds[1] > 0) {
-    const auto key2 = makeKey(topBlockId, "loop2", {0, 0});
-    vloopStart_[key2] = topVloopStart + 2 * nestedVloopInitialStartGap_;
-    bodyOpenTime_[key2] = vloopStart_[key2] + vloopToDispatchDelay_;
-    if (traceRecordsEnabled_)
-      pushTrace({topBlockId, "loop2", {0, 0}, vloopStart_[key2]});
-  }
+  // Depth 1..3 reproduce the historical wiring exactly (loop0 at the top block
+  // start, loop1/loop2 one initial start gap apart). Deeper levels use the same
+  // rule instead of never being opened, which used to leave every instruction of
+  // a >=4-deep nest blocked forever in canDispatch.
+  openNestedChain(topBlockId, {}, topVloopStart, 0, bounds);
+}
+
+// Opens the block of nesting `level` identified by `iters` (one iteration
+// number per enclosing level, outermost first) and then the first block of
+// every deeper level, each one nested_vloop_initial_start_gap after its parent.
+// A level is only entered when the loop owning the enclosing block has
+// iterations, matching the Expander, which never expands a zero-trip body.
+void LoopControl::openNestedChain(int64_t topBlockId,
+                                  std::vector<int64_t> iters,
+                                  int64_t startCycle, int64_t level,
+                                  const std::vector<int64_t> &bounds) {
+  const std::string loopId = "loop" + std::to_string(level);
+  const SchedulingKey key = makeKey(topBlockId, loopId, iters);
+  vloopStart_[key] = startCycle;
+  bodyOpenTime_[key] = startCycle + vloopToDispatchDelay_;
+  if (traceRecordsEnabled_)
+    pushTrace({topBlockId, loopId, iters, startCycle});
+
+  if (level + 1 >= static_cast<int64_t>(bounds.size()))
+    return;
+  if (bounds[static_cast<size_t>(level)] <= 0)
+    return;
+  iters.push_back(0);
+  openNestedChain(topBlockId, std::move(iters),
+                  startCycle + nestedVloopInitialStartGap_, level + 1, bounds);
 }
 
 
@@ -268,86 +276,42 @@ void LoopControl::triggerNextVloops(const DynamicInst &inst, int64_t cycle) {
     return;
 
   const auto &iterStack = inst.iterStack;
-  if (depth == 1)
-    return;
-
-  if (depth == 2) {
-    if (std::find(inst.blockEndLevels.begin(), inst.blockEndLevels.end(), 1) !=
-            inst.blockEndLevels.end() &&
-        iterStack.size() >= 1) {
-      const int64_t i = iterStack[0];
-      const int64_t I = bounds[0];
-      const auto curKey = makeKey(topBlockId, "loop1", {i});
-      const int64_t endCy =
-          lastDispatchTime_.count(curKey) ? lastDispatchTime_[curKey] : cycle;
-      if (i + 1 < I) {
-        const int64_t prevStart =
-            vloopStart_.count(curKey) ? vloopStart_[curKey] : endCy;
-        const int64_t nextStart =
-            std::max<int64_t>(endCy, prevStart + loop1MinFeedbackGap_);
-        const auto nextKey = makeKey(topBlockId, "loop1", {i + 1});
-        vloopStart_[nextKey] = nextStart;
-        bodyOpenTime_[nextKey] = nextStart + vloopToDispatchDelay_;
-        if (traceRecordsEnabled_)
-          pushTrace(
-            VloopTraceRecord{topBlockId, "loop1", {i + 1}, nextStart});
-      }
+  // Every level the instruction belongs to opens its next sibling the same way
+  // the historical depth-2/depth-3 cases did: the level-1 sibling keeps the
+  // loop1 feedback gap, deeper levels start at the last dispatch of the closing
+  // block, and a newly opened block opens its own descendant chain. This is the
+  // general form of the 1/2/3 level wiring; depth 1 has no nested block to
+  // advance and is therefore a no-op.
+  for (int64_t level = 1; level < depth; ++level) {
+    const bool closed =
+        std::find(inst.blockEndLevels.begin(), inst.blockEndLevels.end(),
+                  level) != inst.blockEndLevels.end();
+    if (!closed)
+      continue;
+    if (static_cast<int64_t>(iterStack.size()) < level)
+      continue;
+    const size_t coordinate = static_cast<size_t>(level - 1);
+    if (coordinate >= bounds.size())
+      continue;
+    const int64_t iteration = iterStack[coordinate];
+    if (iteration + 1 >= bounds[coordinate])
+      continue;
+    std::vector<int64_t> current(iterStack.begin(),
+                                 iterStack.begin() + level);
+    std::vector<int64_t> next = current;
+    next[coordinate] = iteration + 1;
+    const SchedulingKey currentKey =
+        makeKey(topBlockId, "loop" + std::to_string(level), current);
+    const int64_t endCy =
+        lastDispatchTime_.count(currentKey) ? lastDispatchTime_[currentKey]
+                                            : cycle;
+    int64_t nextStart = endCy;
+    if (level == 1) {
+      const int64_t prevStart =
+          vloopStart_.count(currentKey) ? vloopStart_[currentKey] : endCy;
+      nextStart = std::max<int64_t>(endCy, prevStart + loop1MinFeedbackGap_);
     }
-    return;
-  }
-
-  if (depth == 3) {
-    if (std::find(inst.blockEndLevels.begin(), inst.blockEndLevels.end(), 2) !=
-            inst.blockEndLevels.end() &&
-        iterStack.size() >= 2) {
-      const int64_t i = iterStack[0];
-      const int64_t j = iterStack[1];
-      const int64_t M = bounds[1];
-      const auto curKey = makeKey(topBlockId, "loop2", {i, j});
-      const int64_t endCy =
-          lastDispatchTime_.count(curKey) ? lastDispatchTime_[curKey] : cycle;
-      if (j + 1 < M) {
-        const auto nextKey = makeKey(topBlockId, "loop2", {i, j + 1});
-        vloopStart_[nextKey] = endCy;
-        bodyOpenTime_[nextKey] = endCy + vloopToDispatchDelay_;
-        if (traceRecordsEnabled_)
-          pushTrace(
-            VloopTraceRecord{topBlockId, "loop2", {i, j + 1}, endCy});
-      }
-    }
-
-    if (std::find(inst.blockEndLevels.begin(), inst.blockEndLevels.end(), 1) !=
-            inst.blockEndLevels.end() &&
-        iterStack.size() >= 1) {
-      const int64_t i = iterStack[0];
-      const int64_t K = bounds[0];
-      const int64_t M = bounds[1];
-      const auto curKey = makeKey(topBlockId, "loop1", {i});
-      const int64_t endCy =
-          lastDispatchTime_.count(curKey) ? lastDispatchTime_[curKey] : cycle;
-      if (i + 1 < K) {
-        const int64_t prevStart =
-            vloopStart_.count(curKey) ? vloopStart_[curKey] : endCy;
-        const int64_t nextLoop1Start =
-            std::max<int64_t>(endCy, prevStart + loop1MinFeedbackGap_);
-        vloopStart_[makeKey(topBlockId, "loop1", {i + 1})] = nextLoop1Start;
-        bodyOpenTime_[makeKey(topBlockId, "loop1", {i + 1})] =
-            nextLoop1Start + vloopToDispatchDelay_;
-        if (traceRecordsEnabled_)
-          pushTrace(
-            VloopTraceRecord{topBlockId, "loop1", {i + 1}, nextLoop1Start});
-        if (M > 0) {
-          const int64_t childStart =
-              nextLoop1Start + nestedVloopInitialStartGap_;
-          vloopStart_[makeKey(topBlockId, "loop2", {i + 1, 0})] = childStart;
-          bodyOpenTime_[makeKey(topBlockId, "loop2", {i + 1, 0})] =
-              childStart + vloopToDispatchDelay_;
-          if (traceRecordsEnabled_)
-            pushTrace(
-              VloopTraceRecord{topBlockId, "loop2", {i + 1, 0}, childStart});
-        }
-      }
-    }
+    openNestedChain(topBlockId, std::move(next), nextStart, level, bounds);
   }
 }
 

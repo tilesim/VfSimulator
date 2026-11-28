@@ -57,6 +57,15 @@ private:
   std::optional<int64_t> nextNonemptyTopBlock(int64_t start) const;
   void setTopBlockVloop(int64_t topBlockId, int64_t startCycle);
   void initTopBlockNestedStarts(int64_t topBlockId, int64_t topVloopStart);
+  // Opens the block of nesting `level` identified by `iters` (one iteration
+  // number per enclosing level, outermost first) and the first block of every
+  // deeper level, each one nested_vloop_initial_start_gap after its parent.
+  // Levels 0..2 reproduce the historical three-level wiring; deeper levels use
+  // the same rule (they were never opened before, so every instruction of a
+  // >=4-deep nest stayed blocked in canDispatch).
+  void openNestedChain(int64_t topBlockId, std::vector<int64_t> iters,
+                       int64_t startCycle, int64_t level,
+                       const std::vector<int64_t> &bounds);
 
   SchedulingKey keyFromNormalized(const std::string &text) const;
   SchedulingKey makeKey(int64_t topBlockId, const std::string &loopId,
