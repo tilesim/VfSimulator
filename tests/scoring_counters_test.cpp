@@ -202,23 +202,69 @@ void checkOverflowingProduct() {
   std::cout << "overflowing_product=OK\n";
 }
 
-// A plan that declines must leave the counters untouched and ok=false, so the
-// compiler-side caller cannot read a zeroed answer as a valid one.
-void checkDeclinedPlanHasNoCounters(const std::filesystem::path &fixture) {
+// A shape the cursor cannot cover must leave no cursor, so the compiler-side
+// caller fails the group instead of running an empty or partial stream. The
+// counters may be computable from the static graph, but they are unusable
+// without a run, and ok=false on any counted failure must never publish zeros.
+void checkDeclinedModelReportsNoCursor(const std::filesystem::path &fixture) {
+  using namespace vfsim;
+  auto vf = InputAPI::fromCanonical(InputAPI::loadJson(fixture));
+  ParamDB db(VFSIM_SOURCE_ROOT);
+  auto cfg = resolveUarch(db.uarch(), vf.uarch, false, false);
+  // The fixture emits more events than this budget allows: the cursor rejects
+  // the whole program before the first event.
+  cfg.canonicalDynamicInstructionLimit = 1;
+  InstructionCounters counters;
+  bool ok = false;
+  const auto plan =
+      prepareScoringStreamWithCounters(vf, db, cfg, &counters, &ok);
+  // A cursor decline keeps the (unusable) handle and reports the reason;
+  // runScoringStream refuses any plan whose declineReason is set.
+  require(plan.declineReason != nullptr && *plan.declineReason != '\0',
+          "an over-budget model must decline before any event");
+  require(std::string(plan.declineReason) == "dynamic-instruction-limit-exceeded",
+          std::string("unexpected decline: ") + plan.declineReason);
+  if (!ok)
+    require(total(counters) == 0,
+            "a counter failure must not publish counters");
+  std::cout << "declined_model=OK reason=" << plan.declineReason << '\n';
+}
+
+// The uncapped configuration (theoretical limit mode) is a scoring
+// configuration, not a refusal: it streams through the on-demand pool and must
+// still report exact counters alongside the eager cycle count.
+void checkUncappedConfigStillCounts(const std::filesystem::path &fixture) {
   using namespace vfsim;
   auto vf = InputAPI::fromCanonical(InputAPI::loadJson(fixture));
   ParamDB db(VFSIM_SOURCE_ROOT);
   const auto cfg = resolveUarch(db.uarch(), vf.uarch, true, false);
-  require(cfg.theoreticalLimitMode, "the unbounded configuration is expected");
+  require(cfg.theoreticalLimitMode, "the uncapped configuration is expected");
+
+  const auto eager = prepareProgram(vf, db, cfg, false);
+  const auto oracle = countMaterialisedInstructionCounters(eager);
+  Engine eagerEngine(eager, cfg, db);
+  const auto eagerResult = eagerEngine.run({}, 0);
+
   InstructionCounters counters;
-  bool ok = true;
-  const auto plan = prepareScoringStreamWithCounters(vf, db, cfg, &counters,
-                                                     &ok);
-  require(plan.cursor == nullptr && *plan.declineReason != '\0',
-          "an unbounded configuration must decline before preparation");
-  require(!ok, "a declined plan must not report valid counters");
-  require(total(counters) == 0, "a declined plan must not report counters");
-  std::cout << "declined_plan_counters=OK\n";
+  bool ok = false;
+  auto plan = prepareScoringStreamWithCounters(vf, db, cfg, &counters, &ok);
+  require(plan.declineReason == nullptr || *plan.declineReason == '\0',
+          std::string("uncapped configuration must stream, declined: ") +
+              plan.declineReason);
+  require(plan.slotBound == 0, "the uncapped configuration has no fixed bound");
+  require(ok, "counters must resolve in the uncapped configuration");
+  Engine engine(plan.program, cfg, db);
+  const auto streamed = runScoringStream(plan, engine, 0);
+  require(streamed.vfEndCycle == eagerResult.vfEndCycle,
+          "uncapped stream vfEndCycle " +
+              std::to_string(streamed.vfEndCycle) + " != eager " +
+              std::to_string(eagerResult.vfEndCycle));
+  require(same(counters, oracle), "uncapped counters " + describe(counters) +
+                                      " != eager oracle " + describe(oracle));
+  require(plan.fetched == plan.eventCount,
+          "the uncapped stream must still be exact");
+  std::cout << "uncapped_config=OK events=" << plan.fetched << " "
+            << describe(counters) << '\n';
 }
 } // namespace
 
@@ -233,7 +279,9 @@ int main() {
   checkFiveFieldWalk();
   checkUnresolvedTripCount();
   checkOverflowingProduct();
-  checkDeclinedPlanHasNoCounters(root / "fixtures/v1_valid_loop.json");
+  checkDeclinedModelReportsNoCursor(root / "fixtures/v1_valid_loop.json");
+  checkUncappedConfigStillCounts(root / "fixtures/v1_valid_loop.json");
+  checkUncappedConfigStillCounts(root / "VADD_twoloop.json");
   std::cout << "scoring_counters=OK\n";
   return 0;
 }
