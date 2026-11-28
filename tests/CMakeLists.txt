@@ -36,3 +36,11 @@ vfsim_add_cli_stream_case(refused_explicit_out_dir 1 "scoringStream=refused:expl
 add_test(NAME vfsim_cli_help_documents_switch COMMAND ${vfsim_cli} --help)
 set_tests_properties(vfsim_cli_help_documents_switch PROPERTIES
   PASS_REGULAR_EXPRESSION "VFSIM_SCORING_STREAM=1")
+
+# Deep loop-nesting regression for the streamed lifetime plan. Kept as its own
+# target (not inside the foreach list above) so a concurrent stream patch can
+# add its own test entry without sharing this line; both are independent
+# append-only hunks at the end of the file.
+add_executable(vfsim_deep_loop_stream_test deep_loop_stream_test.cpp)
+target_link_libraries(vfsim_deep_loop_stream_test PRIVATE vfsim::native_core)
+add_test(NAME vfsim_deep_loop_stream_test COMMAND vfsim_deep_loop_stream_test)
