@@ -28,9 +28,9 @@
 // Cost model (why the shape walk is allocation free):
 //
 //   * every static instruction publishes its operands as dense value slots into
-//     the plan's two contiguous stores and its loop path inline, so building the
-//     shape performs no per-instruction heap allocation and publishing the plan
-//     copies nothing;
+//     the plan's two contiguous stores and its loop path as a range in the
+//     plan's flat loop-path store, so building the shape performs no
+//     per-instruction heap allocation and publishing the plan copies nothing;
 //   * the binding distance is derived with generation-stamped dense arrays over
 //     the same slots instead of one hash set per loop;
 //   * identity equality is integer equality over interned ids, and a program
@@ -58,8 +58,11 @@ namespace vfsim {
 namespace cursor_lifetime {
 namespace {
 
-constexpr int kMaxLoopDepth =
-    static_cast<int>(StaticInstructionInfo::kMaxLoopDepth);
+// Upper bound on the abstract event stream: the representative classes of all
+// enclosing loops are composed into one cross product, so this caps the memory
+// of the plan's event, coordinate and flag stores. It is a resource boundary,
+// not a depth limit: a shape whose cross product exceeds it declines with
+// "abstract-event-cap" instead of silently changing the lifetime bits.
 constexpr size_t kMaxAbstractEvents = 200000;
 // Largest binding distance a straight-line canonical body can produce; a larger
 // value means the analysis cannot derive the serving definition and must
@@ -141,12 +144,15 @@ constexpr IdentityId kNoIdentity = std::numeric_limits<IdentityId>::max();
 // frame, by "@<loopId>=<tag>". No value id or loop id contains '@' and loop ids
 // are unique (checked once per plan), so (value slot, frame stack) is a faithful
 // stand-in for the exact name string: the string is never built.
+// Tuple identity key: one value slot plus a view of one frame stack. A lookup
+// may point the view at the builder's live frame array (read only during the
+// call); a key stored in the interner points into the builder's append-only
+// frame arena instead, whose references stay stable, so a stored key is never
+// aliased by a later stack state.
 struct IdentityKey {
   int32_t slot = -1;
-  uint8_t depth = 0;
-  int32_t loop[kMaxLoopDepth];
-  int32_t rep[kMaxLoopDepth];
-  int32_t lane[kMaxLoopDepth];
+  uint32_t depth = 0;
+  const FrameKey *frames = nullptr;
 };
 
 struct IdentityKeyHash {
@@ -158,10 +164,10 @@ struct IdentityKeyHash {
     };
     mix(key.slot);
     mix(key.depth);
-    for (uint8_t index = 0; index < key.depth; ++index) {
-      mix(key.loop[index]);
-      mix(key.rep[index]);
-      mix(key.lane[index]);
+    for (uint32_t index = 0; index < key.depth; ++index) {
+      mix(key.frames[index].loop);
+      mix(key.frames[index].rep);
+      mix(key.frames[index].lane);
     }
     return hash;
   }
@@ -171,20 +177,23 @@ struct IdentityKeyEq {
   bool operator()(const IdentityKey &a, const IdentityKey &b) const {
     if (a.slot != b.slot || a.depth != b.depth)
       return false;
-    for (uint8_t index = 0; index < a.depth; ++index)
-      if (a.loop[index] != b.loop[index] || a.rep[index] != b.rep[index] ||
-          a.lane[index] != b.lane[index])
+    for (uint32_t index = 0; index < a.depth; ++index)
+      if (a.frames[index].loop != b.frames[index].loop ||
+          a.frames[index].rep != b.frames[index].rep ||
+          a.frames[index].lane != b.frames[index].lane)
         return false;
     return true;
   }
 };
 
-// One abstract event of the walk: inline frame stack plus offsets into the
-// builder's contiguous operand store. No per-event container is allocated.
+// One abstract event of the walk: a range of the plan's flat representative-
+// coordinate pool plus offsets into the builder's contiguous operand store. No
+// per-event container is allocated and the depth is whatever the program shape
+// needs.
 struct EventRecord {
   int32_t instruction = -1;
-  uint8_t depth = 0;
-  FrameKey frames[kMaxLoopDepth];
+  uint32_t depth = 0;
+  uint32_t frameOffset = 0;
   uint32_t srcOffset = 0;
   uint32_t dstOffset = 0;
 };
@@ -279,6 +288,11 @@ class Builder {
     std::vector<NodeShape> root;
     if (!buildSequence(context_, 0, root, why))
       return std::nullopt;
+    // The shape walk has finished, so the structural loop depth is known: the
+    // walk's frame array (and every interner key view pointing into it) is sized
+    // once here and never grows during the abstract walk.
+    frames_.assign(static_cast<size_t>(std::max(maxLoopDepth_, 1)), FrameKey{});
+    plan_.maxLoopDepth_ = static_cast<size_t>(maxLoopDepth_);
     plan_.valueSlotCount_ = bindings_.size();
     plan_.allExact_ = allLoopsExact_;
     for (size_t index = 0; index < plan_.instructions_.size(); ++index)
@@ -369,9 +383,15 @@ class Builder {
         plan_.instructions_.emplace_back();
         StaticInstructionInfo &info = plan_.instructions_.back();
         info.instructionId = instruction->instructionId;
-        info.loopPathDepth = static_cast<uint8_t>(loopPath_.size());
-        for (size_t frame = 0; frame < loopPath_.size(); ++frame)
-          info.loopPath[frame] = loopPath_[frame];
+        if (plan_.loopPaths_.size() + loopPath_.size() >
+            static_cast<size_t>(std::numeric_limits<uint32_t>::max())) {
+          why = "loop-path-store-overflow";
+          return false;
+        }
+        info.loopPathOffset = static_cast<uint32_t>(plan_.loopPaths_.size());
+        info.loopPathDepth = static_cast<uint32_t>(loopPath_.size());
+        for (const int32_t frame : loopPath_)
+          plan_.loopPaths_.push_back(frame);
         info.srcOffset = static_cast<uint32_t>(plan_.srcSlots_.size());
         for (const auto &operand : instruction->inputs)
           plan_.srcSlots_.push_back(slotOf(operand.valueId));
@@ -396,10 +416,11 @@ class Builder {
         why = "null-loop-payload";
         return false;
       }
-      if (depth >= kMaxLoopDepth) {
-        why = "loop-depth-exceeds-" + std::to_string(kMaxLoopDepth);
-        return false;
-      }
+      // The representation below is depth-agnostic: the only structural limit is
+      // the resource bound on the abstract event stream (kMaxAbstractEvents) and
+      // the plain width of the offset fields, both checked at their stores.
+      if (depth + 1 > maxLoopDepth_)
+        maxLoopDepth_ = depth + 1;
       const CanonicalLoop &loop = **loopPtr;
       LoopShape shape;
       shape.loopId = loop.loopId;
@@ -648,21 +669,29 @@ class Builder {
   // and get ids after the root-slot range. Nothing is formatted or hashed as a
   // string here.
   IdentityId internIdentityTuple(int32_t slot) {
-    IdentityKey key;
-    key.slot = slot;
-    key.depth = frameDepth_;
-    for (uint8_t index = 0; index < frameDepth_; ++index) {
-      const FrameKey &frame = frames_[index];
-      key.loop[index] = frame.loop;
-      key.rep[index] = frame.rep;
-      key.lane[index] = frame.lane;
-    }
-    const auto found = tupleIds_.find(key);
+    // Transient key over the live stack: only used for this find/emplace, so a
+    // view of the builder's reusable frame array is enough.
+    IdentityKey probe;
+    probe.slot = slot;
+    probe.depth = frameDepth_;
+    probe.frames = frameDepth_ == 0 ? nullptr : frames_.data();
+    const auto found = tupleIds_.find(probe);
     if (found != tupleIds_.end())
       return found->second;
     const IdentityId id =
         static_cast<IdentityId>(bindings_.size() + tupleIds_.size());
-    tupleIds_.emplace(key, id);
+    // The stored key snapshots the frames into the append-only arena: a deque
+    // keeps every element's address stable while the walk pushes more stacks, so
+    // the stored view can never be mutated by a later iteration's state.
+    const size_t base = identityFrameArena_.size();
+    for (uint32_t index = 0; index < frameDepth_; ++index)
+      identityFrameArena_.push_back(frames_[index]);
+    IdentityKey stored;
+    stored.slot = slot;
+    stored.depth = frameDepth_;
+    stored.frames =
+        frameDepth_ == 0 ? nullptr : &identityFrameArena_[base];
+    tupleIds_.emplace(stored, id);
     return id;
   }
 
@@ -672,7 +701,7 @@ class Builder {
   IdentityId internIdentityName(int32_t slot) {
     scratch_.clear();
     scratch_.append(valueNames_[static_cast<size_t>(slot)]);
-    for (uint8_t index = 0; index < frameDepth_; ++index) {
+    for (uint32_t index = 0; index < frameDepth_; ++index) {
       const FrameKey &frame = frames_[index];
       const LoopShape &loop = loops_[static_cast<size_t>(frame.loop)];
       scratch_ += "@";
@@ -704,8 +733,15 @@ class Builder {
     EventRecord event;
     event.instruction = index;
     event.depth = frameDepth_;
-    for (uint8_t frame = 0; frame < frameDepth_; ++frame)
-      event.frames[frame] = frames_[frame];
+    if (plan_.eventFrames_.size() + frameDepth_ >
+        static_cast<size_t>(std::numeric_limits<uint32_t>::max())) {
+      why = "abstract-coordinate-store-overflow";
+      return false;
+    }
+    event.frameOffset = static_cast<uint32_t>(plan_.eventFrames_.size());
+    for (uint32_t frame = 0; frame < frameDepth_; ++frame)
+      plan_.eventFrames_.push_back(
+          IterationCoordinate{frames_[frame].rep, frames_[frame].lane});
     event.srcOffset = static_cast<uint32_t>(operands_.size());
     for (uint32_t position = 0; position < info.srcCount; ++position)
       operands_.push_back(
@@ -892,10 +928,7 @@ class Builder {
       Plan::EventEntry entry;
       entry.key.instruction = event.instruction;
       entry.key.depth = event.depth;
-      for (uint8_t frame = 0; frame < event.depth; ++frame) {
-        entry.key.frames[frame].rep = event.frames[frame].rep;
-        entry.key.frames[frame].lane = event.frames[frame].lane;
-      }
+      entry.key.frames = plan_.eventFrames_.data() + event.frameOffset;
       entry.flagOffset = static_cast<uint32_t>(flagTotal);
       entry.srcCount = info.srcCount;
       entry.dstCount = info.dstCount;
@@ -945,8 +978,11 @@ class Builder {
   const std::vector<CanonicalNode> &context_;
   std::deque<LoopShape> loops_;
   std::vector<int32_t> loopPath_;
-  FrameKey frames_[kMaxLoopDepth];
-  uint8_t frameDepth_ = 0;
+  // Sized once, after the shape walk, to the program's structural loop depth.
+  // The tuple interner stores views into this array, so it must never reallocate.
+  std::vector<FrameKey> frames_;
+  uint32_t frameDepth_ = 0;
+  int32_t maxLoopDepth_ = 0;
   bool allLoopsExact_ = true;
   // Generation-stamped dense marks for the binding-distance derivation.
   std::vector<uint32_t> bodyStamp_;
@@ -963,6 +999,9 @@ class Builder {
   bool useTupleIds_ = false;
   std::unordered_map<IdentityKey, IdentityId, IdentityKeyHash, IdentityKeyEq>
       tupleIds_;
+  // Stable storage for the frame stacks stored in tupleIds_ (deque: pushing
+  // never invalidates a reference, unlike a growing vector).
+  std::deque<FrameKey> identityFrameArena_;
   std::unordered_map<std::string, IdentityId> intern_;
   // Static value slots and their current binding: flat array, no hashing.
   std::unordered_map<std::string, int32_t> slotByValue_;
@@ -1044,8 +1083,9 @@ bool Plan::iterationKeyFor(int32_t instructionIndex,
     return false;
   out.frames.clear();
   out.frames.reserve(iterations.size());
+  const int32_t *loopPath = loopPathData(info);
   for (size_t index = 0; index < iterations.size(); ++index) {
-    const auto coordinate = coordinateFor(info.loopPath[index], iterations[index]);
+    const auto coordinate = coordinateFor(loopPath[index], iterations[index]);
     out.frames.push_back({coordinate.rep, coordinate.lane});
   }
   return true;
@@ -1062,13 +1102,11 @@ bool exactKeyFor(const Plan &plan, int32_t instructionIndex,
       static_cast<size_t>(instructionIndex) >= plan.instructions().size())
     return false;
   const auto &info = plan.instructions()[static_cast<size_t>(instructionIndex)];
-  if (key.frames.size() != info.loopPathSize() ||
-      key.frames.size() > Plan::kMaxEventDepth)
+  if (key.frames.size() != info.loopPathSize())
     return false;
   out.instruction = instructionIndex;
-  out.depth = static_cast<uint8_t>(key.frames.size());
-  for (size_t index = 0; index < key.frames.size(); ++index)
-    out.frames[index] = key.frames[index];
+  out.depth = static_cast<uint32_t>(key.frames.size());
+  out.frames = key.frames.data();
   return true;
 }
 
@@ -1130,7 +1168,7 @@ uint64_t Plan::numericKey(int32_t instructionIndex, const IterationKey &key) {
 }
 
 bool Plan::eventFlagsByCoord(int32_t instructionIndex,
-                             const IterationCoordinate *frames, uint8_t depth,
+                             const IterationCoordinate *frames, uint32_t depth,
                              const uint8_t **srcRelease,
                              size_t *srcReleaseCount, const uint8_t **dstKeep,
                              size_t *dstKeepCount) const {
@@ -1142,7 +1180,7 @@ bool Plan::eventFlagsByCoord(int32_t instructionIndex,
     return false;
   const StaticInstructionInfo &info =
       instructions_[static_cast<size_t>(instructionIndex)];
-  if (depth != info.loopPathDepth || depth > kMaxEventDepth)
+  if (depth != info.loopPathDepth)
     return false;
   const EventEntry *entry = nullptr;
   if (denseEventIndex_ && depth == 0) {
@@ -1152,11 +1190,7 @@ bool Plan::eventFlagsByCoord(int32_t instructionIndex,
       return false;
     entry = &candidate;
   } else {
-    EventKey exact;
-    exact.instruction = instructionIndex;
-    exact.depth = depth;
-    for (uint8_t index = 0; index < depth; ++index)
-      exact.frames[index] = frames[index];
+    const EventKey exact{instructionIndex, depth, frames};
     const auto found = eventByKey_.find(exact);
     if (found == eventByKey_.end())
       return false;
@@ -1181,11 +1215,10 @@ bool Plan::eventFlags(int32_t instructionIndex, const IterationKey &key,
     return false;
   const StaticInstructionInfo &info =
       instructions_[static_cast<size_t>(instructionIndex)];
-  if (key.frames.size() != info.loopPathSize() ||
-      key.frames.size() > kMaxEventDepth)
+  if (key.frames.size() != info.loopPathSize())
     return false;
   return eventFlagsByCoord(instructionIndex, key.frames.data(),
-                           static_cast<uint8_t>(key.frames.size()), srcRelease,
+                           static_cast<uint32_t>(key.frames.size()), srcRelease,
                            srcReleaseCount, dstKeep, dstKeepCount);
 }
 
@@ -1203,18 +1236,22 @@ bool Plan::eventFlagsForIterations(int32_t instructionIndex,
     return false;
   const StaticInstructionInfo &info =
       instructions_[static_cast<size_t>(instructionIndex)];
-  if (iterations.size() != info.loopPathSize() ||
-      iterations.size() > kMaxEventDepth)
+  if (iterations.size() != info.loopPathSize())
     return false;
-  EventKey exact;
-  exact.instruction = instructionIndex;
-  exact.depth = static_cast<uint8_t>(iterations.size());
+  // Standalone query: iteration numbers are mapped to representative
+  // coordinates in a caller-local array, then the same keyed lookup the hot
+  // path uses runs. The hot path (eventFlagsByCoord) gets the coordinates from
+  // the cursor and never allocates.
+  std::vector<IterationCoordinate> frames(iterations.size());
+  const int32_t *loopPath = loopPathData(info);
   for (size_t index = 0; index < iterations.size(); ++index) {
     const IterationCoordinate coordinate =
-        coordinateFor(info.loopPath[index], iterations[index]);
-    exact.frames[index].rep = coordinate.rep;
-    exact.frames[index].lane = coordinate.lane;
+        coordinateFor(loopPath[index], iterations[index]);
+    frames[index].rep = coordinate.rep;
+    frames[index].lane = coordinate.lane;
   }
+  const EventKey exact{instructionIndex, static_cast<uint32_t>(frames.size()),
+                       frames.data()};
   const EventEntry *entry = nullptr;
   if (denseEventIndex_ && exact.depth == 0) {
     const EventEntry &candidate = events_[static_cast<size_t>(instructionIndex)];
@@ -1277,9 +1314,6 @@ uint64_t Plan::digestLife() const {
   }
   return hash;
 }
-
-static_assert(kMaxLoopDepth <= Plan::kMaxEventDepth,
-              "exact event key cannot hold the builder's loop depth limit");
 
 std::optional<Plan> buildPlan(const CanonicalVfInfo &vf,
                               std::string &declineReason) {

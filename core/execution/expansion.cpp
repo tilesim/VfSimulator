@@ -1450,6 +1450,10 @@ private:
       }
     }
     if (life_) {
+      // The coordinate stack is as deep as the program's structural nesting, so
+      // sizing it once from the published plan keeps pushFrameCoordinate free of
+      // capacity checks and (with a depth-allocated plan) free of reallocation.
+      frameCoords_.reserve(life_->maxLoopDepth());
       // Scoring mode does not carry per-instruction identifier strings, so the
       // lifetime node is resolved once per static program, keyed by the static
       // pc the lowering already wrote, instead of hashing a name per event.
@@ -1720,7 +1724,7 @@ private:
     const uint8_t *keep = nullptr;
     size_t releaseCount = 0, keepCount = 0;
     if (!life_->eventFlagsByCoord(node, frameCoords_.data(),
-                                  static_cast<uint8_t>(frameCoords_.size()),
+                                  static_cast<uint32_t>(frameCoords_.size()),
                                   &release, &releaseCount, &keep,
                                   &keepCount)) {
       // Same rule as above: no coverage means decline, never "no release".
@@ -1929,8 +1933,6 @@ private:
       coordinate.rep = mapped.rep;
       coordinate.lane = mapped.lane;
     }
-    if (frameCoords_.size() == frameCoords_.capacity())
-      frameCoords_.reserve(frameCoords_.size() + cursor_lifetime::Plan::kMaxEventDepth);
     frameCoords_.push_back(coordinate);
   }
 
@@ -2052,7 +2054,7 @@ private:
     const uint8_t *keep = nullptr;
     size_t releaseCount = 0, keepCount = 0;
     if (!life_->eventFlagsByCoord(node, frameCoords_.data(),
-                                  static_cast<uint8_t>(frameCoords_.size()),
+                                  static_cast<uint32_t>(frameCoords_.size()),
                                   &release, &releaseCount, &keep,
                                   &keepCount)) {
       if (srcCount != 0 || dstCount != 0) {

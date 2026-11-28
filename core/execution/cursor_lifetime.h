@@ -33,21 +33,22 @@ struct IterationKey {
 // (instruction i owns [srcOffset, srcOffset + srcCount) and
 // [dstOffset, dstOffset + dstCount)). Keeping one vector of strings per operand
 // list made the shape walk allocate three times per instruction and made
-// publishing the plan a full deep copy of every name; the enclosing loop path is
-// inline for the same reason. The slots are the same identity space the
-// lowering's dense value table uses, so identity equality is plain integer
-// equality and no name is ever rebuilt per event.
+// publishing the plan a full deep copy of every name. The enclosing loop path is
+// a (offset, depth) range into the plan's flat loop-path store instead of an
+// inline four-slot array, so a path costs four bytes per nesting level, the
+// shape handles any canonical nesting depth, and no per-instruction container is
+// allocated. The slots are the same identity space the lowering's dense value
+// table uses, so identity equality is plain integer equality and no name is ever
+// rebuilt per event. Plan::loopPathData() hands the range out; the store is
+// frozen when the plan is published, so the view is valid for the plan lifetime.
 struct StaticInstructionInfo {
-  // Deepest canonical loop nesting the abstract key can spell.
-  static constexpr size_t kMaxLoopDepth = 4;
   std::string instructionId;
-  int32_t loopPath[kMaxLoopDepth] = {-1, -1, -1, -1};
-  uint8_t loopPathDepth = 0;
+  uint32_t loopPathOffset = 0;
+  uint32_t loopPathDepth = 0;
   uint32_t srcOffset = 0;
   uint32_t srcCount = 0;
   uint32_t dstOffset = 0;
   uint32_t dstCount = 0;
-  const int32_t *loopPathData() const { return loopPath; }
   size_t loopPathSize() const { return loopPathDepth; }
 };
 
@@ -72,9 +73,24 @@ struct LoopInfo {
 
 class Plan {
  public:
+  Plan() = default;
+  // Keys hold views into the plan's own flat coordinate pool, so a copy would
+  // dangle them. The plan is published once and only ever moved.
+  Plan(const Plan &) = delete;
+  Plan &operator=(const Plan &) = delete;
+  Plan(Plan &&) = default;
+  Plan &operator=(Plan &&) = default;
   const std::vector<StaticInstructionInfo> &instructions() const {
     return instructions_;
   }
+  // Borrowed view of one static instruction's enclosing loop path (loop index
+  // per frame, outermost first); valid for the plan lifetime.
+  const int32_t *loopPathData(const StaticInstructionInfo &info) const {
+    return loopPaths_.data() + info.loopPathOffset;
+  }
+  // Deepest loop nesting of the program shape (0 without loops). The streamed
+  // cursor sizes its per-frame coordinate stack with it.
+  size_t maxLoopDepth() const { return maxLoopDepth_; }
   // Dense static value slots, one contiguous store per operand direction. A
   // view is (srcSlots() + info.srcOffset, info.srcCount); the stores never move
   // once the plan is published.
@@ -110,7 +126,7 @@ class Plan {
   // never read in that case. Equivalence with eventFlagsForIterations is exact:
   // same depth validation, same EventKey, same flags_ views.
   bool eventFlagsByCoord(int32_t instructionIndex,
-                         const IterationCoordinate *frames, uint8_t depth,
+                         const IterationCoordinate *frames, uint32_t depth,
                          const uint8_t **srcRelease, size_t *srcReleaseCount,
                          const uint8_t **dstKeep, size_t *dstKeepCount) const;
   // One-shot per-event lookup: builds the query key once and resolves the flags
@@ -134,20 +150,25 @@ class Plan {
   // the oracle digest only when exactRepresentatives() is true.
   uint64_t digestLife() const;
 
-  // Exact event key: static instruction index, enclosing-loop depth and one
-  // representative class / lane coordinate per enclosing loop. It is the
+  // Exact event key: static instruction index, enclosing-loop depth and a
+  // read-only view of one representative class / lane coordinate per enclosing
+  // loop. The coordinates live in a flat pool owned by the plan; a key never
+  // owns a container, so the depth is the structural nesting depth rather than a
+  // fixed maximum. The view is stable for the whole plan lifetime: the pool is
+  // sized exactly once while the plan is published and never reallocated after,
+  // the Plan is move-only (a move keeps the pool's heap buffer and therefore the
+  // views), and a lookup may point at the caller's own contiguous coordinate
+  // array because hashing and equality only read it during that call. It is the
   // unordered_map key, so a lookup is coordinate equality (the hash only selects
-  // the bucket); a hash collision can never alias two events. Fixed size, no
-  // allocation.
-  static constexpr size_t kMaxEventDepth = StaticInstructionInfo::kMaxLoopDepth;
+  // the bucket); a hash collision can never alias two events.
   struct EventKey {
     int32_t instruction = -1;
-    uint8_t depth = 0;
-    IterationCoordinate frames[kMaxEventDepth];
+    uint32_t depth = 0;
+    const IterationCoordinate *frames = nullptr;
     bool operator==(const EventKey &other) const {
       if (instruction != other.instruction || depth != other.depth)
         return false;
-      for (size_t index = 0; index < depth; ++index)
+      for (uint32_t index = 0; index < depth; ++index)
         if (frames[index].rep != other.frames[index].rep ||
             frames[index].lane != other.frames[index].lane)
           return false;
@@ -163,7 +184,7 @@ class Plan {
       };
       mix(key.instruction);
       mix(key.depth);
-      for (size_t index = 0; index < key.depth; ++index) {
+      for (uint32_t index = 0; index < key.depth; ++index) {
         mix(key.frames[index].rep);
         mix(key.frames[index].lane);
       }
@@ -185,6 +206,9 @@ class Plan {
   static uint64_t numericKey(int32_t instructionIndex, const IterationKey &key);
   std::vector<StaticInstructionInfo> instructions_;
   std::vector<LoopInfo> loops_;
+  // Flat enclosing-loop paths: instruction i owns
+  // [loopPathOffset, loopPathOffset + loopPathDepth).
+  std::vector<int32_t> loopPaths_;
   std::unordered_map<std::string, int32_t> instructionById_;
   std::unordered_map<std::string, int32_t> loopById_;
   // One exact-key index plus two contiguous stores: event records in emission
@@ -194,12 +218,16 @@ class Plan {
   // instruction index and the hash index is skipped entirely.
   std::unordered_map<EventKey, uint32_t, EventKeyHash> eventByKey_;
   std::vector<EventEntry> events_;
+  // Flat representative-coordinate pool every EventKey view points into. Sized
+  // once while the plan is published, then never reallocated.
+  std::vector<IterationCoordinate> eventFrames_;
   std::vector<uint8_t> flags_;
   // Dense static value slots owned by the plan (see StaticInstructionInfo).
   std::vector<int32_t> srcSlots_;
   std::vector<int32_t> dstSlots_;
   size_t valueSlotCount_ = 0;
   size_t abstractEventCount_ = 0;
+  size_t maxLoopDepth_ = 0;
   bool allExact_ = true;
   // True when events_ is exactly one depth-0 event per static instruction, so a
   // lookup is the instruction index (straight-line program, no loops at all).
