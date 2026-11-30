@@ -93,6 +93,11 @@ struct Frame {
   int64_t topBlockId = 0;
   std::string variable;
   int64_t start = 0, step = 1;
+  // One top block per iteration: the frame drives block ids but not the
+  // logical scheduling depth or the logical loop levels.
+  bool blockRepeat = false;
+  // Block inherited from before the repeat loop; row 0's preheader keeps it.
+  int32_t entryActiveBlock = 0;
 };
 
 class Expander {
@@ -113,6 +118,7 @@ public:
     runtime_.params = vfInfo.params;
     runtime_.values = std::move(values);
     indexLoops(context_, 0);
+    validateBlockRepeatShapes(context_, 0);
     buildPlanRoot(context_);
     // The plan stores no longer grow past this point, so the borrowed views are
     // materialised once here.
@@ -166,19 +172,31 @@ public:
     std::unordered_set<int64_t> liveTopBlocks;
     int64_t currentTopBlock = 0;
     markLiveTopBlocks(context_, true, currentTopBlock, liveTopBlocks);
-    for (int64_t topBlockId = 0; topBlockId < runtime_.totalTopBlocks;
-         ++topBlockId) {
-      if (!liveTopBlocks.count(topBlockId))
-        runtime_.emptyTopBlocks.insert(topBlockId);
-    }
     for (const auto &node : context_) {
       const auto *loopPtr =
           std::get_if<std::shared_ptr<const CanonicalLoop>>(&node.payload);
       if (loopPtr == nullptr || !*loopPtr)
         continue;
-      runtime_.topBlockLoopBounds[static_cast<int>(
-          loopTopBlockIds_.at((*loopPtr)->loopId))] = nestedBounds(**loopPtr);
+      const CanonicalLoop &loop = **loopPtr;
+      const int64_t base = loopTopBlockIds_.at(loop.loopId);
+      if (loop.blockRepeat) {
+        const int64_t trips =
+            resolveInteger(loop.count, vfInfo_.params, "loop count");
+        if (trips <= 0)
+          continue;
+        PreparedRepeatBlocks range;
+        range.count = trips;
+        range.bounds = repeatBounds(loop);
+        range.empty = !bodyEmitsInstructions(loop);
+        runtime_.repeatTopBlocks[static_cast<int>(base)] = std::move(range);
+      } else {
+        runtime_.topBlockLoopBounds[static_cast<int>(base)] =
+            nestedBounds(loop);
+      }
     }
+    for (int64_t topBlockId : normalTopBlockIds_)
+      if (!liveTopBlocks.count(topBlockId))
+        runtime_.emptyTopBlocks.insert(topBlockId);
     if (runtime_.topBlockLoopBounds.empty())
       runtime_.topBlockLoopBounds.emplace(0, std::vector<int64_t>{});
     return std::move(runtime_);
@@ -198,11 +216,11 @@ public:
       if (instruction.type == "inst")
         nonemptyTopBlocks.insert(instruction.topBlockId);
     }
-    for (int64_t topBlockId = 0; topBlockId < runtime_.totalTopBlocks;
-         ++topBlockId) {
+    for (int64_t topBlockId : normalTopBlockIds_)
       if (!nonemptyTopBlocks.count(topBlockId))
         runtime_.emptyTopBlocks.insert(topBlockId);
-    }
+    for (auto &range : runtime_.repeatTopBlocks)
+      range.second.empty = !nonemptyTopBlocks.count(range.first);
     if (runtime_.topBlockLoopBounds.empty())
       runtime_.topBlockLoopBounds.emplace(0, std::vector<int64_t>{});
     return std::move(runtime_);
@@ -331,6 +349,24 @@ public:
   int64_t nextPc_ = 0;
   int64_t nextTopBlockId_ = 0;
   int64_t activeTopBlockId_ = 0;
+  // Top-level blocks that are not block-repeat ranges. Empty-block
+  // bookkeeping walks only these; repeat ranges are registered once as
+  // half-open templates.
+  std::vector<int64_t> normalTopBlockIds_;
+  bool bodyEmitsInstructions(const CanonicalLoop &loop) const {
+    for (const auto &node : loop.body) {
+      if (std::holds_alternative<CanonicalInstruction>(node.payload) ||
+          std::holds_alternative<CanonicalMembar>(node.payload))
+        return true;
+      const auto *nested =
+          std::get_if<std::shared_ptr<const CanonicalLoop>>(&node.payload);
+      if (nested != nullptr && *nested &&
+          resolveInteger((*nested)->count, vfInfo_.params, "loop count") > 0 &&
+          bodyEmitsInstructions(**nested))
+        return true;
+    }
+    return false;
+  }
 
   // Exact dynamic event total from the static graph and its trip counts.
   // Saturates to -1 on overflow so callers fall back to a probe-based stream.
@@ -389,6 +425,71 @@ public:
     return result;
   }
 
+  // A block_repeat loop is the host's compacted form of a regular row group:
+  // one row template (optional preheader instructions, exactly one row loop, no
+  // body after it) repeated for independent top blocks. Anything else is
+  // refused instead of being silently scheduled with the wrong block ids.
+  void validateBlockRepeatShapes(const std::vector<CanonicalNode> &nodes,
+                                 int depth) {
+    for (const auto &node : nodes) {
+      const auto *loopPtr =
+          std::get_if<std::shared_ptr<const CanonicalLoop>>(&node.payload);
+      if (loopPtr == nullptr || !*loopPtr)
+        continue;
+      const CanonicalLoop &loop = **loopPtr;
+      if (!loop.blockRepeat) {
+        validateBlockRepeatShapes(loop.body, depth + 1);
+        continue;
+      }
+      if (depth != 0)
+        throw std::runtime_error(
+            "block_repeat loop must be top level: " + loop.loopId);
+      if (resolveInteger(loop.unroll, vfInfo_.params, "loop unroll") != 1)
+        throw std::runtime_error(
+            "block_repeat loop requires unroll 1: " + loop.loopId);
+      const int64_t trips = resolveInteger(loop.count, vfInfo_.params,
+                                           "loop count");
+      if (trips <= 0)
+        throw std::runtime_error(
+            "block_repeat loop requires a positive count: " + loop.loopId);
+      int rowLoops = 0;
+      bool afterRowLoop = false;
+      for (const auto &child : loop.body) {
+        const auto *nested =
+            std::get_if<std::shared_ptr<const CanonicalLoop>>(&child.payload);
+        if (nested != nullptr && *nested) {
+          if ((*nested)->blockRepeat)
+            throw std::runtime_error(
+                "block_repeat cannot nest another block_repeat row loop: " +
+                loop.loopId);
+          ++rowLoops;
+          if (rowLoops > 1)
+            throw std::runtime_error(
+                "block_repeat supports exactly one row loop: " + loop.loopId);
+          for (const auto &innerNode : (*nested)->body)
+            if (std::holds_alternative<
+                    std::shared_ptr<const CanonicalLoop>>(innerNode.payload))
+              throw std::runtime_error(
+                  "block_repeat row loop must not nest loops: " + loop.loopId);
+          afterRowLoop = true;
+          continue;
+        }
+        if (afterRowLoop &&
+            std::holds_alternative<CanonicalInstruction>(child.payload))
+          throw std::runtime_error(
+              "block_repeat has instructions after the row loop: " +
+              loop.loopId);
+      }
+      if (rowLoops != 1)
+        throw std::runtime_error(
+            "block_repeat requires one row loop: " + loop.loopId);
+      const int64_t base = loopTopBlockIds_.at(loop.loopId);
+      if (base < 0 || trips > 2147483647LL - base)
+        throw std::runtime_error(
+            "block_repeat exceeds the top block id range: " + loop.loopId);
+    }
+  }
+
   void indexLoops(const std::vector<CanonicalNode> &nodes, int depth) {
     for (const auto &node : nodes) {
       const auto *loopPtr =
@@ -405,8 +506,29 @@ public:
       const CanonicalLoop &loop = **loopPtr;
       staticLoopIds_[loop.loopId] = staticLoopIds_.size();
       staticPc_[loop.loopId] = nextPc_++;
-      if (depth == 0)
-        loopTopBlockIds_[loop.loopId] = nextTopBlockId_++;
+      if (depth == 0) {
+        if (nextTopBlockId_ > 2147483647LL)
+          throw std::runtime_error(
+              "top block id range exhausted before loop: " + loop.loopId);
+        loopTopBlockIds_[loop.loopId] = nextTopBlockId_;
+        if (loop.blockRepeat) {
+          const int64_t trips = resolveInteger(loop.count, vfInfo_.params,
+                                               "loop count");
+          if (trips > 0) {
+            if (trips > 2147483647LL - nextTopBlockId_)
+              throw std::runtime_error(
+                  "block_repeat exceeds the top block id range: " +
+                  loop.loopId);
+            nextTopBlockId_ += trips;
+          }
+        } else {
+          normalTopBlockIds_.push_back(nextTopBlockId_);
+          ++nextTopBlockId_;
+          if (nextTopBlockId_ > 2147483647LL)
+            throw std::runtime_error(
+                "top block id range exhausted after loop: " + loop.loopId);
+        }
+      }
       indexLoops(loop.body, depth + 1);
       ++nextPc_;
     }
@@ -755,12 +877,26 @@ public:
   }
 
   void fillDynamicMetadata(DynamicInst &inst) const {
-    inst.topBlockId =
-        frames_.empty() ? activeTopBlockId_ : frames_.front().topBlockId;
+    if (!frames_.empty() && frames_.front().blockRepeat) {
+      const Frame &row = frames_.front();
+      // Inside the row's own loop the innermost frame carries base+iteration; a
+      // direct row-body instruction is the preheader and belongs to the
+      // inherited/previous block.
+      inst.topBlockId =
+          frames_.size() > 1
+              ? frames_.back().topBlockId
+              : (row.iteration == 0 ? row.entryActiveBlock
+                                    : row.topBlockId - 1);
+    } else {
+      inst.topBlockId =
+          frames_.empty() ? activeTopBlockId_ : frames_.front().topBlockId;
+    }
     inst.iterStack.reserve(frames_.size());
     if (runtime_.retainsDiagnostics && keepInstanceMetadata_)
       inst.iterationPath.reserve(frames_.size());
     for (const auto &frame : frames_) {
+      if (frame.blockRepeat)
+        continue;
       inst.iterStack.push_back(frame.scheduledIteration);
       if (runtime_.retainsDiagnostics && keepInstanceMetadata_)
         inst.iterationPath.push_back(
@@ -900,6 +1036,18 @@ public:
         });
   }
 
+  // A repeating row block owns the bounds of the loops inside its template,
+  // not its own row trip count.
+  std::vector<int64_t> repeatBounds(const CanonicalLoop &loop) const {
+    for (const auto &node : loop.body) {
+      const auto *nested =
+          std::get_if<std::shared_ptr<const CanonicalLoop>>(&node.payload);
+      if (nested != nullptr && *nested)
+        return nestedBounds(**nested);
+    }
+    return {};
+  }
+
   std::vector<int64_t> nestedBounds(const CanonicalLoop &loop) const {
     std::vector<int64_t> bounds{
         resolveInteger(loop.count, vfInfo_.params, "loop count")};
@@ -954,11 +1102,23 @@ public:
       throw std::runtime_error(
           "Canonical loop count is not divisible by unroll: " + loop.loopId);
 
-    const int64_t topBlock = depth == 0 ? loopTopBlockIds_.at(loop.loopId)
-                                        : frames_.front().topBlockId;
-    if (depth == 0)
-      runtime_.topBlockLoopBounds[static_cast<int>(topBlock)] =
-          nestedBounds(loop);
+    const int64_t baseBlock = depth == 0 ? loopTopBlockIds_.at(loop.loopId)
+                                         : frames_.front().topBlockId;
+    const bool repeat = depth == 0 && loop.blockRepeat && count > 0;
+    const int32_t repeatEntryActive =
+        repeat ? static_cast<int32_t>(activeTopBlockId_) : 0;
+    if (depth == 0) {
+      if (repeat) {
+        PreparedRepeatBlocks range;
+        range.count = count;
+        range.bounds = repeatBounds(loop);
+        range.empty = !bodyEmitsInstructions(loop);
+        runtime_.repeatTopBlocks[static_cast<int>(baseBlock)] = std::move(range);
+      } else {
+        runtime_.topBlockLoopBounds[static_cast<int>(baseBlock)] =
+            nestedBounds(loop);
+      }
+    }
 
     std::vector<std::string> currentValues;
     currentValues.reserve(plan.carriedEntry.size());
@@ -975,13 +1135,15 @@ public:
         for (size_t index = 0; index < plan.carriedEntry.size(); ++index)
           if (plan.carriedEntry[index] >= 0)
             bindSlot(plan.carriedEntry[index], currentValues[index]);
+        const int64_t topBlock = repeat ? baseBlock + iteration : baseBlock;
         frames_.push_back(
             Frame{loop.loopId, iteration, base / unroll, topBlock,
                   loop.induction.variableId,
                   resolveInteger(loop.induction.start, vfInfo_.params,
                                  "induction start"),
                   resolveInteger(loop.induction.step, vfInfo_.params,
-                                 "induction step")});
+                                 "induction step"),
+                  repeat, repeatEntryActive});
         const size_t start = runtime_.instructions.size();
         expandNodes(loop.body, depth + 1, plan.body);
         if (unroll > 1) {
@@ -1013,6 +1175,8 @@ public:
     }
 
     popScope();
+    if (repeat)
+      activeTopBlockId_ = baseBlock + static_cast<int32_t>(count) - 1;
     for (size_t index = 0; index < plan.carriedExit.size(); ++index)
       bindSlot(plan.carriedExit[index],
                count == 0 ? resolveSlot(plan.carriedEntry[index])
@@ -1090,7 +1254,8 @@ public:
       if (loop != nullptr) {
         if (!*loop)
           throw std::runtime_error("Canonical loop payload is null");
-        activeTopBlockId_ = loopTopBlockIds_.at((*loop)->loopId);
+        if (!(*loop)->blockRepeat)
+          activeTopBlockId_ = loopTopBlockIds_.at((*loop)->loopId);
         expandLoop(**loop, 0, *planNode.loop);
         continue;
       }
@@ -1600,6 +1765,8 @@ public:
               e_.bindSlot(item.plan->carriedEntry[i], item.currentValues[i]);
           }
         item.iteration = nextIteration;
+        if (item.repeat)
+          item.topBlock = item.baseBlock + static_cast<int32_t>(nextIteration);
         e_.frames_.push_back(
             Frame{item.loop->loopId, item.iteration,
                   item.iteration / item.unroll, item.topBlock,
@@ -1607,7 +1774,8 @@ public:
                   resolveInteger(item.loop->induction.start, e_.vfInfo_.params,
                                     "induction start"),
                   resolveInteger(item.loop->induction.step, e_.vfInfo_.params,
-                                    "induction step")});
+                                    "induction step"),
+                  item.repeat, item.entryActiveBlock});
         // One coordinate update per iteration/group advance, not per event.
         pushFrameCoordinate(item, item.iteration);
         item.nodeIndex = 0;
@@ -1625,6 +1793,9 @@ public:
                         item.count == 0 ? item.entryValues[i]
                                         : item.currentValues[i]);
         }
+      if (item.repeat)
+        e_.activeTopBlockId_ =
+            item.baseBlock + static_cast<int32_t>(item.count) - 1;
       stack_.pop_back();
     }
   }
@@ -1675,6 +1846,12 @@ private:
     int64_t iteration = 0;
     int64_t unroll = 1;
     int32_t topBlock = 0;
+    bool repeat = false;
+    int32_t baseBlock = 0;
+    // Block id inherited from before the repeat loop: the row preheader belongs
+    // to the previous logical block, and only entering the row's real inner loop
+    // advances the active block to base+iteration.
+    int32_t entryActiveBlock = 0;
     std::vector<std::string> currentValues;
     std::vector<std::string> entryValues;
     // Scoring lowering carries numeric tokens instead of identity strings.
@@ -1787,14 +1964,33 @@ private:
       return false;
     return bodySummary(loop).anyInst;
   }
+  // Logical frames are every stack_ item except block-repeat loops; the
+  // iteration stack and scheduling keys carry exactly those levels.
+  size_t scheduledDepth() const {
+    size_t depth = 0;
+    for (const auto &item : stack_)
+      if (!item.repeat)
+        ++depth;
+    return depth;
+  }
+  size_t stackIndexForLevel(size_t level) const {
+    size_t seen = 0;
+    for (size_t index = 0; index < stack_.size(); ++index) {
+      if (stack_[index].repeat)
+        continue;
+      if (seen++ == level)
+        return index;
+    }
+    return stack_.size();
+  }
   // True when no later instruction can still carry the level-L key.
   bool blockClosedAt(const DynamicInst &d, size_t level) const {
     // For a lowered instruction the iteration stack mirrors the live frames.
-    const size_t depth = std::min(d.iterStack.size(), stack_.size());
+    const size_t depth = std::min(d.iterStack.size(), scheduledDepth());
     if (level >= depth)
       return true;
     for (size_t a = depth; a-- > level;) {
-      const Item &item = stack_[a];
+      const Item &item = stack_[stackIndexForLevel(a)];
       const BodySummary &summary =
           item.summary != nullptr ? *item.summary : bodySummary(*item.loop);
       // Instances left in this frame are at depth a+1 > level: they are members.
@@ -1811,7 +2007,7 @@ private:
     // The key only fixes frames 0..level-1, so the block stays open only while
     // frame level-1 still lowers an instruction nested deeper than that level.
     if (level > 0) {
-      const Item &item = stack_[level - 1];
+      const Item &item = stack_[stackIndexForLevel(level - 1)];
       if (bodySummary(*item.loop).loopInstFrom[item.nodeIndex] != 0)
         return false;
     }
@@ -1838,6 +2034,64 @@ private:
     }
     return false;
   }
+  // A block-repeat row is one original top-level block: the same-block "later"
+  // test must look at the rest of the row template (its remaining body nodes),
+  // not at the root context (whose later loops are separate repeated blocks).
+  bool bodyHasInstructionAfter(const std::vector<CanonicalNode> &nodes,
+                               size_t from) {
+    for (size_t k = from; k < nodes.size(); ++k) {
+      const auto &node = nodes[k];
+      if (std::holds_alternative<CanonicalInstruction>(node.payload))
+        return true;
+      const auto *nested =
+          std::get_if<std::shared_ptr<const CanonicalLoop>>(&node.payload);
+      if (nested != nullptr && *nested &&
+          bodyHasInstructionAfter((*nested)->body, 0))
+        return true;
+    }
+    return false;
+  }
+
+  bool templateHasDirectInstruction(const CanonicalLoop &loop) {
+    for (const auto &node : loop.body)
+      if (std::holds_alternative<CanonicalInstruction>(node.payload))
+        return true;
+    return false;
+  }
+
+  bool rootContinuationHasInstruction(const CanonicalLoop &rowLoop) {
+    // Root nodes after the repeat: straight-line instructions continue the
+    // current block, an immediately following repeat continues it through its
+    // preheader, and the next real top-level loop starts a new block. Empty
+    // loops emit nothing and are skipped.
+    size_t index = e_.context_.size();
+    for (size_t k = 0; k < e_.context_.size(); ++k) {
+      const auto *loop = std::get_if<std::shared_ptr<const CanonicalLoop>>(
+          &e_.context_[k].payload);
+      if (loop != nullptr && *loop && (*loop)->loopId == rowLoop.loopId) {
+        index = k;
+        break;
+      }
+    }
+    for (size_t k = index + 1; k < e_.context_.size(); ++k) {
+      const auto &node = e_.context_[k];
+      if (std::holds_alternative<CanonicalInstruction>(node.payload))
+        return true;
+      const auto *loop =
+          std::get_if<std::shared_ptr<const CanonicalLoop>>(&node.payload);
+      if (loop == nullptr || !*loop)
+        continue; // membar does not count as a last instruction
+      const int64_t trips =
+          resolveInteger((*loop)->count, e_.vfInfo_.params, "loop count");
+      if (trips <= 0)
+        continue;
+      if ((*loop)->blockRepeat)
+        return templateHasDirectInstruction(**loop);
+      return false;
+    }
+    return false;
+  }
+
   void fillBlockBoundaries(DynamicInst &d) {
     d.blockEndLevels.clear();
     d.isLastInTopBlock = false;
@@ -1846,6 +2100,39 @@ private:
     for (size_t level = d.schedulingKeys.size(); level-- > 0;)
       if (blockClosedAt(d, level))
         d.blockEndLevels.push_back(static_cast<int64_t>(level));
+    const bool inRow = !e_.frames_.empty() &&
+                       e_.frames_.front().blockRepeat && !stack_.empty();
+    if (inRow) {
+      const Item &row = stack_.front();
+      if (stack_.size() > 1) {
+        // Inside the row's real loop: the block continues while the next row has
+        // a preheader (P_{i+1} belongs to block i) or, at the last row, while a
+        // root suffix still carries instructions.
+        bool later = !blockClosedAt(d, 0);
+        if (!later)
+          later = (row.iteration + 1 < row.count &&
+                   templateHasDirectInstruction(*row.loop)) ||
+                  (row.iteration + 1 == row.count &&
+                   rootContinuationHasInstruction(*row.loop));
+        d.isLastInTopBlock = !later;
+          return;
+      }
+      // Row preheader: row 0 shares its block with the row loop, later rows own
+      // the previous block, so only a later preheader instruction keeps it open.
+      bool later = false;
+      if (row.iteration == 0 && row.entryActiveBlock == row.baseBlock)
+        later = bodyHasInstructionAfter(row.loop->body, row.nodeIndex);
+      else {
+        for (size_t k = row.nodeIndex; k < row.loop->body.size(); ++k)
+          if (std::holds_alternative<CanonicalInstruction>(
+                  row.loop->body[k].payload)) {
+            later = true;
+            break;
+          }
+      }
+      d.isLastInTopBlock = !later;
+      return;
+    }
     bool later = d.iterStack.empty() ? false : !blockClosedAt(d, 0);
     if (!later)
       later = rootHasLaterInstruction(d.topBlockId);
@@ -1984,10 +2271,22 @@ private:
     out.memoryAccessViewCount =
         static_cast<uint32_t>(plan.memoryAccessCopies.size());
 #endif
-    out.topBlockId = e_.frames_.empty() ? e_.activeTopBlockId_
-                                        : e_.frames_.front().topBlockId;
-    for (const auto &frame : e_.frames_)
+    if (!e_.frames_.empty() && e_.frames_.front().blockRepeat) {
+      const auto &row = e_.frames_.front();
+      out.topBlockId =
+          e_.frames_.size() > 1
+              ? static_cast<int32_t>(e_.frames_.back().topBlockId)
+              : (row.iteration == 0 ? row.entryActiveBlock
+                                    : row.topBlockId - 1);
+    } else {
+      out.topBlockId = e_.frames_.empty() ? e_.activeTopBlockId_
+                                          : e_.frames_.front().topBlockId;
+    }
+    for (const auto &frame : e_.frames_) {
+      if (frame.blockRepeat)
+        continue;
       out.iterStack.push_back(frame.scheduledIteration);
+    }
     out.srcStorageView =
         plan.inputStorage.empty() ? nullptr : plan.inputStorage.data();
     out.srcStorageViewCount = static_cast<uint32_t>(plan.inputStorage.size());
@@ -2006,8 +2305,8 @@ private:
     const auto t1 = profile_ ? std::chrono::steady_clock::now()
                              : std::chrono::steady_clock::time_point{};
     fillScheduling(out);
+    fillBlockBoundaries(out);
     if (!profile_) {
-      fillBlockBoundaries(out);
       fillLifetimeScored(out);
       return;
     }
@@ -2100,18 +2399,29 @@ private:
       recordMembarUnrollDisabled(loop, unroll);
       unroll = 1;
     }
-    const int32_t topBlock =
+    const int32_t baseBlock =
         depth == 0
             ? static_cast<int32_t>(e_.loopTopBlockIds_.at(loop.loopId))
             : static_cast<int32_t>(e_.frames_.front().topBlockId);
-    if (depth == 0)
+    const bool repeat = depth == 0 && loop.blockRepeat && count > 0;
+    const int32_t topBlock = baseBlock;
+    if (depth == 0) {
+      // A repeat row's preheader keeps the inherited block until the row's real
+      // loop is entered; every other loop establishes its own top block.
+      if (!repeat)
+        e_.activeTopBlockId_ = topBlock;
+    } else {
       e_.activeTopBlockId_ = topBlock;
+    }
     Item item;
     item.loop = &loop;
     item.plan = &plan;
     item.count = count;
     item.unroll = unroll;
     item.topBlock = topBlock;
+    item.repeat = repeat;
+    item.baseBlock = baseBlock;
+    item.entryActiveBlock = e_.activeTopBlockId_;
     // Static companions resolved once per frame push, never per event.
     item.lifeLoop = life_ ? life_->loopIndex(loop.loopId) : -1;
     item.summary = &bodySummary(loop);
@@ -2157,7 +2467,8 @@ private:
               resolveInteger(loop.induction.start, e_.vfInfo_.params,
                                 "induction start"),
               resolveInteger(loop.induction.step, e_.vfInfo_.params,
-                                "induction step")});
+                                "induction step"),
+              repeat, item.entryActiveBlock});
     pushFrameCoordinate(item, 0);
     stack_.push_back(std::move(item));
     return true;

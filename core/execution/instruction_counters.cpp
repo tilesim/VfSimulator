@@ -77,7 +77,11 @@ bool countNodes(const std::vector<CanonicalNode> &nodes, int64_t mult,
       int64_t inner = 0;
       if (!mulTrip(mult, trips, &inner))
         return false;
-      if (!countNodes((*loop)->body, inner, depth + 1, params, out))
+      // A block-repeat template is not a dynamic logical loop: the eager
+      // expander skips its wrapper frame, so its preheader ops must stay at the
+      // enclosing depth instead of counting as loopLoads/loopVectorDups.
+      const int64_t innerDepth = depth + ((*loop)->blockRepeat ? 0 : 1);
+      if (!countNodes((*loop)->body, inner, innerDepth, params, out))
         return false;
       continue;
     }

@@ -44,3 +44,12 @@ set_tests_properties(vfsim_cli_help_documents_switch PROPERTIES
 add_executable(vfsim_deep_loop_stream_test deep_loop_stream_test.cpp)
 target_link_libraries(vfsim_deep_loop_stream_test PRIVATE vfsim::native_core)
 add_test(NAME vfsim_deep_loop_stream_test COMMAND vfsim_deep_loop_stream_test)
+
+# Compacted row representation (CanonicalLoop::blockRepeat): the repeated row
+# template must keep the flat per-row schedule on the eager and streamed routes,
+# and unsupported shapes must be refused. Append-only for this target.
+add_executable(vfsim_block_repeat_test block_repeat_test.cpp)
+target_link_libraries(vfsim_block_repeat_test PRIVATE vfsim::native_core)
+target_compile_definitions(vfsim_block_repeat_test PRIVATE
+  VFSIM_TEST_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/block_repeat")
+add_test(NAME vfsim_block_repeat_test COMMAND vfsim_block_repeat_test)

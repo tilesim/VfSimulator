@@ -169,6 +169,47 @@ void checkFiveFieldWalk() {
   std::cout << "five_field_walk=OK " << describe(counters) << '\n';
 }
 
+
+// A block-repeat template is one row template repeated N times, not a dynamic
+// logical loop: its preheader PLDS/VDUP must not be trip-counted as loop ops,
+// while the inner row loop still is. This mirrors the eager expander skipping
+// the repeat wrapper frame.
+void checkBlockRepeatDepth() {
+  using namespace vfsim;
+  CanonicalVfInfo model;
+  std::vector<CanonicalNode> inner;
+  inner.push_back(instructionNode("VDUP", 1));
+  inner.push_back(instructionNode("VLDS", 2));
+  inner.push_back(instructionNode("VCADD", 3));
+  std::vector<CanonicalNode> row;
+  row.push_back(instructionNode("PLDS", 4));
+  row.push_back(instructionNode("VDUP", 5));
+  row.push_back(loopNode(int64_t{3}, std::move(inner), 1));
+  CanonicalLoop repeat;
+  repeat.loopId = "rows";
+  repeat.count = int64_t{4};
+  repeat.body = std::move(row);
+  repeat.blockRepeat = true;
+  model.context.push_back(CanonicalNode::makeLoop(std::move(repeat)));
+
+  bool ok = false;
+  const auto counters = countInstructionCounters(model, model.context, &ok);
+  require(ok, "block-repeat counters must resolve");
+  // 4 rows * 3 inner trips.
+  require(counters.horizontalReductions == 12,
+          "repeat horizontalReductions " +
+              std::to_string(counters.horizontalReductions));
+  // Only the inner VLDS is a loop load; the row preheader PLDS is not.
+  require(counters.loopLoads == 12,
+          "repeat loopLoads " + std::to_string(counters.loopLoads));
+  // VDUP: 4 preheader dups + 4*3 inner dups.
+  require(counters.vectorDups == 16,
+          "repeat vectorDups " + std::to_string(counters.vectorDups));
+  require(counters.loopVectorDups == 12,
+          "repeat loopVectorDups " + std::to_string(counters.loopVectorDups));
+  std::cout << "block_repeat_depth=OK " << describe(counters) << '\n';
+}
+
 // An unresolvable trip count must refuse the counters, not count a guess.
 void checkUnresolvedTripCount() {
   using namespace vfsim;
@@ -276,7 +317,7 @@ int main() {
   checkFixture(root / "fixtures/v1_valid_loop_carried.json",
                "v1_valid_loop_carried", false);
   checkFixture(root / "VADD_twoloop.json", "VADD_twoloop", true);
-  checkFiveFieldWalk();
+  checkFiveFieldWalk();  checkBlockRepeatDepth();
   checkUnresolvedTripCount();
   checkOverflowingProduct();
   checkDeclinedModelReportsNoCursor(root / "fixtures/v1_valid_loop.json");

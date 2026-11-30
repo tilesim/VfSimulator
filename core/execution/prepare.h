@@ -9,6 +9,7 @@
 #include "core/params/database.h"
 #include <stdexcept>
 
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -83,6 +84,16 @@ private:
   std::unordered_map<std::string, ValueStorageKind> storageById_;
 };
 
+// One registered block-repeat template: the scheduling top blocks
+// [base, base+count) share this template's loop bounds and emptiness. Preparing a
+// repeat never instantiates per-row entries; consumers resolve an id inside the
+// half-open range to the one template record.
+struct PreparedRepeatBlocks {
+  int64_t count = 0;
+  std::vector<int64_t> bounds;
+  bool empty = false;
+};
+
 struct PreparedProgram {
   std::vector<DynamicInst> instructions;
   // Flat dense logical-operand ids; each instruction indexes a span with
@@ -93,6 +104,9 @@ struct PreparedProgram {
   std::unordered_map<std::string, ValueInfo> values;
   RuntimeParamMap params;
   std::unordered_map<int, std::vector<int64_t>> topBlockLoopBounds;
+  // Key: first top block id of the repeat range. Half-open ranges cover every
+  // repeated block without a per-row entry.
+  std::map<int, PreparedRepeatBlocks> repeatTopBlocks;
   std::unordered_set<int64_t> emptyTopBlocks;
   int64_t totalTopBlocks = 1;
   int64_t linearInstCount = 0;

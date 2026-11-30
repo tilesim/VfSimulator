@@ -259,7 +259,7 @@ CanonicalNode node(const json::Value &value) {
   }
   if (kind == "loop") {
     rejectUnknownFields(object,
-                        {"kind", "loop_id", "induction", "count", "unroll",
+                        {"kind", "loop_id", "induction", "count", "unroll", "block_repeat",
                          "carried_values", "body", "source_location"},
                         "canonical loop");
     CanonicalLoop result;
@@ -275,6 +275,8 @@ CanonicalNode node(const json::Value &value) {
         integerExpression(required(inductionObject, "step"));
     result.count = integerExpression(required(object, "count"));
     result.unroll = integerExpression(required(object, "unroll"));
+    if (const json::Value *blockRepeat = find(object, "block_repeat"))
+      result.blockRepeat = blockRepeat->asBool();
     if (const json::Value *carriedValues = find(object, "carried_values")) {
       for (const auto &item : carriedValues->asArray()) {
         const auto &carried = item.asObject();
@@ -525,18 +527,22 @@ Array encodeNodes(const std::vector<CanonicalNode> &nodes) {
                        {"entry_value_id", encodeOptional(item.entryValueId)},
                        {"back_edge_value_id", item.backEdgeValueId},
                        {"exit_value_id", item.exitValueId}});
-      result.emplace_back(
-          JsonObject{{"kind", "loop"},
-                     {"loop_id", loop.loopId},
-                     {"induction",
-                      JsonObject{{"variable_id", loop.induction.variableId},
-                                 {"start", encodeInteger(loop.induction.start)},
-                                 {"step", encodeInteger(loop.induction.step)}}},
-                     {"count", encodeInteger(loop.count)},
-                     {"unroll", encodeInteger(loop.unroll)},
-                     {"carried_values", carried},
-                     {"body", encodeNodes(loop.body)},
-                     {"source_location", encodeLocation(loop.sourceLocation)}});
+      JsonObject encoded{{"kind", "loop"},
+                         {"loop_id", loop.loopId},
+                         {"induction",
+                          JsonObject{{"variable_id", loop.induction.variableId},
+                                     {"start", encodeInteger(loop.induction.start)},
+                                     {"step", encodeInteger(loop.induction.step)}}},
+                         {"count", encodeInteger(loop.count)},
+                         {"unroll", encodeInteger(loop.unroll)},
+                         {"carried_values", carried},
+                         {"body", encodeNodes(loop.body)},
+                         {"source_location", encodeLocation(loop.sourceLocation)}};
+      // Only the compacted row template carries the flag, so every existing
+      // encodings stay byte-identical.
+      if (loop.blockRepeat)
+        encoded.emplace("block_repeat", json::Value(true));
+      result.emplace_back(std::move(encoded));
     }
   }
   return result;

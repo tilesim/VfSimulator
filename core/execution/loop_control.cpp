@@ -4,6 +4,10 @@
 #include "core/execution/loop_control.h"
 #include <algorithm>
 #include <sstream>
+#include <cstdlib>
+#include <cstdio>
+#include <cstdlib>
+#include <cstdio>
 namespace vfsim {
 namespace {
 std::string joinInts(const std::vector<int64_t> &values) {
@@ -24,6 +28,7 @@ LoopControl::LoopControl(const UarchConfig &cfg, const PreparedProgram &p)
       innermostIterDispatchStride_(cfg.innermostIterDispatchStride),
       totalTopBlocks_(p.totalTopBlocks),
       topBlockLoopBounds_(p.topBlockLoopBounds),
+      repeatTopBlocks_(p.repeatTopBlocks),
       emptyTopBlocks_(p.emptyTopBlocks) {
   initVloopStarts();
 }
@@ -34,11 +39,29 @@ void LoopControl::setTopBlockVloop(int64_t topBlockId, int64_t startCycle) {
   topBlockBodyOpenTime_[topBlockId] = startCycle + vloopToDispatchDelay_;
 }
 
+const PreparedRepeatBlocks *
+LoopControl::repeatRangeAt(int64_t topBlockId) const {
+  auto it = repeatTopBlocks_.upper_bound(static_cast<int>(topBlockId));
+  if (it == repeatTopBlocks_.begin())
+    return nullptr;
+  --it;
+  if (topBlockId < static_cast<int64_t>(it->first) ||
+      topBlockId >= static_cast<int64_t>(it->first) + it->second.count)
+    return nullptr;
+  return &it->second;
+}
+
+const std::vector<int64_t> &LoopControl::boundsFor(int64_t topBlockId) const {
+  if (const PreparedRepeatBlocks *range = repeatRangeAt(topBlockId))
+    return range->bounds;
+  const auto it = topBlockLoopBounds_.find(static_cast<int>(topBlockId));
+  static const std::vector<int64_t> kEmpty;
+  return it == topBlockLoopBounds_.end() ? kEmpty : it->second;
+}
+
 void LoopControl::initTopBlockNestedStarts(int64_t topBlockId,
                                            int64_t topVloopStart) {
-  const auto it = topBlockLoopBounds_.find(static_cast<int>(topBlockId));
-  const std::vector<int64_t> &bounds =
-      it == topBlockLoopBounds_.end() ? std::vector<int64_t>{} : it->second;
+  const std::vector<int64_t> &bounds = boundsFor(topBlockId);
   if (bounds.empty())
     return;
 
@@ -109,10 +132,23 @@ void LoopControl::initVloopStarts() {
 }
 
 std::optional<int64_t> LoopControl::nextNonemptyTopBlock(int64_t start) const {
-  for (int64_t topBlockId = std::max<int64_t>(0, start);
-       topBlockId < totalTopBlocks_; ++topBlockId) {
+  int64_t topBlockId = std::max<int64_t>(0, start);
+  while (topBlockId < totalTopBlocks_) {
+    if (const PreparedRepeatBlocks *range = repeatRangeAt(topBlockId)) {
+      if (!range->empty)
+        return topBlockId;
+      // Jump past the whole registered range instead of guessing from start.
+      auto next = repeatTopBlocks_.upper_bound(static_cast<int>(topBlockId));
+      if (next == repeatTopBlocks_.begin())
+        return std::nullopt;
+      --next;
+      topBlockId = static_cast<int64_t>(next->first) +
+                   static_cast<int64_t>(next->second.count);
+      continue;
+    }
     if (!emptyTopBlocks_.count(topBlockId))
       return topBlockId;
+    ++topBlockId;
   }
   return std::nullopt;
 }
@@ -258,10 +294,7 @@ void LoopControl::updateLastDispatch(const DynamicInst &inst, int64_t cycle) {
 
 void LoopControl::triggerNextVloops(const DynamicInst &inst, int64_t cycle) {
   const int64_t topBlockId = inst.topBlockId;
-  const auto boundsIt = topBlockLoopBounds_.find(static_cast<int>(topBlockId));
-  const std::vector<int64_t> &bounds = boundsIt == topBlockLoopBounds_.end()
-                                           ? std::vector<int64_t>{}
-                                           : boundsIt->second;
+  const std::vector<int64_t> &bounds = boundsFor(topBlockId);
   const int64_t depth = static_cast<int64_t>(bounds.size());
 
   if (inst.isLastInTopBlock) {
@@ -318,8 +351,9 @@ void LoopControl::triggerNextVloops(const DynamicInst &inst, int64_t cycle) {
 bool LoopControl::canDispatch(const DynamicInst &inst, int64_t cycle) {
   const int64_t topBlockId = inst.topBlockId;
   const auto topOpenIt = topBlockBodyOpenTime_.find(topBlockId);
-  if (topOpenIt == topBlockBodyOpenTime_.end() || cycle < topOpenIt->second)
+  if (topOpenIt == topBlockBodyOpenTime_.end() || cycle < topOpenIt->second) {
     return false;
+  }
 
   std::optional<SchedulingKey> fallback;
   const SchedulingKey *innerKey = nullptr;
@@ -333,8 +367,9 @@ bool LoopControl::canDispatch(const DynamicInst &inst, int64_t cycle) {
   if (!cfg_.theoreticalLimitVloopOnly) {
     if (innerKey) {
       const auto openIt = bodyOpenTime_.find(*innerKey);
-      if (openIt == bodyOpenTime_.end() || cycle < openIt->second)
+      if (openIt == bodyOpenTime_.end() || cycle < openIt->second) {
         return false;
+      }
     }
   }
 

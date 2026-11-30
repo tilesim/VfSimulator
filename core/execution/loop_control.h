@@ -37,7 +37,12 @@ private:
       innermostIterDispatchStride_;
   int64_t totalTopBlocks_ = 1;
   std::unordered_map<int, std::vector<int64_t>> topBlockLoopBounds_;
+  // Half-open block-repeat ranges share one template record; lookups resolve an
+  // id inside the range instead of storing a per-row entry.
+  std::map<int, PreparedRepeatBlocks> repeatTopBlocks_;
   std::unordered_set<int64_t> emptyTopBlocks_;
+  const PreparedRepeatBlocks *repeatRangeAt(int64_t topBlockId) const;
+  const std::vector<int64_t> &boundsFor(int64_t topBlockId) const;
 
   std::unordered_map<int64_t, int64_t> topBlockVloopStart_;
   std::unordered_map<int64_t, int64_t> topBlockBodyOpenTime_;
