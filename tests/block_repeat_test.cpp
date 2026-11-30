@@ -158,6 +158,60 @@ void checkIdRangeExhaustion(const std::filesystem::path &compact,
   }
   require(refused, "top block id range exhaustion must be explicit");
 }
+
+
+// Deepen the compact fixture so the identity interner必然 crosses a full
+// frame-arena chunk: many distinct row iterations produce distinct path
+// identities, which is where a snapshot escaping its own contiguous block shows
+// up as a different plan.
+vfsim::CanonicalVfInfo manyRows(const vfsim::CanonicalVfInfo &base) {
+  auto vf = base;
+  for (auto &node : vf.context) {
+    auto *loop = std::get_if<std::shared_ptr<const vfsim::CanonicalLoop>>(
+        &node.payload);
+    if (loop == nullptr || !*loop || !(*loop)->blockRepeat)
+      continue;
+    vfsim::CanonicalLoop copy = **loop;
+    copy.count = int64_t{64};
+    node = vfsim::CanonicalNode::makeLoop(std::move(copy));
+  }
+  return vf;
+}
+
+// The abstract identity interner snapshots one contiguous frame stack per
+// interned identity. Scoring several compact models back to back while the heap
+// is reshaped must not change any model's plan: the same program has to give the
+// eager cycles and events no matter what memory reuse happened before it.
+void checkCrossModelStability(const std::filesystem::path &compactA,
+                              const std::filesystem::path &compactB) {
+  const auto a = manyRows(vfsim::InputAPI::loadJson(compactA));
+  const auto b = manyRows(vfsim::InputAPI::loadJson(compactB));
+  const Counts eagerA = run(a, false);
+  const Counts eagerB = run(b, false);
+  int64_t refA = -1, refB = -1;
+  for (int round = 0; round < 8; ++round) {
+    // Reshape the heap between models so any identity key that escaped its own
+    // snapshot would read a different pattern instead of zeros.
+    std::vector<unsigned char> churn(
+        static_cast<size_t>(65536 + round * 4096), 0xAB);
+    churn.shrink_to_fit();
+    { auto scratch = std::vector<unsigned char>(churn.begin(), churn.end()); }
+    const Counts streamA = run(a, true);
+    const Counts streamB = run(b, true);
+    require(streamA.cycles == eagerA.cycles,
+            "round " + std::to_string(round) + ": compactA cycles " +
+                std::to_string(streamA.cycles) + " != " +
+                std::to_string(eagerA.cycles));
+    require(streamB.cycles == eagerB.cycles,
+            "round " + std::to_string(round) + ": compactB cycles " +
+                std::to_string(streamB.cycles) + " != " +
+                std::to_string(eagerB.cycles));
+    if (round == 0) { refA = streamA.events; refB = streamB.events; }
+    require(streamA.events == refA, "compactA event total changed");
+    require(streamB.events == refB, "compactB event total changed");
+  }
+}
+
 } // namespace
 
 int main() {
@@ -166,5 +220,6 @@ int main() {
   checkPair(dir / "flat.json", dir / "compactB.json", "chained-rows");
   checkUnsupported(dir / "compactA.json");
   checkIdRangeExhaustion(dir / "compactA.json", dir / "flat.json");
+  checkCrossModelStability(dir / "compactA.json", dir / "compactB.json");
   return 0;
 }

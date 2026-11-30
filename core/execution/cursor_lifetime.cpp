@@ -683,14 +683,20 @@ class Builder {
     // The stored key snapshots the frames into the append-only arena: a deque
     // keeps every element's address stable while the walk pushes more stacks, so
     // the stored view can never be mutated by a later iteration's state.
-    const size_t base = identityFrameArena_.size();
-    for (uint32_t index = 0; index < frameDepth_; ++index)
-      identityFrameArena_.push_back(frames_[index]);
+    // Every stored key owns one contiguous snapshot. A deque element is not
+    // contiguous with its neighbour, so a flat pointer into a deque would read
+    // an unrelated frame whenever a stack straddles a chunk boundary; the
+    // interner would then depend on heap layout and produce different lifetime
+    // plans for the same program.
     IdentityKey stored;
     stored.slot = slot;
     stored.depth = frameDepth_;
-    stored.frames =
-        frameDepth_ == 0 ? nullptr : &identityFrameArena_[base];
+    stored.frames = nullptr;
+    if (frameDepth_ > 0) {
+      identityFrameArena_.emplace_back(frames_.begin(),
+                                       frames_.begin() + frameDepth_);
+      stored.frames = identityFrameArena_.back().data();
+    }
     tupleIds_.emplace(stored, id);
     return id;
   }
@@ -1001,7 +1007,9 @@ class Builder {
       tupleIds_;
   // Stable storage for the frame stacks stored in tupleIds_ (deque: pushing
   // never invalidates a reference, unlike a growing vector).
-  std::deque<FrameKey> identityFrameArena_;
+  // One contiguous snapshot per stored identity key; the deque keeps the
+  // snapshots' addresses stable while the walk appends more of them.
+  std::deque<std::vector<FrameKey>> identityFrameArena_;
   std::unordered_map<std::string, IdentityId> intern_;
   // Static value slots and their current binding: flat array, no hashing.
   std::unordered_map<std::string, int32_t> slotByValue_;
