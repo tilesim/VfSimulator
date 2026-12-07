@@ -149,6 +149,9 @@ struct CanonicalLoop {
   CanonicalInductionVariable induction;
   CanonicalIntegerExpression count = int64_t{1};
   CanonicalIntegerExpression unroll = int64_t{1};
+  // Each iteration is an independent scheduling top block (one row block per
+  // iteration). The plan is stored once; blocks are numbered at expansion.
+  bool blockRepeat = false;
   std::vector<CanonicalLoopCarriedValue> carriedValues;
   std::vector<CanonicalNode> body;
   std::optional<CanonicalSourceLocation> sourceLocation;

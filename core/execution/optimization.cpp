@@ -36,6 +36,7 @@ bool positiveCount(const CanonicalIntegerExpression &expression, const Canonical
 
 std::optional<std::vector<CanonicalNode>>
 hoistLoopInvariantContext(const CanonicalVfInfo &vf,
+                          const std::vector<CanonicalNode> &rootContext,
                           CompilerOptimizationStats &stats) {
   stats = CompilerOptimizationStats{};
   if (auto flag = vf.source.find("compiler_optimized"); flag != vf.source.end() &&
@@ -84,8 +85,15 @@ hoistLoopInvariantContext(const CanonicalVfInfo &vf,
       // Fixed point over indices of the stable body: identification is unchanged,
       // only the moved positions are recorded instead of copied out.
       std::vector<char> hoisted(body.size(), 0);
-      std::vector<std::size_t> remaining(body.size()), order;
-      for (std::size_t k = 0; k < body.size(); ++k) remaining[k] = k;
+      std::vector<std::size_t> remaining, order;
+      // A block-repeat loop is a scheduling device for independent top blocks,
+      // not a normal iteration space: hoisting an instruction out of it would
+      // execute it once for every repeated block instead of once per block and
+      // silently change the per-row schedule. Only nested loops hoist into it.
+      if (!(*original)->blockRepeat) {
+        remaining.resize(body.size());
+        for (std::size_t k = 0; k < body.size(); ++k) remaining[k] = k;
+      }
       while (true) {
         std::vector<std::size_t> retained;
         retained.reserve(remaining.size());
@@ -138,7 +146,7 @@ hoistLoopInvariantContext(const CanonicalVfInfo &vf,
     }
     return output;
   };
-  ContextOpt context = visit(vf.context, std::nullopt);
+  ContextOpt context = visit(rootContext, std::nullopt);
   Ids unique;
   for (const auto &move : stats.moves) unique.insert(move.instructionId);
   stats.hoistedInstructionCount = static_cast<int64_t>(unique.size());
@@ -146,6 +154,12 @@ hoistLoopInvariantContext(const CanonicalVfInfo &vf,
   if (!context)
     return std::nullopt;
   return context;
+}
+
+std::optional<std::vector<CanonicalNode>>
+hoistLoopInvariantContext(const CanonicalVfInfo &vf,
+                          CompilerOptimizationStats &stats) {
+  return hoistLoopInvariantContext(vf, vf.context, stats);
 }
 
 LoopInvariantResult hoistLoopInvariants(const CanonicalVfInfo &vf) {

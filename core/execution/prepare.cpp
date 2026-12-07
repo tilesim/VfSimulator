@@ -54,4 +54,21 @@ PreparedProgram prepareProgram(const CanonicalVfInfo &input, const ParamDB &db,
   program.compilerOptimizationStats = stats;
   return program;
 }
+
+PreparedStreamingLayout prepareProgramForStreamingLayout(
+    const CanonicalVfInfo &input,
+    std::optional<std::vector<CanonicalNode>> postLicmContext, const ParamDB &db,
+    const UarchConfig &cfg, CompilerOptimizationStats stats) {
+  // Shape gate and reported linear instruction count come from the same static
+  // walk the eager preparation uses; then one layout build that the cursor reuses
+  // instead of interning the static graph again.
+  const std::vector<CanonicalNode> &context =
+      postLicmContext ? *postLicmContext : input.context;
+  const int64_t linearCount = checkExecutionSupport(context);
+  auto prepared = expandCanonicalStreamingLayout(
+      input, std::move(postLicmContext), db, cfg);
+  prepared.program.linearInstCount = linearCount;
+  prepared.program.compilerOptimizationStats = std::move(stats);
+  return prepared;
+}
 } // namespace vfsim
