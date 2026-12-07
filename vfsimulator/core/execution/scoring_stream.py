@@ -51,7 +51,7 @@ def prepare_scoring_stream(vf_info, db, uarch, *, include_counters=False):
     limit = layout.structured_dynamic_instruction_limit
     if limit is not None and count > limit:
         raise RuntimeError(f'Canonical dynamic instruction count exceeds canonical_dynamic_instruction_limit={limit}. Reduce the loop count/unroll or raise the explicit limit.')
-    lifetimes = LifetimePlan(layout)
+    lifetimes = LifetimePlan(layout, vf_info.values)
     program = PreparedProgram(
         (), payload['values'], params,
         _ProgramAnalysis(params).infer_top_block_loop_bounds(payload['program']),

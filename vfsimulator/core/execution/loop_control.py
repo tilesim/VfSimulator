@@ -26,6 +26,7 @@ class LoopControl:
         self.last_dispatch_time = {}
         self.vloop_trace = []
         self.trace_records_enabled = True
+        self._active_top_block = -1
         self._init_vloop_starts()
 
     def _get_block_bounds(self, top_block_id: int):
@@ -47,6 +48,13 @@ class LoopControl:
         self.trace_records_enabled = bool(enabled)
         if not enabled:
             self.vloop_trace.clear()
+
+    def retained_state_count(self):
+        """Live runtime entries, excluding static metadata and trace history."""
+        return sum(len(table) for table in (
+            self.top_block_vloop_start, self.top_block_body_open_time,
+            self.vloop_start, self.body_open_time, self.last_dispatch_time, self.block_base_cycle,
+        ))
 
     def _get_block_depth(self, top_block_id: int) -> int:
         return len(self._get_block_bounds(top_block_id))
@@ -252,6 +260,22 @@ class LoopControl:
     def notify_dispatch(self, inst, cycle):
         self._update_last_dispatch(inst, cycle)
         self._trigger_next_vloops(inst, cycle)
+        if not self.trace_records_enabled:
+            self._retire_closed_keys(inst)
+
+    def _retire_closed_keys(self, inst):
+        # Ordered IDU dispatch proves that blocks older than this instruction
+        # cannot be queried again. Keep the current block and any lookahead.
+        if inst.top_block_id > self._active_top_block:
+            self._active_top_block = inst.top_block_id
+            for table in (self.top_block_vloop_start, self.top_block_body_open_time):
+                for block in tuple(table):
+                    if block < self._active_top_block:
+                        del table[block]
+            for table in (self.vloop_start, self.body_open_time, self.last_dispatch_time, self.block_base_cycle):
+                for key in tuple(table):
+                    if key[0] < self._active_top_block:
+                        del table[key]
         for level in inst.block_end_levels:
             if level == 0 and not inst.is_last_in_top_block:
                 continue
@@ -259,12 +283,3 @@ class LoopControl:
                 key = self._normalize_block_key(inst.block_key_by_level[level], inst.top_block_id)
                 for table in (self.vloop_start, self.body_open_time, self.last_dispatch_time, self.block_base_cycle):
                     table.pop(key, None)
-        # Repeated rows have lookahead-resolved boundaries. Ordinary unrolled
-        # loops can still have a scalar preheader/tail in the same top block,
-        # so their top-level gate must remain available to those instructions.
-        if inst.is_last_in_top_block and self._repeat_at(inst.top_block_id) is not None:
-            self.top_block_vloop_start.pop(inst.top_block_id, None)
-            self.top_block_body_open_time.pop(inst.top_block_id, None)
-            key = self._make_key(inst.top_block_id, 'loop0', ())
-            for table in (self.vloop_start, self.body_open_time, self.last_dispatch_time, self.block_base_cycle):
-                table.pop(key, None)

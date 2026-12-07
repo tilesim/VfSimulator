@@ -15,6 +15,9 @@ python3 tools/sync_python_package.py --check
 `test_tilesim_integration.py` 检查单次语义校验、标量广播、读写依赖、地址单位、
 配置快照复用及更新后的重新加载。
 `test_vfsimulator_package.py` 检查生成包与源码一致及命名空间模型的结果。
+`test_carried_lifetime.py` 检查跨轮值转交、流式回退、unroll 和寄存器压力；
+`test_loop_state_retirement.py` 逐周期核对分发判断，并检查重复行的调度状态峰值。
+`test_tilesim_scoring_stream.py` 同时验证源码入口和安装包入口的开关、日志与别名回退。
 
 独立安装 wheel 后还需从仓库外验证包资源与真实 TileSim 调用。
 带有外部 Native runner 的 Python 对照测试通过 `VFSIM_NATIVE_RUNNER` 选择匹配的可执行文件。

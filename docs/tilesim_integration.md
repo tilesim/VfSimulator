@@ -80,6 +80,8 @@ ISA、uarch、forwarding 和 II 路径也支持参数加载器的环境变量。
 流式事件数由 `raw.scoring_event_count` 给出。`dump_results=True` 选择完整仿真日志，
 Canonical JSON 的 `dump_trace_path` 继续独立控制。准备期间不支持的形状回退到 eager，
 运行异常和预算错误直接传播给调用方。
+跨多轮的寄存器 carried 别名转交在无法完整枚举时记录 `alias-back-edge` 并使用 eager。
+流式运行在 IDU 进入新顶层块后回收旧块调度状态，保持重复行的运行态记录有界。
 
 ## 包与源码同步
 

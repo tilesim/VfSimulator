@@ -1,10 +1,11 @@
 """Static release/keep flags from representative loop iteration classes.
 
-A Canonical loop can bind a source in its own or the preceding iteration.
-Two entry, two interior and two exit groups cover both cases. Short loops
-are represented exactly; long loops never expand their full trip count here.
+Locally refreshed loop bindings use two entry, two interior and two exit groups.
+Alias-only carried transfers can keep an identity alive for more iterations;
+they require exact enumeration or a preparation-time fallback.
 """
 from dataclasses import dataclass
+from api.common.schema import is_renameable_storage
 from core.execution.expansion import _resolve_iters, _resolve_unroll
 
 MAX_ABSTRACT_EVENTS = 200_000
@@ -40,7 +41,7 @@ class LoopClasses:
 class LifetimePlan:
     """One flags lookup per emitted event, keyed by static pc and loop class."""
 
-    def __init__(self, layout):
+    def __init__(self, layout, values):
         self.loops = {}
         nodes = list(layout.nodes)
         for begin, end in layout.begin_to_end.items():
@@ -51,6 +52,10 @@ class LifetimePlan:
                 unroll = 1
             if count % unroll:
                 raise UnsupportedStream('count-not-divisible-by-unroll')
+            if count // unroll > REPRESENTATIVE_GROUPS and not self._supported_back_edges(
+                layout.nodes, begin, end, values
+            ):
+                raise UnsupportedStream(f'carried-interior-abstraction:{node["name"]}:alias-back-edge')
             self.loops[node['name']] = LoopClasses(count, unroll)
             node['iters'] = min(count // unroll, REPRESENTATIVE_GROUPS) * unroll
             node['unroll'] = unroll
@@ -69,6 +74,35 @@ class LifetimePlan:
             ) for event in events
         }
         self.abstract_event_count = len(events)
+
+    @staticmethod
+    def _supported_back_edges(nodes, begin, end, values):
+        carried = nodes[begin].get('carried_values', ())
+        if not carried:
+            return True
+        changing = {item['entry_value_id'] for item in carried if item['entry_value_id'] is not None}
+        direct_definitions = set()
+        depth = 0
+        for node in nodes[begin + 1:end]:
+            if node['type'] == 'inst':
+                changing.update(node['dst'])
+                if depth == 0:
+                    direct_definitions.update(node['dst'])
+            elif node['type'] == 'loop_begin':
+                changing.update(item['exit_value_id'] for item in node.get('carried_values', ()))
+                depth += 1
+            elif node['type'] == 'loop_end':
+                depth -= 1
+        # Direct outputs create fresh identities each iteration. A back edge
+        # outside these definitions, entries and nested exits is invariant.
+        changing.difference_update(direct_definitions)
+        for item in carried:
+            entry, back = item['entry_value_id'], item['back_edge_value_id']
+            if entry is None or not is_renameable_storage(values[entry].storage) or back == entry:
+                continue
+            if back in changing:
+                return False
+        return True
 
     def key(self, event, *, abstract=False):
         return (event['pc'], tuple(
