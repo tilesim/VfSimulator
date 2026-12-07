@@ -58,10 +58,10 @@ struct LoopInfo {
   int64_t count = 0;
   int64_t unroll = 1;
   int64_t groups = 0;  // count / unroll
-  // Maximum static binding distance of a use site to the definition serving it,
-  // in loop iterations: 0 when every read binds inside its own iteration, 1
-  // when carried or fallthrough reads bind the previous iteration. Derived from
-  // the body's use sites, never from the trip count; -1 means "not derived".
+  // Boundary radius used by the representative analysis: 0 for independent
+  // iterations, 1 for locally refreshed carried or fallthrough values. Derived
+  // from use sites, never from the trip count; -1 means "not derived". Alias-only
+  // carried transfers require exact enumeration, otherwise plan building fails.
   int32_t hop = -1;
   // Representative actual group index per rep class. A loop is represented
   // exactly (all groups enumerated) when groups <= representativeGroup.size();

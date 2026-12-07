@@ -22,8 +22,9 @@
 // exactly (all groups enumerated) only when its group count fits inside that
 // class set; otherwise the interior groups share the last interior class, which
 // is exact because the binding chain of an interior iteration is identical to
-// that of its successor (see cursor_lifetime.h). A binding distance above 1
-// cannot arise from a straight-line canonical body and is rejected fail-closed.
+// that of its successor for the supported binding patterns (see
+// cursor_lifetime.h). Alias-only carried transfers can keep an identity alive
+// across more iterations; they require exact enumeration or an eager fallback.
 //
 // Cost model (why the shape walk is allocation free):
 //
@@ -64,9 +65,8 @@ namespace {
 // not a depth limit: a shape whose cross product exceeds it declines with
 // "abstract-event-cap" instead of silently changing the lifetime bits.
 constexpr size_t kMaxAbstractEvents = 200000;
-// Largest binding distance a straight-line canonical body can produce; a larger
-// value means the analysis cannot derive the serving definition and must
-// decline instead of guessing.
+// Largest binding distance supported by the representative abstraction, not a
+// bound on every legal canonical loop. Unsupported carried aliases fail closed.
 constexpr int32_t kMaxBindingHop = 1;
 
 bool parseInteger(const CanonicalIntegerExpression &expression,
@@ -116,6 +116,7 @@ struct LoopShape {
   std::vector<NodeShape> body;
   struct Carried {
     bool hasEntry = false;
+    bool renameable = false;
     // Static value slots resolved once while building the shape.
     int32_t entrySlot = -1, backSlot = -1, exitSlot = -1;
     // Exact exit value name, materialised only when the name-injectivity guard
@@ -467,8 +468,12 @@ class Builder {
       for (const auto &carried : loop.carriedValues) {
         LoopShape::Carried item;
         item.hasEntry = carried.entryValueId.has_value();
-        if (item.hasEntry)
+        if (item.hasEntry) {
           item.entrySlot = slotOf(*carried.entryValueId);
+          const auto storage = vf_.values.at(*carried.entryValueId).storage;
+          item.renameable = storage == CanonicalStorageKind::Register ||
+                            storage == CanonicalStorageKind::PredicateRegister;
+        }
         item.backSlot = slotOf(carried.backEdgeValueId);
         item.exitSlot = slotOf(carried.exitValueId);
         if (!useTupleIds_)
@@ -478,9 +483,7 @@ class Builder {
       const int32_t hop = deriveLoopHop(current);
       current.hop = hop;
       if (hop > kMaxBindingHop) {
-        // Fail-closed: no canonical straight-line body can serve a read from
-        // more than one iteration back, so this means the binding model would
-        // have to guess. Legacy substring kept for existing fallbacks.
+        // Do not approximate a binding distance outside the supported model.
         why = "carried-interior-abstraction:" + current.loopId + ":binding-hop-" +
               std::to_string(hop);
         return false;
@@ -488,6 +491,11 @@ class Builder {
       current.repGroups = representativeGroups(current.groups, current.hop);
       current.exact = current.groups <=
                       static_cast<int64_t>(current.repGroups.size());
+      if (!current.exact && !hasSupportedCarriedBackEdges(current)) {
+        why = "carried-interior-abstraction:" + current.loopId +
+              ":alias-back-edge";
+        return false;
+      }
       allLoopsExact_ = allLoopsExact_ && current.exact;
       out.push_back(NodeShape{NodeShape::Loop, current.index});
     }
@@ -498,11 +506,9 @@ class Builder {
 
   // Derives a loop's maximum static binding distance from its use sites.
   //
-  // A canonical body is a straight-line sequence of instructions, membars and
-  // nested loops, so a read that no instruction of the same iteration defines
-  // is always served by the immediately preceding iteration: the distance is 0
-  // or 1, never more. Carried entries are rebound at every iteration and
-  // therefore couple consecutive iterations by construction.
+  // Direct body definitions couple consecutive iterations. Pure carried-state
+  // transfers can retain the same identity for longer; the support check below
+  // rejects them whenever representative compression would be required.
   //
   // Both marker sets are generation-stamped dense arrays over the value slots:
   // two passes over the loop subtree with no container, so the derivation cost
@@ -513,6 +519,39 @@ class Builder {
       bodyStamp_.resize(slots, 0);
       boundStamp_.resize(slots, 0);
     }
+  }
+
+  bool hasSupportedCarriedBackEdges(const LoopShape &loop) {
+    if (loop.carried.empty())
+      return true;
+    ensureHopCapacity();
+    if (++bodyGeneration_ == 0) {
+      std::fill(bodyStamp_.begin(), bodyStamp_.end(), 0);
+      bodyGeneration_ = 1;
+    }
+    // Entries and nested exits may pass existing identities between iterations.
+    // Anything outside these bindings and the body's definitions is invariant.
+    collectBodyDefinitions(loop.body, bodyGeneration_);
+    for (const auto &carried : loop.carried)
+      if (carried.hasEntry)
+        bodyStamp_[static_cast<size_t>(carried.entrySlot)] = bodyGeneration_;
+    // Direct instruction outputs are safe: each iteration creates a new identity
+    // rather than moving an existing one through a chain of carried states.
+    for (const auto &node : loop.body) {
+      if (node.kind != NodeShape::Instruction)
+        continue;
+      const auto &info = plan_.instructions_[static_cast<size_t>(node.index)];
+      for (uint32_t position = 0; position < info.dstCount; ++position)
+        bodyStamp_[static_cast<size_t>(plan_.dstSlots_[info.dstOffset + position])] = 0;
+    }
+    for (const auto &carried : loop.carried) {
+      // Scalar and UB tokens never bind physical registers in the scored RAT.
+      if (!carried.renameable || carried.backSlot == carried.entrySlot)
+        continue;
+      if (bodyStamp_[static_cast<size_t>(carried.backSlot)] == bodyGeneration_)
+        return false;
+    }
+    return true;
   }
 
   void collectBodyDefinitions(const std::vector<NodeShape> &nodes,
