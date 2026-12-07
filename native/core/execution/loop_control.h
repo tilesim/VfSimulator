@@ -15,8 +15,20 @@ public:
   void notifyDispatch(const DynamicInst &inst, int64_t cycle) {
     updateLastDispatch(inst, cycle);
     triggerNextVloops(inst, cycle);
+    // fillBlockBoundaries only emits a level when blockClosedAt proves no later
+    // instruction can carry that key, so after the reads above the exact key is
+    // dead. Records that are actually kept (trace/export/legacy) skip this.
+    if (!traceRecordsEnabled_)
+      retireClosedKeys(inst);
   }
   const std::vector<VloopTraceRecord> &trace() const { return vloopTrace_; }
+  // A scored run without trace/export never reads the records back; it turns
+  // them off so the vector stays empty instead of growing per loop group.
+  void setTraceRecordsEnabled(bool enabled) {
+    traceRecordsEnabled_ = enabled;
+    if (!enabled)
+      vloopTrace_.clear();
+  }
 
 private:
   const UarchConfig &cfg_;
@@ -25,26 +37,48 @@ private:
       innermostIterDispatchStride_;
   int64_t totalTopBlocks_ = 1;
   std::unordered_map<int, std::vector<int64_t>> topBlockLoopBounds_;
+  // Half-open block-repeat ranges share one template record; lookups resolve an
+  // id inside the range instead of storing a per-row entry.
+  std::map<int, PreparedRepeatBlocks> repeatTopBlocks_;
   std::unordered_set<int64_t> emptyTopBlocks_;
+  const PreparedRepeatBlocks *repeatRangeAt(int64_t topBlockId) const;
+  const std::vector<int64_t> &boundsFor(int64_t topBlockId) const;
 
   std::unordered_map<int64_t, int64_t> topBlockVloopStart_;
   std::unordered_map<int64_t, int64_t> topBlockBodyOpenTime_;
-  std::unordered_map<std::string, int64_t> vloopStart_;
-  std::unordered_map<std::string, int64_t> bodyOpenTime_;
-  std::unordered_map<std::string, int64_t> lastDispatchTime_;
-  std::unordered_map<std::string, int64_t> blockBaseCycle_;
+  std::unordered_map<SchedulingKey, int64_t, SchedulingKeyHash> vloopStart_;
+  std::unordered_map<SchedulingKey, int64_t, SchedulingKeyHash> bodyOpenTime_;
+  std::unordered_map<SchedulingKey, int64_t, SchedulingKeyHash> lastDispatchTime_;
+  std::unordered_map<SchedulingKey, int64_t, SchedulingKeyHash> blockBaseCycle_;
   std::vector<VloopTraceRecord> vloopTrace_;
+  // Defaults to true so eager, trace, export and legacy runs are unchanged.
+  bool traceRecordsEnabled_ = true;
+  void pushTrace(VloopTraceRecord record) {
+    if (traceRecordsEnabled_)
+      vloopTrace_.push_back(std::move(record));
+  }
+  void retireClosedKeys(const DynamicInst &inst);
   void initVloopStarts();
   std::optional<int64_t> nextNonemptyTopBlock(int64_t start) const;
   void setTopBlockVloop(int64_t topBlockId, int64_t startCycle);
   void initTopBlockNestedStarts(int64_t topBlockId, int64_t topVloopStart);
+  // Opens the block of nesting `level` identified by `iters` (one iteration
+  // number per enclosing level, outermost first) and the first block of every
+  // deeper level, each one nested_vloop_initial_start_gap after its parent.
+  // Levels 0..2 reproduce the historical three-level wiring; deeper levels use
+  // the same rule (they were never opened before, so every instruction of a
+  // >=4-deep nest stayed blocked in canDispatch).
+  void openNestedChain(int64_t topBlockId, std::vector<int64_t> iters,
+                       int64_t startCycle, int64_t level,
+                       const std::vector<int64_t> &bounds);
 
-  std::string makeKey(int64_t topBlockId, const std::string &loopId,
+  SchedulingKey keyFromNormalized(const std::string &text) const;
+  SchedulingKey makeKey(int64_t topBlockId, const std::string &loopId,
                       const std::vector<int64_t> &iters) const;
-  std::optional<std::string>
+  std::optional<SchedulingKey>
   normalizeBlockKey(const std::pair<std::string, std::vector<int64_t>> &raw,
                     int64_t topBlockId) const;
-  std::optional<std::string>
+  std::optional<SchedulingKey>
   currentInnerBlockKey(const DynamicInst &inst) const;
 
   void updateLastDispatch(const DynamicInst &inst, int64_t cycle);

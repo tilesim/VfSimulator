@@ -43,7 +43,8 @@ class Engine:
         )
         self.lsu = LSU(uarch, db, self.registers, self.shq, self.trace, self.control)
         self.loops = LoopControl(
-            uarch, program.top_block_loop_bounds, program.empty_top_blocks
+            uarch, program.top_block_loop_bounds, program.empty_top_blocks,
+            program.repeat_top_blocks, program.total_top_blocks,
         )
         self.idu = IDU(uarch, db, self.loops, values)
         self.ooo = OoO(uarch, self.registers, self.shq, self.exq, self.exu, self.trace)
@@ -54,6 +55,18 @@ class Engine:
         self.shq_credit = self.shq.get_free_shq()
         self.pending_shq = 0
         self.pending_lsq = 0
+        self._stream_single_run = False
+        self._stream_consumed = False
+
+    def use_instruction_stream(self, cursor):
+        if self.program.instructions:
+            raise ValueError('instruction stream requires an unmaterialized program')
+        self.ifu.set_provider(cursor)
+        self.loops.set_trace_records_enabled(False)
+        self._stream_single_run = True
+
+    def clear_instruction_stream(self):
+        self.ifu.clear_provider()
 
     def admit(self, inst):
         if not isinstance(inst, DynamicInstruction) or inst.type != "inst":
@@ -146,6 +159,12 @@ class Engine:
         self.lsu._issue_ready_lsu(c, *counts, blocked)
 
     def run(self, out_dir):
+        if self._stream_single_run:
+            if self._stream_consumed:
+                raise RuntimeError('streamed Engine supports exactly one run')
+            if out_dir is not None:
+                raise ValueError('streamed scoring cannot export a diagnostic trace')
+            self._stream_consumed = True
         delay = self.uarch.idu_to_ooo_delay
         max_cycles = self.program.params.get("max_cycles", 1000000)
         completed = False

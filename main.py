@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 import argparse
 import os
+import sys
 from api.common.schema import CanonicalVfInfo
 from api.input_api import InputAPI
 from core.simulator import CoreVfCostModel
+from core.execution.scoring_stream import set_scoring_stream_enabled
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description='VF Simulator Main Entry')
+    parser.epilog = ('VFSIM_SCORING_STREAM=1 enables streamed scoring when --out_dir is omitted. '
+                     'An explicit --out_dir keeps diagnostic trace/export.')
     parser.add_argument('--trace', type=str, help='Path to the JSON trace file')
     parser.add_argument('--cce', type=str, help='Path to a .cce file. When provided, parse __VEC_SCOPE__ into CanonicalVfInfo.')
     parser.add_argument('--cce-kernel', type=str, default=None, help='Select a specific __VEC_SCOPE__ kernel name when the CCE file has multiple VF kernels.')
@@ -44,6 +48,13 @@ def load_input_canonical_vf_info(base_dir: str, args: argparse.Namespace) -> tup
 
 def main():
     args = build_arg_parser().parse_args()
+    output_explicit = any(token == '--out_dir' or token.startswith('--out_dir=') for token in sys.argv[1:])
+    stream_requested = os.environ.get('VFSIM_SCORING_STREAM') == '1'
+    set_scoring_stream_enabled(stream_requested and not output_explicit)
+    if stream_requested and output_explicit:
+        print('scoringStream=refused:explicit-out-dir')
+    if stream_requested and not output_explicit:
+        args.out_dir = None
     base_dir = os.path.dirname(os.path.abspath(__file__))
     try:
         vf_info, _ = load_input_canonical_vf_info(base_dir, args)
@@ -60,6 +71,8 @@ def main():
     print(f"[INFO] input contract = CanonicalVfInfo v{vf_info.schema_version}")
     print("Done. cycles_executed =", result["cycles_executed"])
     print("VF end cycle (with drain) =", result["vf_end_cycle"])
+    print('scoringMode=' + result['scoring_mode'])
+    print('scoringEventCount=' + str(result['scoring_event_count']))
     print("Wrote logs to", result["results_dir"])
     print("Wrote Perfetto trace to", result["trace_path"])
     return 0

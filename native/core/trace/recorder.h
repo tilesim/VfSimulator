@@ -20,8 +20,8 @@ public:
   const std::vector<TraceEvent> &history() const { return history_; }
 
 private:
-  bool enabled_ = true;
   const Registers &regs_;
+  bool enabled_ = true;
   std::vector<TraceEvent> history_;
 };
 } // namespace vfsim

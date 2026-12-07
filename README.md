@@ -57,6 +57,23 @@ print(result["vf_end_cycle"])
 `InputAPI.new_builder().build()` 返回校验成功的 Canonical 对象。
 程序化构造和诊断示例见 [Python 接口](api.md)。
 
+## 流式评分
+
+无日志评分支持按需生成动态指令。开关默认关闭；Python 调用使用：
+
+```python
+from core.execution.scoring_stream import set_scoring_stream_enabled
+
+set_scoring_stream_enabled(True)
+result = CoreVfCostModel(out_dir=None).run_vf_info(vf_info)
+```
+
+命令行使用 `VFSIM_SCORING_STREAM=1 python3 main.py --trace program.json`。
+环境变量仅接收值 `1`；显式 `--out_dir` 选择日志导出路径。
+结果通过 `scoring_mode` 和 `scoring_event_count` 记录准备模式与动态事件数。
+准备阶段无法覆盖的结构回退到 eager，运行期错误与周期预算异常直接抛出。
+静态布局、生命周期分析和循环表示见[执行模型](docs/execution_model.md)。
+
 ## 执行结构
 
 ```text
@@ -115,7 +132,7 @@ vector/predicate 物理池为 68/32，SHQ 深度为 58，每端口 EXQ 深度为
 ## 输出与验证
 
 结果字典包含 `cycles_executed`、`vf_end_cycle`、`linear_inst_count`、`results_dir` 和
-`trace_path`。`vf_end_cycle` 取最后指令完成或屏障退休的最大周期，再加 VF drain。
+`trace_path`，以及 `scoring_mode`、`scoring_event_count`。`vf_end_cycle` 取最后指令完成或屏障退休的最大周期，再加 VF drain。
 
 启用输出时生成开始/完成、IDU 分发与阻塞、VLOOP、详细事件和 Perfetto 文件。
 `model_warnings.json` 在存在缺失参数诊断时生成。

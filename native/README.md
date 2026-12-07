@@ -25,10 +25,34 @@ const auto result = simulator.runVfInfo(vf);
 const auto cycles = result.vfEndCycle;
 ```
 
-Core 的执行准备检查显式依赖、控制指令和循环展开等执行能力。
+Core 的执行准备检查控制指令、循环展开和重复块结构等执行能力。
 存储类别由 CanonicalValue 的 storage 字段确定。
 `canonical_dynamic_instruction_limit` 默认限制展开后的指令数量为 20,000；
 值为 0 时关闭限制，适用于显式控制规模的回归程序。
+
+## 流式评分
+
+无日志评分的流式开关默认关闭。库调用先设置开关，并使用空输出目录：
+
+```cpp
+#include "native/core/execution/scoring_stream.h"
+
+vfsim::setScoringStreamEnabled(true);
+vfsim::CoreVfCostModel model("/path/to/VfSimulator", {});
+const auto result = model.runVfInfo(vf);
+```
+
+CLI 使用环境变量 `VFSIM_SCORING_STREAM=1`。显式 `--out_dir` 请求诊断导出，
+结果保持 eager；其他环境变量取值使用默认路径。
+`scoringMode` 记录 `eager`、`scoring` 或 `eager-fallback:原因`，
+`scoringEventCount` 记录流式动态事件数。
+
+`scoring_stream.*` 共享一次 LICM 和静态布局；`cursor_lifetime.*` 分析代表迭代的
+release/keep 位；Engine 按需取指并复用指令槽。`prepareScoringStreamWithCounters()`
+同时提供编译器选择需要的五类指令计数。不能覆盖的静态结构可退回 eager，
+运行期失败原样抛出。流式 Engine 与其 provider 服务单次运行，模型对象可重复调用。
+Canonical `block_repeat` 支持独立行模板，循环控制支持按结构深度维护开放状态。
+C++ 接入方使用匹配头文件重新构建库与调用方。
 
 ## 目录职责
 
@@ -60,6 +84,8 @@ native/
 | `core/execution/prepare.*` | 执行能力检查、内部 value 表准备 |
 | `core/execution/optimization.*` | 在 Canonical 层按纯度、标量和反馈依赖进行循环外提，结果保存在 compilerOptimizationStats |
 | `core/execution/expansion.*` | 循环展开、动态定义身份、末次使用和循环边界标注 |
+| `core/execution/scoring_stream.*`、`cursor*` | 静态评分布局、生命周期计划与按需生成 |
+| `core/execution/instruction_counters.*` | 外提后静态图上的指令类别计数 |
 | `core/execution/engine.*` | 全局 cycle、传输延迟、分派预算、组件协作和排空 |
 | `core/execution/loop_control.*` | VLOOP 启动、循环反馈与分派开放时间 |
 | `core/execution/membar.*` | 屏障接收、同步释放、消费者门控和控制完成 |
