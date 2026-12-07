@@ -105,6 +105,28 @@ void LoopControl::openNestedChain(int64_t topBlockId,
 // schedulingKeys holds the identity of each level of this event, so the closed
 // key is removed by identity rather than reconstructed from iteration numbers.
 void LoopControl::retireClosedKeys(const DynamicInst &inst) {
+  if (inst.topBlockId > activeTopBlock_) {
+    // Canonical blocks reach IDU in nondecreasing order. Entering a newer block
+    // proves the older blocks are dead, including blocks whose final preheader
+    // has no loop key. Do not retire the current block from an early end marker.
+    activeTopBlock_ = inst.topBlockId;
+    const auto eraseOlder = [block = activeTopBlock_](auto &states, auto blockOf) {
+      for (auto it = states.begin(); it != states.end();) {
+        if (blockOf(it->first) < block)
+          it = states.erase(it);
+        else
+          ++it;
+      }
+    };
+    const auto topId = [](int64_t id) { return id; };
+    const auto keyId = [](const SchedulingKey &key) { return key.topBlockId; };
+    eraseOlder(topBlockVloopStart_, topId);
+    eraseOlder(topBlockBodyOpenTime_, topId);
+    eraseOlder(vloopStart_, keyId);
+    eraseOlder(bodyOpenTime_, keyId);
+    eraseOlder(lastDispatchTime_, keyId);
+    eraseOlder(blockBaseCycle_, keyId);
+  }
   const size_t levels = inst.schedulingKeys.size();
   for (const int64_t level : inst.blockEndLevels) {
     if (level < 0 || static_cast<size_t>(level) >= levels)
