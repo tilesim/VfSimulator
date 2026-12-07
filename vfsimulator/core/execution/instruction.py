@@ -1,5 +1,5 @@
 from __future__ import annotations
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from typing import Any, Dict, List, Optional, TYPE_CHECKING
 from vfsimulator.core.params.types import InstructionProfile
 
@@ -28,6 +28,8 @@ class DynamicInstruction:
     dst_value_instances: list[dict] = field(default_factory=list)
     src_value_instance_release: list[bool] = field(default_factory=list)
     dst_value_instance_keep: list[bool] = field(default_factory=list)
+    src_value_keys: tuple = ()
+    dst_value_keys: tuple = ()
     top_block_id: int = 0
     is_last_in_top_block: bool = False
     loop_stack: list[int] = field(default_factory=list)
@@ -47,6 +49,26 @@ class DynamicInstruction:
     @property
     def op_class(self):
         return self.instruction_class.upper()
+
+    @classmethod
+    def from_expanded(cls, event, hidden_loops=()):
+        payload = {key: value for key, value in event.items() if key in _DYNAMIC_FIELDS}
+        if hidden_loops:
+            def key(identity):
+                return identity['definition_id'], tuple((i['loop_id'], i['iteration']) for i in identity['iteration_path'])
+
+            def display(identity):
+                return {**identity, 'iteration_path': [i for i in identity['iteration_path'] if i['loop_id'] not in hidden_loops]}
+
+            for direction in ('src', 'dst'):
+                instances = event.get(f'{direction}_value_instances', ())
+                payload[f'{direction}_value_keys'] = tuple(key(i) for i in instances)
+                payload[f'{direction}_value_instances'] = [display(i) for i in instances]
+            payload['iteration_path'] = [i for i in event.get('iteration_path', ()) if i['loop_id'] not in hidden_loops]
+        return cls(**payload)
+
+
+_DYNAMIC_FIELDS = frozenset(f.name for f in fields(DynamicInstruction))
 
 
 @dataclass

@@ -31,6 +31,7 @@ class _LoopDefinition:
     unroll: int | str
     carried_values: tuple[LoopCarriedValue, ...]
     source_location: SourceLocation | None
+    block_repeat: bool = False
 
 
 class _LoopContext:
@@ -72,6 +73,7 @@ class _LoopContext:
                 carried_values=self._definition.carried_values,
                 body=tuple(body),
                 source_location=self._definition.source_location,
+                block_repeat=self._definition.block_repeat,
             )
         )
         return False
@@ -200,6 +202,7 @@ class VfInfoBuilder:
         unroll: int | str = 1,
         carried_values: Iterable[LoopCarriedValue] = (),
         source_location: SourceLocation | None = None,
+        block_repeat: bool = False,
     ) -> _LoopContext:
         return _LoopContext(
             self,
@@ -210,6 +213,7 @@ class VfInfoBuilder:
                 unroll=unroll,
                 carried_values=tuple(carried_values),
                 source_location=source_location,
+                block_repeat=block_repeat,
             ),
         )
 
@@ -223,6 +227,7 @@ class VfInfoBuilder:
         carried_values: Iterable[LoopCarriedValue] = (),
         body: Iterable[CanonicalNode] = (),
         source_location: SourceLocation | None = None,
+        block_repeat: bool = False,
     ) -> CanonicalLoop:
         body_nodes = tuple(body)
         carried_value_nodes = tuple(carried_values)
@@ -253,6 +258,7 @@ class VfInfoBuilder:
             carried_values=carried_value_nodes,
             body=body_nodes,
             source_location=source_location,
+            block_repeat=block_repeat,
         )
         self._node_ids.update(new_ids)
         self._body_stack[-1].append(loop)

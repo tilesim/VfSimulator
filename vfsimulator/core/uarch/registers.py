@@ -396,7 +396,7 @@ class Registers:
         for index, source in enumerate(srcs):
             preg = None
             if self.is_renameable(source):
-                source_key = key(inst.src_value_instances[index])
+                source_key = inst.src_value_keys[index] if inst.src_value_keys else key(inst.src_value_instances[index])
                 preg = self.RAT.get(source_key)
                 if preg is None and self.value_storage.is_predicate(source):
                     raise RuntimeError(
@@ -428,7 +428,7 @@ class Registers:
             self.physical_banks[physical] = bank
             if bank is self.predicate_bank:
                 self.visible_predicate_free -= 1
-            destination_key = key(inst.dst_value_instances[index])
+            destination_key = inst.dst_value_keys[index] if inst.dst_value_keys else key(inst.dst_value_instances[index])
             if destination_key in self.RAT:
                 raise RuntimeError("Duplicate dynamic Canonical definition")
             if inst.dst_value_instance_keep[index]:

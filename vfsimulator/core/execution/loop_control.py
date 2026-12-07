@@ -1,9 +1,11 @@
 from __future__ import annotations
 from vfsimulator.core.params.types import UarchParameters
+from bisect import bisect_right
 
 class LoopControl:
 
-    def __init__(self, uarch: UarchParameters, top_block_loop_bounds, empty_top_blocks):
+    def __init__(self, uarch: UarchParameters, top_block_loop_bounds, empty_top_blocks,
+                 repeat_top_blocks=None, total_top_blocks=None):
         self.theoretical_limit_mode = uarch.theoretical_limit_mode
         self.theoretical_limit_vloop_only = uarch.theoretical_limit_vloop_only
         self.block_base_cycle = {}
@@ -12,7 +14,9 @@ class LoopControl:
         self.initial_top_block_vloop_start_cycle = uarch.initial_top_block_vloop_start_cycle
         self.nested_vloop_initial_start_gap = uarch.nested_vloop_initial_start_gap
         self.loop1_min_feedback_gap = uarch.loop1_min_feedback_gap
-        self.total_top_blocks = len(top_block_loop_bounds)
+        self.total_top_blocks = len(top_block_loop_bounds) if total_top_blocks is None else total_top_blocks
+        self.repeat_top_blocks = repeat_top_blocks or {}
+        self.repeat_bases = sorted(self.repeat_top_blocks)
         self.empty_top_blocks = {int(item) for item in empty_top_blocks or ()}
         self.top_block_loop_bounds = {int(k): list(v or []) for k, v in top_block_loop_bounds.items()}
         self.top_block_vloop_start = {}
@@ -21,10 +25,28 @@ class LoopControl:
         self.body_open_time = {}
         self.last_dispatch_time = {}
         self.vloop_trace = []
+        self.trace_records_enabled = True
         self._init_vloop_starts()
 
     def _get_block_bounds(self, top_block_id: int):
+        repeat = self._repeat_at(top_block_id)
+        if repeat is not None:
+            return repeat[1]['bounds']
         return list(self.top_block_loop_bounds.get(int(top_block_id), []))
+
+    def _repeat_at(self, top_block_id):
+        index = bisect_right(self.repeat_bases, top_block_id) - 1
+        if index >= 0:
+            base = self.repeat_bases[index]
+            repeat = self.repeat_top_blocks[base]
+            if top_block_id < base + repeat['count']:
+                return base, repeat
+        return None
+
+    def set_trace_records_enabled(self, enabled):
+        self.trace_records_enabled = bool(enabled)
+        if not enabled:
+            self.vloop_trace.clear()
 
     def _get_block_depth(self, top_block_id: int) -> int:
         return len(self._get_block_bounds(top_block_id))
@@ -38,6 +60,8 @@ class LoopControl:
         self.top_block_body_open_time[top_block_id] = start_cycle + self.vloop_to_dispatch_delay
 
     def _record_vloop(self, top_block_id: int, loop_id: str, it, start_cycle: int):
+        if not self.trace_records_enabled:
+            return
         self.vloop_trace.append({
             'top_block_id': int(top_block_id),
             'loop_id': loop_id,
@@ -64,21 +88,18 @@ class LoopControl:
         self._record_vloop(tbid, loop_id, it, start_cycle)
 
     def _init_top_block_nested_starts(self, top_block_id: int, top_vloop_start: int):
-        """
-        When a top-level sibling block is triggered, initialize its first nested VLOOPs.
-        Supports depth 1/2/3 independently for each top block.
-        """
-        tbid = int(top_block_id)
-        T = int(top_vloop_start)
-        bounds = self._get_block_bounds(tbid)
-        depth = len(bounds)
-        if depth <= 0:
-            return
-        self._set_vloop_start(self._make_key(tbid, 'loop0', ()), T)
-        if depth >= 2 and bounds[0] > 0:
-            self._set_vloop_start(self._make_key(tbid, 'loop1', (0,)), T + self.nested_vloop_initial_start_gap)
-        if depth >= 3 and bounds[0] > 0 and (bounds[1] > 0):
-            self._set_vloop_start(self._make_key(tbid, 'loop2', (0, 0)), T + 2 * self.nested_vloop_initial_start_gap)
+        self._open_nested_chain(top_block_id, [], top_vloop_start,
+                                self._get_block_bounds(top_block_id))
+
+    def _open_nested_chain(self, top_block_id, iterations, start_cycle, bounds):
+        level = len(iterations)
+        while level < len(bounds):
+            self._set_vloop_start(self._make_key(top_block_id, f'loop{level}', iterations), start_cycle)
+            if bounds[level] <= 0:
+                break
+            iterations = [*iterations, 0]
+            start_cycle += self.nested_vloop_initial_start_gap
+            level += 1
 
     def _init_vloop_starts(self):
         """
@@ -96,9 +117,15 @@ class LoopControl:
         self._init_top_block_nested_starts(first_top, start_cycle)
 
     def _next_nonempty_top_block(self, start: int):
-        for top_block_id in range(max(0, int(start)), self.total_top_blocks):
+        top_block_id = max(0, int(start))
+        while top_block_id < self.total_top_blocks:
+            repeat = self._repeat_at(top_block_id)
+            if repeat is not None and repeat[1]['empty']:
+                top_block_id = repeat[0] + repeat[1]['count']
+                continue
             if top_block_id not in self.empty_top_blocks:
                 return top_block_id
+            top_block_id += 1
         return None
 
     def _normalize_block_key(self, raw_key, top_block_id: int):
@@ -190,44 +217,19 @@ class LoopControl:
         iter_stack = inst.iter_stack
         if not isinstance(iter_stack, list):
             return
-        if depth == 1:
-            return
-        if depth == 2:
-            if 1 in end_levels and len(iter_stack) >= 1:
-                i = int(iter_stack[0])
-                I = int(bounds[0])
-                cur_key = self._make_key(top_block_id, 'loop1', (i,))
-                end_cy = self.last_dispatch_time.get(cur_key, int(cycle))
-                if i + 1 < I:
-                    prev_start = self.vloop_start.get(cur_key, end_cy)
-                    next_start = max(int(end_cy), int(prev_start) + self.loop1_min_feedback_gap)
-                    self._set_vloop_start(self._make_key(top_block_id, 'loop1', (i + 1,)), next_start)
-            return
-        if depth == 3:
-            if 2 in end_levels and len(iter_stack) >= 2:
-                i = int(iter_stack[0])
-                j = int(iter_stack[1])
-                M = int(bounds[1])
-                cur_key = self._make_key(top_block_id, 'loop2', (i, j))
-                end_cy = self.last_dispatch_time.get(cur_key, int(cycle))
-                if j + 1 < M:
-                    self._set_vloop_start(self._make_key(top_block_id, 'loop2', (i, j + 1)), end_cy)
-            if 1 in end_levels and len(iter_stack) >= 1:
-                i = int(iter_stack[0])
-                K = int(bounds[0])
-                M = int(bounds[1])
-                cur_key = self._make_key(top_block_id, 'loop1', (i,))
-                end_cy = self.last_dispatch_time.get(cur_key, int(cycle))
-                if i + 1 < K:
-                    prev_start = self.vloop_start.get(cur_key, end_cy)
-                    next_loop1_start = max(int(end_cy), int(prev_start) + self.loop1_min_feedback_gap)
-                    self._set_vloop_start(self._make_key(top_block_id, 'loop1', (i + 1,)), next_loop1_start)
-                    if M > 0:
-                        self._set_vloop_start(
-                            self._make_key(top_block_id, 'loop2', (i + 1, 0)),
-                            next_loop1_start + self.nested_vloop_initial_start_gap
-                        )
-            return
+        for level in range(1, depth):
+            if level not in end_levels or len(iter_stack) < level:
+                continue
+            iterations = list(iter_stack[:level])
+            if iterations[-1] + 1 >= bounds[level - 1]:
+                continue
+            key = self._make_key(top_block_id, f'loop{level}', iterations)
+            end_cycle = self.last_dispatch_time.get(key, int(cycle))
+            next_start = end_cycle
+            if level == 1:
+                next_start = max(end_cycle, self.vloop_start.get(key, end_cycle) + self.loop1_min_feedback_gap)
+            iterations[-1] += 1
+            self._open_nested_chain(top_block_id, iterations, next_start, bounds)
 
     def can_dispatch(self, inst, cycle):
         top_open = self.top_block_body_open_time.get(inst.top_block_id)
@@ -250,3 +252,19 @@ class LoopControl:
     def notify_dispatch(self, inst, cycle):
         self._update_last_dispatch(inst, cycle)
         self._trigger_next_vloops(inst, cycle)
+        for level in inst.block_end_levels:
+            if level == 0 and not inst.is_last_in_top_block:
+                continue
+            if level < len(inst.block_key_by_level):
+                key = self._normalize_block_key(inst.block_key_by_level[level], inst.top_block_id)
+                for table in (self.vloop_start, self.body_open_time, self.last_dispatch_time, self.block_base_cycle):
+                    table.pop(key, None)
+        # Repeated rows have lookahead-resolved boundaries. Ordinary unrolled
+        # loops can still have a scalar preheader/tail in the same top block,
+        # so their top-level gate must remain available to those instructions.
+        if inst.is_last_in_top_block and self._repeat_at(inst.top_block_id) is not None:
+            self.top_block_vloop_start.pop(inst.top_block_id, None)
+            self.top_block_body_open_time.pop(inst.top_block_id, None)
+            key = self._make_key(inst.top_block_id, 'loop0', ())
+            for table in (self.vloop_start, self.body_open_time, self.last_dispatch_time, self.block_base_cycle):
+                table.pop(key, None)

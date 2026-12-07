@@ -145,6 +145,7 @@ class CanonicalLoop:
     carried_values: tuple[LoopCarriedValue, ...] = ()
     body: tuple[CanonicalNode, ...] = ()
     source_location: SourceLocation | None = None
+    block_repeat: bool = False
 
 
 @dataclass(frozen=True)

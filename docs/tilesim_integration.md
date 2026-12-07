@@ -69,12 +69,24 @@ ISA、uarch、forwarding 和 II 路径也支持参数加载器的环境变量。
 对接层最多缓存 8 个模型，键包含配置根目录、输出位置、fallback dtype 和所选参数文件版本。
 路径或文件版本改变时使用新的参数快照。每次预测创建独立的查询缓存、警告和硬件状态。
 
+### 流式评分开关
+
+`vfsimulator.set_scoring_stream_enabled(True)` 为后续无日志调用启用按需生成指令，
+`scoring_stream_enabled()` 查询开关，默认值为关闭。对接入口使用
+`predict_from_program(program, dump_results=False)`，参数快照的缓存方式保持一致。
+每次调用建立独立的静态生命周期计划和流式 Engine。
+
+`raw.scoring_mode` 为 `scoring`、`eager` 或带准备拒绝原因的 `eager-fallback:...`；
+流式事件数由 `raw.scoring_event_count` 给出。`dump_results=True` 选择完整仿真日志，
+Canonical JSON 的 `dump_trace_path` 继续独立控制。准备期间不支持的形状回退到 eager，
+运行异常和预算错误直接传播给调用方。
+
 ## 包与源码同步
 
 `api/`、`core/`、`configs/` 是模型源文件。
 `tools/sync_python_package.py` 生成 `vfsimulator/` 下的对应文件，
 将绝对导入统一限定到 `vfsimulator.api` 和 `vfsimulator.core`。
-`--check` 校验文件内容与数量；安装包包含 7 份配置和 Canonical JSON schema。
+`--check` 校验文件内容与数量；安装包包含共享配置和 Canonical JSON schema。
 
 安装验证需要从仓库外导入 wheel，检查配置资源、对接调用以及 TileSim 的 VF 测试。
 模型与外部应用在各自命名空间下导入，仿真器代码通过包内路径读取资源。

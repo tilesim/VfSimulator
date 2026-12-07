@@ -8,6 +8,10 @@ from vfsimulator.core.params.database import ParamDB
 from vfsimulator.core.params.loader import load_parameters
 from vfsimulator.core.params.types import LoadedParameters
 from vfsimulator.core.params.uarch import resolve_uarch
+from vfsimulator.core.execution.scoring_stream import (
+    prepare_scoring_stream, run_scoring_stream, scoring_stream_enabled,
+    UnsupportedStream,
+)
 
 @dataclass
 class CoreVfCostModel:
@@ -33,13 +37,28 @@ class CoreVfCostModel:
         uarch = resolve_uarch(db.base_uarch, vf_info.uarch,
                               theoretical_vloop_only=self.theoretical_limit_vloop_only,
                               direct_issue=self.theoretical_limit_direct_issue)
-        program = prepare_program(vf_info, db, uarch)
-        engine = Engine(program, uarch, db, fallback_dtype=self.fallback_dtype)
         output = Path(self.out_dir) if self.out_dir is not None else None
-        engine.trace.enabled = output is not None
         if output is not None and (not output.is_absolute()):
             output = Path(self.base_dir) / output
+        decline = None
+        if scoring_stream_enabled() and output is None:
+            try:
+                plan = prepare_scoring_stream(vf_info, db, uarch)
+            except UnsupportedStream as error:
+                decline = str(error)
+            else:
+                engine = Engine(plan.program, uarch, db, fallback_dtype=self.fallback_dtype)
+                engine.trace.enabled = False
+                result = run_scoring_stream(plan, engine)
+                result['linear_inst_count'] = plan.program.linear_inst_count
+                result['compiler_optimization_stats'] = plan.program.compiler_optimization_stats
+                return result
+        program = prepare_program(vf_info, db, uarch)
+        engine = Engine(program, uarch, db, fallback_dtype=self.fallback_dtype)
+        engine.trace.enabled = output is not None
         result = engine.run(output).to_dict()
         result['linear_inst_count'] = program.linear_inst_count
         result['compiler_optimization_stats'] = program.compiler_optimization_stats
+        result['scoring_mode'] = 'eager' if decline is None else f'eager-fallback:{decline}'
+        result['scoring_event_count'] = -1
         return result

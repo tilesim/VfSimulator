@@ -170,6 +170,7 @@
       "additionalProperties": false,
       "required": ["kind", "loop_id", "induction", "count", "unroll", "body"],
       "properties": {
+        "block_repeat": {"type": "boolean"},
         "kind": {"const": "loop"},
         "loop_id": {"type": "string", "minLength": 1},
         "induction": {"$ref": "#/$defs/induction"},

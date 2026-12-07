@@ -80,6 +80,9 @@ def hoist_loop_invariants(vf_info):
                     return all(invariant(source, visiting | {identity}) for source in value.scalar_dependencies)
                 return True
 
+            if loop.block_repeat:
+                output.append(loop)
+                continue
             remaining, hoisted = list(loop.body), []
             while True:
                 changed = False

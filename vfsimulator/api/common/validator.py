@@ -628,6 +628,8 @@ def validate_canonical_vf_info(vf_info: CanonicalVfInfo) -> ValidationResult:
 
             if isinstance(node, CanonicalLoop):
                 register_node_id(node.loop_id, node_path, node.source_location)
+                if type(node.block_repeat) is not bool:
+                    error('invalid_block_repeat', 'block_repeat must be a boolean', path=node_path)
                 validate_location(node.source_location, f"{node_path}.source_location")
                 count = resolve_int(node.count, f"{node_path}.count")
                 unroll = resolve_int(node.unroll, f"{node_path}.unroll")

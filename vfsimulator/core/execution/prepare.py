@@ -1,5 +1,5 @@
 from __future__ import annotations
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field
 from typing import Any, Dict, List
 from vfsimulator.core.execution.instruction import DynamicInstruction
 from vfsimulator.core.execution.expansion import DynamicExpander
@@ -117,7 +117,7 @@ class CoreLoweringPass:
                     return None
             return None
 
-        def visit(nodes: Iterable[CanonicalNode]) -> None:
+        def visit(nodes: Iterable[CanonicalNode], depth=0) -> None:
             for node in nodes:
                 if isinstance(node, CanonicalInstruction):
                     spec = DEFAULT_INSTRUCTION_CATALOG.lookup(node.opcode)
@@ -130,12 +130,20 @@ class CoreLoweringPass:
                     continue
                 unroll = resolve(node.unroll)
                 count = resolve(node.count)
+                if node.block_repeat:
+                    children = [child for child in node.body if isinstance(child, CanonicalLoop)]
+                    if depth or unroll != 1 or count is None or count <= 0:
+                        issues.append(f'block_repeat loop {node.loop_id} requires top level, unroll 1 and a positive count')
+                    if len(children) != 1 or children[0].block_repeat or any(isinstance(x, CanonicalLoop) for x in children[0].body):
+                        issues.append(f'block_repeat loop {node.loop_id} requires one unnested row loop')
+                    elif any(isinstance(x, CanonicalInstruction) for x in node.body[node.body.index(children[0]) + 1:]):
+                        issues.append(f'block_repeat loop {node.loop_id} has instructions after the row loop')
                 has_nested_loop = any((isinstance(child, CanonicalLoop) for child in node.body))
                 if unroll is not None and unroll > 1 and has_nested_loop:
                     issues.append(f'non-innermost loop {node.loop_id} cannot use unroll={node.unroll}')
                 if unroll is not None and unroll > 1 and (count is not None) and (count % unroll != 0):
                     issues.append(f'loop {node.loop_id} count={node.count} is not divisible by unroll={node.unroll}')
-                visit(node.body)
+                visit(node.body, depth + 1)
         visit(vf_info.context)
         if issues:
             raise CanonicalCoreCompatibilityError(issues)
@@ -169,6 +177,7 @@ class CoreLoweringPass:
             'name': node.loop_id,
             'iters': node.count,
             'unroll': node.unroll,
+            'block_repeat': node.block_repeat,
             'induction': {
                 'variable_id': node.induction.variable_id,
                 'start': node.induction.start,
@@ -343,6 +352,7 @@ class _StaticLayout:
             'induction': dict(loop_node.get('induction', {})),
             'carried_values': [dict(item) for item in loop_node.get('carried_values', [])]
         }
+        begin['block_repeat'] = bool(loop_node.get('block_repeat', False))
         self.linear.append(begin)
         self._pc += 1
         new_stack = list(loop_stack) + [loop_id]
@@ -377,7 +387,7 @@ class _ProgramAnalysis:
     def infer_nested_bounds_from_loop(self, loop_node: Dict[str, Any]) -> List[int]:
         bounds: List[int] = []
         node = loop_node
-        while isinstance(node, dict) and node.get('type') == 'loop' and (len(bounds) < 3):
+        while isinstance(node, dict) and node.get('type') == 'loop':
             bounds.append(self.resolve_bound(node.get('iters')))
             body = node.get('body', [])
             next_loop = None
@@ -398,8 +408,11 @@ class _ProgramAnalysis:
             return {0: []}
         for node in program:
             if isinstance(node, dict) and node.get('type') == 'loop':
-                result[tbid] = self.infer_nested_bounds_from_loop(node)
-                tbid += 1
+                if node.get('block_repeat'):
+                    tbid += self.resolve_bound(node['iters'])
+                else:
+                    result[tbid] = self.infer_nested_bounds_from_loop(node)
+                    tbid += 1
         if not result:
             result[0] = []
         return result
@@ -414,6 +427,8 @@ class PreparedProgram:
     fallback_dtype: str
     linear_inst_count: int
     compiler_optimization_stats: dict = field(default_factory=dict)
+    repeat_top_blocks: dict = field(default_factory=dict)
+    total_top_blocks: int | None = None
 
 def prepare_program(vf_info, db, uarch: UarchParameters):
     vf_info, optimization_stats = hoist_loop_invariants(vf_info)
@@ -427,8 +442,8 @@ def prepare_program(vf_info, db, uarch: UarchParameters):
         structured_dynamic_instruction_limit=uarch.canonical_dynamic_instruction_limit
     )
     expander.prepare_structured_stream()
-    keys = {f.name for f in fields(DynamicInstruction)}
-    instructions = tuple((DynamicInstruction(**{k: v for k, v in node.items() if k in keys}) for node in expander._structured_stream))
+    hidden_loops = {node['name'] for node in linear if node.get('block_repeat')}
+    instructions = tuple(DynamicInstruction.from_expanded(node, hidden_loops) for node in expander._structured_stream)
     bounds = _ProgramAnalysis(params).infer_top_block_loop_bounds(payload['program'])
     return PreparedProgram(
         instructions,
@@ -438,5 +453,7 @@ def prepare_program(vf_info, db, uarch: UarchParameters):
         expander.empty_top_block_ids(),
         payload['fallback_dtype'],
         len(linear),
-        optimization_stats
+        optimization_stats,
+        expander.repeat_top_blocks,
+        max(1, expander.total_top_blocks),
     )

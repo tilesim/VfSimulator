@@ -16,6 +16,26 @@
 `Registers.rename()` 为可重命名的输入输出绑定物理资源，生成运行期 `Uop`。
 Uop 保存 Profile、物理源和目的、状态、开始/完成时间以及访存与对齐依赖。
 
+## 按需评分准备
+
+`core/execution/scoring_stream.py` 提供默认关闭的流式评分开关。开启开关且
+`out_dir=None` 时，`prepare_scoring_stream()` 执行一次循环外提和 Core lowering，
+在共享静态布局上建立 `LifetimePlan` 与 `CanonicalCursor`。
+游标根据 IFU/IDU 的需求生成 `DynamicInstruction`，准备好的程序保持空的指令元组。
+
+`cursor_lifetime.py` 用入口、中间和出口各两组代表迭代分析源的末次使用与目的保留。
+短循环逐组分析，长循环按实际迭代坐标查询代表类；最内层 unroll 保留 lane 顺序。
+代表事件数上限为 200,000，超过边界时记录原因并使用 eager 准备。
+计数、生命周期缺失和运行预算错误均保留异常，执行阶段不会静默切换模式。
+
+`prepare_scoring_stream(..., include_counters=True)` 从同一个外提后图计算谓词设置、
+向量广播、循环内广播、横向归约和循环内 LOAD 五类计数。默认评分不构造这些计数。
+一个流式计划和 Engine 各服务一次运行；`CoreVfCostModel` 可复用，每次创建独立计划、
+查询缓存和硬件状态。异常退出会解除 IFU 的游标引用。
+
+`scoring_mode` 为 `eager`、`scoring` 或带原因的 `eager-fallback:...`。
+流式路径的 `scoring_event_count` 为实际生成的事件数，eager 路径使用 `-1`。
+
 ## 组件流转
 
 ```mermaid
@@ -33,7 +53,7 @@ flowchart LR
     Membar -->|访存门控| LSQ
 ```
 
-IFU 保存准备好的动态指令 deque。Engine 根据 IDU 窗口空间取出指令，Membar 节点
+IFU 从动态指令 deque 或流式游标取指。Engine 根据 IDU 窗口空间取出指令，Membar 节点
 交给控制器，普通指令进入 IDU。取指路径采用简化指令流模型，独立取指端口、I-cache
 和分支预测时序超出其建模范围。
 
@@ -79,6 +99,12 @@ LOAD 和 STORE 进入 LSQ，由 LSU 仲裁。STORE 同时占用 SHQ 共用信用
 动态展开已经确定指令顺序和迭代身份，LoopControl 为这些指令施加运行时开放门槛。
 循环规则参考 count、嵌套关系、unroll 和最后分发位置。最内层 unroll 使用按
 load/compute/store 分组的展开顺序；非最内层 unroll 和不能整除的次数会被能力检查拒绝。
+
+循环开放状态按实际嵌套深度维护。已关闭的调度块释放状态；流式评分关闭 VLOOP 历史记录。
+Canonical 循环的 `block_repeat=True` 将独立行表示为一份重复模板，并为各行保留顶层调度块。
+模板位于顶层，count 为正、unroll 为 1，包含前导指令和一个无嵌套的行循环。
+行循环之后可放置屏障。模板本身保留每行执行的前导计算，内部循环继续进行循环外提。
+重复块使用区间元数据；内部完整值身份包含行坐标，日志中的迭代路径展示行内逻辑循环。
 
 ## 数据就绪与完成
 

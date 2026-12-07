@@ -41,6 +41,19 @@ print(result["cycles"])
 `dump_trace_path` 可独立保存 Canonical JSON。输入字段、访存单位与配置缓存见
 [TileSim 对接说明](docs/tilesim_integration.md)。
 
+无日志评分支持默认关闭的流式开关：
+
+```python
+from vfsimulator import set_scoring_stream_enabled
+
+set_scoring_stream_enabled(True)
+result = predict_from_program(program, dump_results=False)
+```
+
+`result['raw']['scoring_mode']` 记录执行准备模式，`scoring_event_count` 记录流式事件数。
+开启仿真日志导出时使用 eager 路径。源码 CLI 可通过 `VFSIM_SCORING_STREAM=1` 开启
+无日志评分；显式 `--out_dir` 选择日志导出。
+
 ## 输入与执行
 
 ```text

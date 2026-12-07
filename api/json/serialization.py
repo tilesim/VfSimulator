@@ -85,7 +85,7 @@ def _node_to_dict(value) -> dict[str, Any]:
             "source_location": _source_location_to_dict(value.source_location),
         }
     if isinstance(value, CanonicalLoop):
-        return {
+        result = {
             "kind": "loop",
             "loop_id": value.loop_id,
             "induction": {
@@ -107,6 +107,9 @@ def _node_to_dict(value) -> dict[str, Any]:
             "body": [_node_to_dict(item) for item in value.body],
             "source_location": _source_location_to_dict(value.source_location),
         }
+        if value.block_repeat:
+            result['block_repeat'] = True
+        return result
     if isinstance(value, CanonicalMembar):
         return {
             "kind": "membar",
@@ -224,6 +227,7 @@ def _node(value: Mapping[str, Any]):
             ),
             count=value["count"],
             unroll=value["unroll"],
+            block_repeat=value.get('block_repeat', False),
             carried_values=tuple(
                 LoopCarriedValue(
                     item["logical_id"],

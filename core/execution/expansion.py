@@ -1,6 +1,7 @@
 from __future__ import annotations
 from dataclasses import dataclass
 from collections import deque
+from copy import copy
 from typing import Any, Dict, List, Optional, Tuple
 
 def _is_pow2(u: int) -> bool:
@@ -55,6 +56,7 @@ class LoopFrame:
     induction_start: int
     induction_step: int
     carried_bindings: List[LoopCarriedBinding]
+    block_repeat: bool = False
 
 class DynamicExpander:
 
@@ -99,6 +101,7 @@ class DynamicExpander:
             nested = any((b < b2 < e for b2 in begins if b2 != b))
             self.is_innermost_begin[b] = not nested
         self.begin_top_block_id: Dict[int, int] = {}
+        self.repeat_top_blocks = {}
         top_bid = 0
         for i, n in enumerate(self.nodes):
             if n.get('type') == 'loop_begin':
@@ -112,13 +115,27 @@ class DynamicExpander:
                         break
                 if not enclosed:
                     self.begin_top_block_id[i] = top_bid
-                    top_bid += 1
+                    if n.get('block_repeat'):
+                        count = _resolve_iters(n['iters'], self.params)
+                        nested = next(b for b in begins if i < b < self.begin_to_end[i])
+                        self.repeat_top_blocks[top_bid] = {
+                            'count': count,
+                            'bounds': [_resolve_iters(self.nodes[nested]['iters'], self.params)],
+                            'empty': not any(x.get('type') == 'inst' for x in self.nodes[i + 1:self.begin_to_end[i]]),
+                        }
+                        top_bid += count
+                    else:
+                        top_bid += 1
+                    if top_bid > 2**31 - 1:
+                        raise ValueError('top block id range exhausted')
         self.total_top_blocks = top_bid
         self.pc_top_block_id: Dict[int, int] = {}
         top_starts = sorted(self.begin_top_block_id)
         if top_starts:
             for index, begin in enumerate(top_starts):
                 block_id = self.begin_top_block_id[begin]
+                if self.nodes[begin].get('block_repeat'):
+                    block_id += self.repeat_top_blocks[block_id]['count'] - 1
                 end = top_starts[index + 1] if index + 1 < len(top_starts) else len(self.nodes)
                 for pc in range(begin, end):
                     self.pc_top_block_id[pc] = block_id
@@ -160,6 +177,21 @@ class DynamicExpander:
         self._structured_stream_built = False
         self._empty_top_block_ids: set[int] = set()
 
+    def fork(self, *, nodes=None, pdb=None):
+        """Share the static layout and start an independent expansion cursor."""
+        cursor = copy(self)
+        cursor.nodes = self.nodes if nodes is None else nodes
+        cursor.db = pdb
+        cursor.pc = cursor.inst_id = cursor.stream_seq = cursor._unroll_group = 0
+        cursor.frames = []
+        cursor.value_aliases = {}
+        cursor.dynamic_value_bindings = {}
+        cursor._pending = []
+        cursor._structured_stream = deque()
+        cursor._structured_stream_built = False
+        cursor._empty_top_block_ids = set()
+        return cursor
+
     def _first_membar_in_loop_body(self, begin_idx: int) -> Optional[Dict[str, Any]]:
         for node in self.loop_body_cache.get(begin_idx, []):
             if node.get('type') == 'membar':
@@ -187,7 +219,8 @@ class DynamicExpander:
         )
 
     def _snapshot(self) -> Tuple[List[int], List[int]]:
-        return ([fr.loop_id for fr in self.frames], [fr.iter_now for fr in self.frames])
+        frames = [frame for frame in self.frames if not frame.block_repeat]
+        return ([fr.loop_id for fr in frames], [fr.iter_now for fr in frames])
 
     def _iteration_path(self) -> List[Dict[str, Any]]:
         return [{
@@ -335,6 +368,9 @@ class DynamicExpander:
         If no frame, use the current static node's top-level block.
         """
         if self.frames:
+            if self.frames[0].block_repeat:
+                row = self.frames[0].top_block_id + self.frames[0].iter_now
+                return row if len(self.frames) > 1 else max(0, row - 1)
             return int(self.frames[0].top_block_id)
         return int(self.pc_top_block_id.get(self.pc, 0))
 
@@ -358,6 +394,8 @@ class DynamicExpander:
           当前 pc 是 innermost body 最后一条静态指令
           且从 lv 到 deepest 的所有 frame 都处于最后一次迭代
         """
+        if self.repeat_top_blocks:
+            return []  # The scheduled iterator resolves boundaries by next event.
         if not self.frames:
             return []
         deepest = len(self.frames) - 1
@@ -385,6 +423,8 @@ class DynamicExpander:
           - the last static inst in current top-level block
           - and all active frames are at their last iteration
         """
+        if self.repeat_top_blocks:
+            return False
         tbid = self._current_top_block_id()
         last_idx = self.top_block_last_inst_idx.get(tbid, None)
         if last_idx is None or self.pc != last_idx:
@@ -548,6 +588,8 @@ class DynamicExpander:
                     continue
                 if self.frames:
                     top_block_id = self.frames[0].top_block_id
+                    if self.frames[0].block_repeat:
+                        top_block_id += self.frames[0].iter_now
                 else:
                     top_block_id = self.begin_top_block_id.get(self.pc, 0)
                 if is_innermost and unroll > 1:
@@ -558,6 +600,7 @@ class DynamicExpander:
                         self._record_membar_unroll_disabled(n, membar, loop_id, unroll)
                         unroll = 1
                 frame = LoopFrame(begin_idx=self.pc, end_idx=end, loop_id=loop_id, iters_total=iters, iter_now=0, is_innermost=is_innermost, unroll=unroll if is_innermost and unroll > 1 else 1, top_block_id=int(top_block_id), static_loop_id=str(n.get('name', f'loop_{loop_id}')), induction_variable=induction_variable, induction_start=induction_start, induction_step=induction_step, carried_bindings=carried_bindings)
+                frame.block_repeat = bool(n.get('block_repeat', False))
                 self.frames.append(frame)
                 if frame.is_innermost and frame.unroll > 1:
                     self.pc = frame.end_idx
@@ -604,22 +647,54 @@ class DynamicExpander:
             return out
         return None
 
+    def iter_events(self):
+        """Emit scheduling boundaries with bounded lookahead for repeated rows."""
+        if not self.repeat_top_blocks:
+            while (event := self._next_inst_raw()) is not None:
+                yield event
+            return
+        previous, barriers = None, []
+        while (event := self._next_inst_raw()) is not None:
+            if event['type'] != 'inst':
+                if previous is None:
+                    yield event
+                else:
+                    barriers.append(event)
+                continue
+            if previous is not None:
+                self._close_scheduling_event(previous, event)
+                yield previous
+                yield from barriers
+                barriers.clear()
+            previous = event
+        if previous is not None:
+            self._close_scheduling_event(previous, None)
+            yield previous
+            yield from barriers
+
+    @staticmethod
+    def _close_scheduling_event(previous, following):
+        last = following is None or previous['top_block_id'] != following['top_block_id']
+        previous['is_last_in_top_block'] = last
+        next_keys = set() if last else set(following['block_key_by_level'])
+        previous['block_end_levels'] = [
+            level for level in reversed(range(len(previous['block_key_by_level'])))
+            if previous['block_key_by_level'][level] not in next_keys
+        ]
+
     def prepare_structured_stream(self) -> None:
         """Materialize the canonical dynamic stream and its block metadata."""
         if self._structured_stream_built:
             return
         expanded: List[Dict[str, Any]] = []
-        while True:
-            inst = self._next_inst_raw()
-            if inst is None:
-                break
+        for inst in self.iter_events():
             expanded.append(inst)
             if self.structured_dynamic_instruction_limit is not None and len(expanded) > self.structured_dynamic_instruction_limit:
                 raise RuntimeError(f'Canonical dynamic instruction count exceeds canonical_dynamic_instruction_limit={self.structured_dynamic_instruction_limit}. Reduce the loop count/unroll or raise the explicit limit.')
         self._annotate_structured_value_lifetimes(expanded)
         self._structured_stream.extend(expanded)
         nonempty_top_blocks = {int(inst.get('top_block_id', 0)) for inst in expanded if inst.get('type') == 'inst'}
-        self._empty_top_block_ids = set(range(self.total_top_blocks)) - nonempty_top_blocks
+        self._empty_top_block_ids = set(self.begin_top_block_id.values()) - set(self.repeat_top_blocks) - nonempty_top_blocks
         self._structured_stream_built = True
 
     def empty_top_block_ids(self) -> set[int]:
