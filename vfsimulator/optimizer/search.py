@@ -2,6 +2,8 @@ from dataclasses import replace
 
 from vfsimulator.api.tilesim import VfSimLoop, predict_from_program, program_to_canonical
 from .reorder import schedule_order
+from .pressure import fits_register_banks
+from vfsimulator.core.execution.engine import SimulationCycleLimit
 from .types import LoopPlan, OptimizationPlan, SearchOptions, SearchResult
 from .unroll import expand, factors
 
@@ -34,10 +36,11 @@ def optimize_from_program(program, *, options=SearchOptions(), config_root=None)
     """Greedy per-loop search, scored on the entire VF. Never mutate the input."""
     def score(p):
         return predict_from_program(p, config_root=config_root, out_dir=None,
-                                    dump_results=False)["cycles"]
+                                    dump_results=False)
 
     best = program
-    baseline = cycles = score(program)
+    baseline_result = best_result = score(program)
+    baseline = cycles = baseline_result["cycles"]
     plans = []
     if options.unroll or options.allow_reorder:
         for path in _paths(program.body):
@@ -56,23 +59,34 @@ def optimize_from_program(program, *, options=SearchOptions(), config_root=None)
                     cv = program_to_canonical(trial)
                 identity = tuple(range(len(ids)))
                 orders = [identity]
+                nodes = _at(cv.context, path).body
+                if factor > 1:
+                    stages = [idx for idx, lane in ids]
+                    interleaved = schedule_order(clone.body, nodes, cv, stages=stages)
+                    exact = tuple(sorted(identity, key=stages.__getitem__))
+                    # Unroll-only offers fixed layouts; partial interleaving
+                    # is a scheduling decision, enabled only by allow_reorder.
+                    if interleaved != identity and (interleaved == exact or options.allow_reorder):
+                        orders.append(interleaved)
                 if options.allow_reorder:
-                    priorities = [None]
-                    if factor > 1:
-                        priorities.append([idx for idx, lane in ids])
-                    for stages in priorities:
-                        order = schedule_order(clone.body, _at(cv.context, path).body, cv,
-                                               implicit_unroll=existing != 1, stages=stages)
-                        if order not in orders:
-                            orders.append(order)
+                    order = schedule_order(clone.body, nodes, cv, implicit_unroll=existing != 1)
+                    if order not in orders:
+                        orders.append(order)
                 for order in orders:
                     if factor == 1 and order == identity:
                         continue
                     candidate = trial if order == identity else replace(
                         trial, body=_set(trial.body, path, replace(
                             clone, body=[clone.body[i] for i in order])))
-                    candidate_cycles = score(candidate)
+                    if not fits_register_banks(candidate):
+                        continue
+                    try:
+                        prediction = score(candidate)
+                    except SimulationCycleLimit:
+                        continue
+                    candidate_cycles = prediction["cycles"]
                     if candidate_cycles < cycles:
+                        best_result = prediction
                         best, cycles = candidate, candidate_cycles
                         if existing == 1:
                             selected = LoopPlan(path, factor, tuple(ids[i] for i in order))
@@ -81,4 +95,7 @@ def optimize_from_program(program, *, options=SearchOptions(), config_root=None)
                                 (i, lane) for i in order for lane in range(existing)))
             if selected:
                 plans.append(selected)
-    return SearchResult(best, baseline, cycles, OptimizationPlan(tuple(plans)))
+    # Apply the strict 2.5% (1/40) gain gate once, after all loop improvements.
+    if (baseline - cycles) * 40 <= baseline:
+        return SearchResult(program, baseline, baseline, OptimizationPlan(), baseline_result)
+    return SearchResult(best, baseline, cycles, OptimizationPlan(tuple(plans)), best_result)

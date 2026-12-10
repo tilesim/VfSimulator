@@ -50,6 +50,7 @@ class CoreVfCostModel:
                 engine = Engine(plan.program, uarch, db, fallback_dtype=self.fallback_dtype)
                 engine.trace.enabled = False
                 result = run_scoring_stream(plan, engine)
+                result['instruction_fallback_warnings'] = db.get_warnings()
                 result['linear_inst_count'] = plan.program.linear_inst_count
                 result['compiler_optimization_stats'] = plan.program.compiler_optimization_stats
                 return result
@@ -57,6 +58,7 @@ class CoreVfCostModel:
         engine = Engine(program, uarch, db, fallback_dtype=self.fallback_dtype)
         engine.trace.enabled = output is not None
         result = engine.run(output).to_dict()
+        result['instruction_fallback_warnings'] = db.get_warnings()
         result['linear_inst_count'] = program.linear_inst_count
         result['compiler_optimization_stats'] = program.compiler_optimization_stats
         result['scoring_mode'] = 'eager' if decline is None else f'eager-fallback:{decline}'

@@ -43,11 +43,13 @@ def expand(loop, canonical, vf, values, factor):
                 mapping[name] = new
                 dst.append(new)
             accesses = []
+            original_accesses = {a.value_id: a for a in inst.memory_accesses}
             for op in (*node.inputs, *node.outputs):
                 a = op.memory_access
                 if a:
-                    accesses.append(VfSimMemoryAccess(
-                        vf.values[op.value_id].logical_id, a.access_kind.value,
+                    name = vf.values[op.value_id].logical_id
+                    original = original_accesses.get(name) or VfSimMemoryAccess(name, a.access_kind.value)
+                    accesses.append(replace(original,
                         offset=_offset(a.offset, canonical.induction.variable_id, factor, lane),
                         span=a.span, address_unit_bytes=a.address_unit_bytes,
                     ))

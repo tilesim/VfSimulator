@@ -32,3 +32,4 @@ class SearchResult:
     baseline_cycles: int
     best_cycles: int
     plan: OptimizationPlan
+    prediction: dict

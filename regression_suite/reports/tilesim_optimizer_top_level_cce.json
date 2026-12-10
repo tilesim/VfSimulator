@@ -1,0 +1,342 @@
+[
+  {
+    "case": "GeLU",
+    "cce": 194,
+    "baseline": 194,
+    "unroll": 194,
+    "unroll_pre_gate": 191,
+    "unroll_aabbcc": {
+      "2": 191,
+      "4": 191,
+      "8": 192
+    },
+    "reorder": 194,
+    "reorder_pre_gate": 194,
+    "reorder_aabbcc": {},
+    "joint": 185,
+    "joint_pre_gate": 185,
+    "joint_aabbcc": {
+      "2": 191,
+      "4": 191,
+      "8": 192
+    }
+  },
+  {
+    "case": "GeLU_poly",
+    "cce": 1990,
+    "baseline": 1990,
+    "unroll": 1685,
+    "unroll_pre_gate": 1685,
+    "unroll_aabbcc": {
+      "2": 1943,
+      "3": 1795,
+      "4": 1747,
+      "6": 1685,
+      "8": 1691
+    },
+    "reorder": 1990,
+    "reorder_pre_gate": 1943,
+    "reorder_aabbcc": {},
+    "joint": 1619,
+    "joint_pre_gate": 1619,
+    "joint_aabbcc": {
+      "2": 1943,
+      "3": 1795,
+      "4": 1747,
+      "6": 1685,
+      "8": 1691
+    }
+  },
+  {
+    "case": "SiLU",
+    "cce": 160,
+    "baseline": 160,
+    "unroll": 149,
+    "unroll_pre_gate": 149,
+    "unroll_aabbcc": {
+      "2": 154,
+      "4": 156,
+      "8": 149
+    },
+    "reorder": 160,
+    "reorder_pre_gate": 160,
+    "reorder_aabbcc": {},
+    "joint": 149,
+    "joint_pre_gate": 149,
+    "joint_aabbcc": {
+      "2": 154,
+      "4": 156,
+      "8": 149
+    }
+  },
+  {
+    "case": "SiLU_I64",
+    "cce": 416,
+    "baseline": 416,
+    "unroll": 416,
+    "unroll_pre_gate": 406,
+    "unroll_aabbcc": {
+      "2": 419,
+      "4": 407,
+      "8": 406
+    },
+    "reorder": 416,
+    "reorder_pre_gate": 416,
+    "reorder_aabbcc": {},
+    "joint": 416,
+    "joint_pre_gate": 406,
+    "joint_aabbcc": {
+      "2": 419,
+      "4": 407,
+      "8": 406
+    }
+  },
+  {
+    "case": "SiLU_I96",
+    "cce": 593,
+    "baseline": 593,
+    "unroll": 577,
+    "unroll_pre_gate": 577,
+    "unroll_aabbcc": {
+      "2": 595,
+      "3": 583,
+      "4": 579,
+      "6": 583,
+      "8": 577
+    },
+    "reorder": 593,
+    "reorder_pre_gate": 593,
+    "reorder_aabbcc": {},
+    "joint": 577,
+    "joint_pre_gate": 577,
+    "joint_aabbcc": {
+      "2": 595,
+      "3": 583,
+      "4": 579,
+      "6": 583,
+      "8": 577
+    }
+  },
+  {
+    "case": "SwiGLU",
+    "cce": 175,
+    "baseline": 175,
+    "unroll": 166,
+    "unroll_pre_gate": 166,
+    "unroll_aabbcc": {
+      "2": 176,
+      "4": 167,
+      "8": 166
+    },
+    "reorder": 175,
+    "reorder_pre_gate": 173,
+    "reorder_aabbcc": {},
+    "joint": 163,
+    "joint_pre_gate": 163,
+    "joint_aabbcc": {
+      "2": 176,
+      "4": 167,
+      "8": 166
+    }
+  },
+  {
+    "case": "SwiGLU_I64",
+    "cce": 471,
+    "baseline": 471,
+    "unroll": 471,
+    "unroll_pre_gate": 461,
+    "unroll_aabbcc": {
+      "2": 461,
+      "4": 470,
+      "8": 484
+    },
+    "reorder": 471,
+    "reorder_pre_gate": 470,
+    "reorder_aabbcc": {},
+    "joint": 471,
+    "joint_pre_gate": 461,
+    "joint_aabbcc": {
+      "2": 461,
+      "4": 470,
+      "8": 484
+    }
+  },
+  {
+    "case": "SwiGLU_I96",
+    "cce": 680,
+    "baseline": 680,
+    "unroll": 653,
+    "unroll_pre_gate": 653,
+    "unroll_aabbcc": {
+      "2": 653,
+      "3": 662,
+      "4": 663,
+      "6": 676,
+      "8": 696
+    },
+    "reorder": 680,
+    "reorder_pre_gate": 671,
+    "reorder_aabbcc": {},
+    "joint": 653,
+    "joint_pre_gate": 653,
+    "joint_aabbcc": {
+      "2": 653,
+      "3": 662,
+      "4": 663,
+      "6": 676,
+      "8": 696
+    }
+  },
+  {
+    "case": "online_update",
+    "cce": 164,
+    "baseline": 164,
+    "unroll": 158,
+    "unroll_pre_gate": 158,
+    "unroll_aabbcc": {
+      "2": 161,
+      "4": 158,
+      "8": 163
+    },
+    "reorder": 164,
+    "reorder_pre_gate": 161,
+    "reorder_aabbcc": {},
+    "joint": 158,
+    "joint_pre_gate": 158,
+    "joint_aabbcc": {
+      "2": 161,
+      "4": 158,
+      "8": 163
+    }
+  },
+  {
+    "case": "predicate_select_fp32",
+    "cce": 60,
+    "baseline": 60,
+    "unroll": 60,
+    "unroll_pre_gate": 60,
+    "unroll_aabbcc": {},
+    "reorder": 60,
+    "reorder_pre_gate": 60,
+    "reorder_aabbcc": {},
+    "joint": 60,
+    "joint_pre_gate": 60,
+    "joint_aabbcc": {}
+  },
+  {
+    "case": "pset_vadd_i16",
+    "cce": 75,
+    "baseline": 75,
+    "unroll": 75,
+    "unroll_pre_gate": 75,
+    "unroll_aabbcc": {
+      "2": 75,
+      "4": 75,
+      "8": 75
+    },
+    "reorder": 75,
+    "reorder_pre_gate": 75,
+    "reorder_aabbcc": {},
+    "joint": 75,
+    "joint_pre_gate": 75,
+    "joint_aabbcc": {
+      "2": 75,
+      "4": 75,
+      "8": 75
+    }
+  },
+  {
+    "case": "pset_vadd_single",
+    "cce": 55,
+    "baseline": 55,
+    "unroll": 55,
+    "unroll_pre_gate": 55,
+    "unroll_aabbcc": {},
+    "reorder": 55,
+    "reorder_pre_gate": 55,
+    "reorder_aabbcc": {},
+    "joint": 55,
+    "joint_pre_gate": 55,
+    "joint_aabbcc": {}
+  },
+  {
+    "case": "pset_vdup_single",
+    "cce": 51,
+    "baseline": 51,
+    "unroll": 51,
+    "unroll_pre_gate": 51,
+    "unroll_aabbcc": {},
+    "reorder": 51,
+    "reorder_pre_gate": 51,
+    "reorder_aabbcc": {},
+    "joint": 51,
+    "joint_pre_gate": 51,
+    "joint_aabbcc": {}
+  },
+  {
+    "case": "src_fanout_probe",
+    "cce": 282,
+    "baseline": 282,
+    "unroll": 282,
+    "unroll_pre_gate": 281,
+    "unroll_aabbcc": {
+      "2": 282,
+      "4": 281,
+      "8": 282
+    },
+    "reorder": 282,
+    "reorder_pre_gate": 282,
+    "reorder_aabbcc": {},
+    "joint": 282,
+    "joint_pre_gate": 280,
+    "joint_aabbcc": {
+      "2": 282,
+      "4": 281,
+      "8": 282
+    }
+  },
+  {
+    "case": "store_capture_reuse_probe",
+    "cce": 317,
+    "baseline": 317,
+    "unroll": 317,
+    "unroll_pre_gate": 314,
+    "unroll_aabbcc": {
+      "2": 317,
+      "4": 315,
+      "8": 314
+    },
+    "reorder": 317,
+    "reorder_pre_gate": 317,
+    "reorder_aabbcc": {},
+    "joint": 317,
+    "joint_pre_gate": 314,
+    "joint_aabbcc": {
+      "2": 317,
+      "4": 315,
+      "8": 314
+    }
+  },
+  {
+    "case": "tadd_tcvt_tadd",
+    "cce": 84,
+    "baseline": 84,
+    "unroll": 84,
+    "unroll_pre_gate": 84,
+    "unroll_aabbcc": {
+      "2": 85,
+      "4": 86,
+      "8": 86
+    },
+    "reorder": 84,
+    "reorder_pre_gate": 84,
+    "reorder_aabbcc": {},
+    "joint": 84,
+    "joint_pre_gate": 83,
+    "joint_aabbcc": {
+      "2": 85,
+      "4": 86,
+      "8": 86
+    }
+  }
+]

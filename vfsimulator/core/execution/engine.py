@@ -18,6 +18,10 @@ from vfsimulator.core.trace.writer import SimulationResult, dump_logs
 from vfsimulator.api.common.instruction_catalog import DEFAULT_INSTRUCTION_CATALOG
 
 
+class SimulationCycleLimit(RuntimeError):
+    """The simulation exhausted its cycle budget before completion."""
+
+
 class Engine:
     def __init__(self, program, uarch: UarchParameters, db, fallback_dtype="fp32"):
         self.program = program
@@ -257,7 +261,7 @@ class Engine:
                 break
             self.cycle += 1
         if not completed:
-            raise RuntimeError(
+            raise SimulationCycleLimit(
                 f"Simulation did not complete before max_cycles: cycle={self.cycle}"
             )
         trace_path = dump_logs(self, out_dir) if out_dir is not None else None

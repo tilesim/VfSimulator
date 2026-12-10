@@ -26,6 +26,23 @@ def fixture():
 
 
 class OptimizerTests(unittest.TestCase):
+    def test_only_candidate_cycle_limit_can_be_skipped(self):
+        from vfsimulator.core.execution.engine import SimulationCycleLimit
+        p = fixture()
+        def score(candidate, **kw):
+            if candidate is not p and len(candidate.body[0].body) > 8:
+                raise SimulationCycleLimit("larger candidate timed out")
+            return {"cycles": 100 if candidate is p else 80, "raw": {"ok": True}}
+        with patch("vfsimulator.optimizer.search.predict_from_program", side_effect=score):
+            r = optimize_from_program(p, options=SearchOptions(unroll=True))
+            self.assertEqual(r.prediction, {"cycles": 80, "raw": {"ok": True}})
+        for effects, error in [([SimulationCycleLimit()], SimulationCycleLimit),
+                               ([{"cycles": 100}, RuntimeError("internal")], RuntimeError),
+                               ([{"cycles": 100}, TimeoutError()], TimeoutError)]:
+            with patch("vfsimulator.optimizer.search.predict_from_program", side_effect=effects):
+                with self.assertRaises(error):
+                    optimize_from_program(p, options=SearchOptions(unroll=True))
+
     def test_default_scores_only_once(self):
         p = fixture()
         with patch('vfsimulator.optimizer.search.predict_from_program',
@@ -61,9 +78,7 @@ class OptimizerTests(unittest.TestCase):
 
     def test_delivered_winner_replays(self):
         p = fixture()
-        p.values['buf'] = replace(p.values['buf'], shape=(2048,))
         loop = p.body[0]
-        loop.count = 32
         loop.body[1:3] = [I('VABS', ['x'], ['x']) for _ in range(8)]
         loop.body[-1].src = ['x']
         result = optimize_from_program(p, options=SearchOptions(True, True))
@@ -73,6 +88,33 @@ class OptimizerTests(unittest.TestCase):
             (i, lane) for lane in range(step.factor) for i in range(len(loop.body))))
         self.assertEqual(predict_from_program(result.best_program, out_dir=None)['cycles'],
                          result.best_cycles)
+
+    def test_oversize_candidate_skipped_before_scoring(self):
+        p = fixture()
+        def fits(candidate):
+            return len(candidate.body[0].body) <= 8  # original 4, U2 8, U4 16
+        def score(candidate, **kwargs):
+            self.assertTrue(fits(candidate))
+            return {'cycles': 1000 - 10 * len(candidate.body[0].body)}
+        with patch('vfsimulator.optimizer.search.fits_register_banks', side_effect=fits), \
+             patch('vfsimulator.optimizer.search.predict_from_program', side_effect=score):
+            r = optimize_from_program(p, options=SearchOptions(unroll=True))
+        self.assertEqual(r.plan.loops[0].factor, 2)
+        with patch('vfsimulator.optimizer.search.fits_register_banks', return_value=False):
+            r = optimize_from_program(p, options=SearchOptions(True, True))
+        self.assertIs(r.best_program, p)
+
+    def test_final_gain_gate(self):
+        for cycles, accepted in [(976, False), (975, False), (974, True)]:
+            with self.subTest(cycles=cycles):
+                p = fixture()
+                with patch('vfsimulator.optimizer.search.predict_from_program',
+                           side_effect=lambda candidate, **kw: {
+                               'cycles': 1000 if candidate is p else cycles}):
+                    result = optimize_from_program(p, options=SearchOptions(unroll=True))
+                self.assertEqual(result.best_cycles, cycles if accepted else 1000)
+                self.assertEqual(bool(result.plan.loops), accepted)
+                self.assertEqual(result.best_program is p, not accepted)
 
     def test_ready_order_and_barrier(self):
         p = fixture()
@@ -100,7 +142,37 @@ class OptimizerTests(unittest.TestCase):
         nodes = vf.context[0].body
         pred = predecessors(body, nodes, vf)
         self.assertIn(2, pred[3])
-        self.assertIn(4, pred[5])
+        self.assertIn(3, pred[4])  # VSEL produces the stored value.
+        self.assertNotIn(4, pred[5])
         op = nodes[5].inputs[0]
         stateful = replace(op, memory_access=replace(op.memory_access, address_state_id='ptr'))
-        self.assertFalse(movable(replace(nodes[5], inputs=(stateful,))))
+        self.assertTrue(movable(replace(nodes[5], inputs=(stateful,))))
+        updating = replace(stateful, memory_access=replace(stateful.memory_access, update_mode='post_update'))
+        self.assertFalse(movable(replace(nodes[5], inputs=(updating,))))
+
+    def test_unroll_only_scores_exact_interleave_with_invariant_pointer(self):
+        p = fixture()
+        loop = p.body[0]
+        loop.count = 2
+        loop.body.pop(2)  # remove recurrence, store the independent VABS result
+        loop.body[-1].src = ['y']
+        for inst in (loop.body[0], loop.body[-1]):
+            inst.memory_accesses = (replace(inst.memory_accesses[0], address_state_id='ptr'),)
+        def order_score(candidate, **kwargs):
+            body = candidate.body[0].body
+            if len(body) == 6:
+                for inst in body:
+                    if inst.memory_accesses:
+                        self.assertEqual(inst.memory_accesses[0].address_state_id, 'ptr')
+                if [n.op for n in body] == ['VLDS']*2 + ['VABS']*2 + ['VSTS']*2:
+                    return {'cycles': 90}
+            return {'cycles': 100}
+        with patch('vfsimulator.optimizer.search.predict_from_program', side_effect=order_score):
+            r = optimize_from_program(p, options=SearchOptions(unroll=True))
+            self.assertEqual(r.best_cycles, 90)
+            # Same view/offset is not an ordering constraint without a barrier.
+            for inst in (loop.body[0], loop.body[-1]):
+                inst.memory_accesses = (replace(inst.memory_accesses[0], offset=0),)
+            self.assertEqual(optimize_from_program(p, options=SearchOptions(unroll=True)).best_cycles, 90)
+            loop.body.append(Bar())
+            self.assertEqual(optimize_from_program(p, options=SearchOptions(unroll=True)).best_cycles, 100)
