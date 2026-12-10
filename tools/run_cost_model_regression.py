@@ -104,7 +104,9 @@ def _run_optimizer_case(case: Dict[str, Any], run_dir: Path, ooo_model: str) -> 
         raise FileNotFoundError(f"Trace not found: {trace_path}")
 
     trip_count = int(case["trip_count"])
-    optimizer_py = ROOT / case.get("optimizer", "optimizer/generic_trip_aware_split_optimizer.py")
+    if not case.get("optimizer"):
+        raise ValueError("Optimizer regression requires an explicit external optimizer path")
+    optimizer_py = ROOT / case["optimizer"]
     if not optimizer_py.exists():
         raise FileNotFoundError(f"Optimizer not found: {optimizer_py}")
 

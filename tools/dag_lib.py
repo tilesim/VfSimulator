@@ -1,5 +1,5 @@
 """
-DAG Abstraction Layer for VF Fusion Optimizer.
+DAG representation for VF trace visualization.
 
 Converts a flat list of instructions (from a JSON trace) into a Directed Acyclic Graph (DAG)
 where nodes are individual instruction instances and edges represent data dependencies (RAW).

@@ -11,15 +11,10 @@ import matplotlib.pyplot as plt
 import networkx as nx
 from typing import Dict, List, Any
 
-# Add project root and optimizer to path
-ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT_DIR, "optimizer"))
-
-try:
+if __package__:
+    from .dag_lib import OperatorDAG
+else:
     from dag_lib import OperatorDAG
-except ImportError:
-    print("Error: Could not find dag_lib.py in optimizer/ directory.")
-    sys.exit(1)
 
 def get_node_color(node):
     if node.is_load():
