@@ -162,8 +162,9 @@ LsuIssueCounts LSU::issue(int64_t cycle, LsuIssueCounts counts,
         UopPtr &u = waiting_[c.index];
         if (counts.total >= cfg_.ubSlots)
           break;
-        // One shared UNPK_B16 slot across both LSU issue phases.
-        if (u->usesUnpackB16 && counts.unpackB16Used)
+        // Both LSU issue phases share the same per-cycle budget.
+        if (u->usesUnpackB16 &&
+            counts.unpkB16Loads >= cfg_.lsuUnpkB16IssueWidth)
           continue;
         if (u->ubTransferBytes <= 0)
           throw std::runtime_error("Missing Catalog UB transfer semantics");
@@ -203,7 +204,8 @@ LsuIssueCounts LSU::issue(int64_t cycle, LsuIssueCounts counts,
           ++counts.stores;
           shq_.release(*u, cycle);
         }
-        counts.unpackB16Used |= u->usesUnpackB16;
+        if (u->usesUnpackB16)
+          ++counts.unpkB16Loads;
         ++counts.total;
         issuedBytes_ += u->ubTransferBytes;
         trace_.log("start", *u, cycle);

@@ -22,6 +22,12 @@
         "cpp"
       ]
     },
+    "lsu_unpk_b16_issue_width": {
+      "type": "integer",
+      "targets": [
+        "cpp"
+      ]
+    },
     "store_ports": {
       "type": "integer",
       "targets": [
@@ -54,6 +60,18 @@
       "type": "integer",
       "targets": [
         "python",
+        "cpp"
+      ]
+    },
+    "idu_offset_update_width": {
+      "type": "integer",
+      "targets": [
+        "cpp"
+      ]
+    },
+    "idu_offset_ready_latency": {
+      "type": "integer",
+      "targets": [
         "cpp"
       ]
     },

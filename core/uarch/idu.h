@@ -198,7 +198,7 @@ private:
     bool sameLoop(const DynamicInst &inst) const;
     int64_t tail = -1, base = -1;
     std::vector<int64_t> current, previous;
-    int64_t ready(const DynamicInst &inst) const;
+    int64_t ready(const DynamicInst &inst, const UarchConfig &cfg) const;
     void commit(const DynamicInst &inst, int64_t cycle);
   } columns_;
   int64_t vfStartupCost_;

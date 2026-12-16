@@ -34,6 +34,20 @@ COMPUTE→STORE 的 forwarding 使用当前 producer latency 减 `forwarding.com
 
 理论场景通过 `CoreVfCostModel` 构造参数 `vloopOnly`、`directIssue` 或对应的 `theoretical_limit_*` 配置字段启用，用于放宽结构资源后的周期比较。
 
+## 访存发射与地址就绪
+
+以下字段在 `configs/uarch.json` 中配置，均为正整数。C++ 模型也接受单个 VF 的 `uarch` 覆盖。
+
+| 参数 | 默认值 | 含义 |
+| --- | ---: | --- |
+| `lsu_unpk_b16_issue_width` | 1 | 每周期最多发射的 `VLDS UNPK_B16` 条数。两个 LSU 发射阶段共享此额度，同时受读端口、UB 槽位和带宽限制。 |
+| `idu_offset_update_width` | 1 | IDU 每周期可并行更新的独立偏移数。共享同一偏移的读取只占一个更新名额。 |
+| `idu_offset_ready_latency` | 2 | 从偏移更新开始到使用该偏移的指令可以派发的周期数。 |
+
+模型按上一次迭代末尾 VSTS 的派发周期估计偏移更新起点。更新按首次使用的逆序分批进行，最后一批更新可与其他向量指令派发重叠。输入中已有显式地址后更新依赖时，沿用 `idu_post_update_ready_latency`，不会重复收取隐式偏移延迟。
+
+循环反馈的返回延迟沿用 `max(0, loop1_min_feedback_gap - vloop_to_dispatch_delay)`，单位为周期。
+
 ## A5 资源与参数
 
 `isa.json.instructions.OP.memory_mode_latency` 可按 `catalog_mode` 覆盖访存 latency。

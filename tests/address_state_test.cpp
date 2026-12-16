@@ -234,9 +234,12 @@ int main() {
   }
   // With identical address dependencies IDU must give identical timing,
   // independent of the iteration coordinates used to describe the stream.
-  for (const int depth : {1, 2, 3}) {
-    LoopControl l(uarch, lowered);
-    IDU unit(uarch, db, l, values);
+  auto checkOffsets = [&](int depth, int64_t width, int64_t latency,
+                          int64_t expectedCycle) {
+    const auto cfg = resolveUarch(uarch, {{"idu_offset_update_width", width},
+                                         {"idu_offset_ready_latency", latency}});
+    LoopControl l(cfg, lowered);
+    IDU unit(cfg, db, l, values);
     auto a = lowered.instructions[0];
     a.memoryAccesses.clear();
     a.memoryAccessViewCount = 0;
@@ -257,9 +260,15 @@ int main() {
     a.iterStack.back() = 1;
     a.offsetUpdateId = 128;
     unit.accept(a);
-    require(unit.dispatch(103, budget).empty());
-    require(unit.dispatch(104, budget).size() == 1);
+    require(unit.dispatch(expectedCycle - 1, budget).empty());
+    require(unit.dispatch(expectedCycle, budget).size() == 1);
     require(unit.empty());
-  }
+  };
+  for (int depth : {1, 2, 3})
+    checkOffsets(depth, 1, 2, 104);
+  // Three distinct offsets take two batches at width two and one at three.
+  checkOffsets(2, 2, 2, 103);
+  checkOffsets(2, 3, 2, 102);
+  checkOffsets(2, 2, 4, 105);
   std::cout << "IDU address forwarding and head-of-line tests passed\n";
 }

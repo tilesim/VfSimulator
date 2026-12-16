@@ -25,6 +25,51 @@ std::string read(const std::filesystem::path &path) {
           std::istreambuf_iterator<char>()};
 }
 
+void testAddressResources(const std::filesystem::path &root) {
+  const ParamDB db(VFSIM_SOURCE_ROOT);
+  const auto &cfg = db.uarch();
+  const auto changed = parseUarch({{"lsu_unpk_b16_issue_width", int64_t{2}},
+                                   {"idu_offset_update_width", int64_t{3}},
+                                   {"idu_offset_ready_latency", int64_t{4}}},
+                                  cfg);
+  require(changed.lsuUnpkB16IssueWidth == 2 &&
+              changed.iduOffsetUpdateWidth == 3 &&
+              changed.iduOffsetReadyLatency == 4,
+          "Address parameters must be loaded from the architecture");
+  for (const char *key : {"lsu_unpk_b16_issue_width", "idu_offset_update_width",
+                          "idu_offset_ready_latency"}) {
+    for (int64_t invalid : {0, -1}) {
+      bool rejected = false;
+      try {
+        resolveUarch(cfg, {{key, invalid}});
+      } catch (const std::runtime_error &) {
+        rejected = true;
+      }
+      require(rejected, "Invalid issue width or ready latency was accepted");
+    }
+  }
+
+  // Two independent unpack loads fit the default load ports and UB bandwidth.
+  const auto file = root / "unpack.cce";
+  write(file, R"(__attribute__((always_inline)) inline [aicore] void load_pair(
+    __ubuf__ bfloat16_t *x, __ubuf__ bfloat16_t *y) {
+    __VEC_SCOPE__ {
+      vector_bf16 a, b;
+      vlds(a, x, 0, UNPK_B16);
+      vlds(b, y, 0, UNPK_B16);
+    }
+  })");
+  auto vf = InputAPI::loadCce(file);
+  vf.uarch["lsu_unpk_b16_issue_width"] = int64_t{1};
+  const auto serial = runProgram(vf, db).vfEndCycle;
+  vf.uarch["lsu_unpk_b16_issue_width"] = int64_t{2};
+  require(runProgram(vf, db).vfEndCycle + 1 == serial,
+          "Two unpack slots must allow independent loads to issue together");
+  vf.uarch["load_ports"] = int64_t{1};
+  require(runProgram(vf, db).vfEndCycle == serial,
+          "Unpack slots must still respect the load port budget");
+}
+
 void testParameterReuse(const std::filesystem::path &root) {
   std::filesystem::create_directories(root / "configs");
   write(root / "configs/uarch.json", "{}");
@@ -320,6 +365,7 @@ int main() {
                       .at("op_class")
                       .asString() == "STORE",
               "PSTU fallback warning preserves its store classification");
+  testAddressResources(root);
   testParameterReuse(root / "snapshot");
   testResourceParameters(root / "resources");
   testTimingPolicy(root / "policy");

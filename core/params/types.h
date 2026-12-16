@@ -60,6 +60,7 @@ struct UarchConfig {
   std::string name = "";
   int64_t issuePorts = 2;
   int64_t loadPorts = 2;
+  int64_t lsuUnpkB16IssueWidth = 1;
   int64_t storePorts = 1;
   int64_t ubSlots = 2;
   int64_t ubBandwidthBytesPerCycle = 512;
@@ -81,6 +82,8 @@ struct UarchConfig {
   int64_t iduVisiblePregDelay = 0;
   int64_t iduVisibleShqDelay = 0;
   int64_t iduPostUpdateReadyLatency = 1;
+  int64_t iduOffsetUpdateWidth = 1;
+  int64_t iduOffsetReadyLatency = 2;
   int64_t consumerReleaseStartOffset = 4;
   int64_t vloopToDispatchDelay = 2;
   int64_t iduDispatchStartAdvance = 2;
