@@ -18,6 +18,10 @@ from core.trace.writer import SimulationResult, dump_logs
 from api.common.instruction_catalog import DEFAULT_INSTRUCTION_CATALOG
 
 
+class SimulationCycleLimit(RuntimeError):
+    """The simulation exhausted its cycle budget before completion."""
+
+
 class Engine:
     def __init__(self, program, uarch: UarchParameters, db, fallback_dtype="fp32"):
         self.program = program
@@ -90,6 +94,7 @@ class Engine:
             if spec is None or spec.ub_transfer_bytes <= 0:
                 raise ValueError("Missing Catalog UB transfer semantics")
             u.ub_transfer_bytes = spec.ub_transfer_bytes
+            u.uses_unpack_b16 = u.op == "VLDS" and mode == "UNPK_B16"
             self.lsu.enqueue(u, self.cycle, self.uarch.ooo_to_lsq_delay)
         else:
             self.shq.enqueue(u, self.cycle, self.uarch.ooo_to_shq_delay)
@@ -257,7 +262,7 @@ class Engine:
                 break
             self.cycle += 1
         if not completed:
-            raise RuntimeError(
+            raise SimulationCycleLimit(
                 f"Simulation did not complete before max_cycles: cycle={self.cycle}"
             )
         trace_path = dump_logs(self, out_dir) if out_dir is not None else None

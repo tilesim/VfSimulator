@@ -22,6 +22,8 @@ class LSU:
         self.lsq_depth = uarch.LDQ_width
         self.enable_shq_credit_model = uarch.enable_shq_credit_model
         self.theoretical_limit_mode = uarch.theoretical_limit_mode
+        self.unpack_width = uarch.lsu_unpk_b16_issue_width
+        self.unpack_issued = 0
         self.ub_budget_cycle = -1
         self.ub_bytes_issued = 0
         self.LSQ: List[Uop] = []
@@ -120,6 +122,7 @@ class LSU:
         """Issue pressure-ranked ready LSU operations within shared UB limits."""
         if self.ub_budget_cycle != cycle:
             self.ub_budget_cycle = cycle
+            self.unpack_issued = 0
             self.ub_bytes_issued = 0
         if cycle < self.vf_startup_cost or issued_total >= self.ub_slots:
             return (issued_loads, issued_stores, issued_total)
@@ -138,6 +141,8 @@ class LSU:
             if issued_total >= self.ub_slots:
                 break
             op_class = u.profile.op_class
+            if u.uses_unpack_b16 and self.unpack_issued >= self.unpack_width:
+                continue
             transfer_bytes = u.ub_transfer_bytes
             if transfer_bytes <= 0:
                 raise ValueError("Missing Uop UB transfer bytes")
@@ -187,6 +192,7 @@ class LSU:
                 issued_stores += 1
                 if self.enable_shq_credit_model:
                     self.shq.release_credit(u, cycle)
+            self.unpack_issued += u.uses_unpack_b16
             issued_total += 1
             self.ub_bytes_issued += transfer_bytes
             self.trace._log("start", u)

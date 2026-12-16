@@ -167,6 +167,7 @@ class DynamicExpander:
             self.top_block_last_inst_idx[tbid] = last_idx
         self.pc = 0
         self.frames: List[LoopFrame] = []
+        self.offset_ids = {}
         self.inst_id = 0
         self.stream_seq = 0
         self.value_aliases: Dict[str, str] = {}
@@ -184,6 +185,7 @@ class DynamicExpander:
         cursor.db = pdb
         cursor.pc = cursor.inst_id = cursor.stream_seq = cursor._unroll_group = 0
         cursor.frames = []
+        cursor.offset_ids = {}
         cursor.value_aliases = {}
         cursor.dynamic_value_bindings = {}
         cursor._pending = []
@@ -436,9 +438,34 @@ class DynamicExpander:
                 return False
         return True
 
+    def _offset_update_id(self, inst):
+        """Group reused VLDS spans by byte stride and varying outer terms."""
+        if inst['op'] != 'VLDS' or not self.frames:
+            return 0
+        inner = self.frames[-1]
+        accesses = inst.get('memory_accesses', ())
+        if (inner.block_repeat or inner.iters_total <= 1 or inner.induction_step <= 0
+                or len(accesses) != 1 or accesses[0]['update_mode'] != 'none'
+                or inst.get('attributes', {}).get('catalog_mode') not in (None, '', 'NORM', 'UNPK_B16')):
+            return 0
+        access = accesses[0]
+        unit = access['address_unit_bytes'] or {'fp32': 4, 'fp16': 2, 'bf16': 2}.get(inst['form'], 0)
+        terms = {t['variable_id']: t['coefficient'] for t in access['offset']['terms']}
+        stride = terms.get(inner.induction_variable, 0) * unit * inner.induction_step
+        if not 0 < stride < 2**63:
+            return 0
+        outer = [(i, terms.get(axis.induction_variable, 0) * unit)
+                 for i, axis in enumerate(self.frames[:-1])
+                 if not axis.block_repeat and axis.iters_total > 1]
+        if not any(c == 0 for _, c in outer) or any(not -2**63 <= c < 2**63 for _, c in outer):
+            return 0
+        key = stride, tuple((i, c) for i, c in outer if c)
+        return self.offset_ids.setdefault(key, len(self.offset_ids) + 1)
+
     def _emit_normal_inst(self, n: Dict[str, Any]) -> Dict[str, Any]:
         out = dict(n)
         loop_stack, iter_stack = self._snapshot()
+        out['offset_update_id'] = self._offset_update_id(n)
         raw_sources = list(out.get('src', []))
         out['src'] = self._rewrite_dynamic_sources(raw_sources)
         iteration_path = self._iteration_path()
@@ -495,6 +522,8 @@ class DynamicExpander:
                 if ins.get('type') == 'membar':
                     raise RuntimeError('Membar must disable innermost unroll before structured expansion')
                 inst = dict(ins)
+                if actual_iteration == super_iter:
+                    inst['offset_update_id'] = self._offset_update_id(ins)
                 raw_sources = list(inst.get('src', []))
                 inst['src'] = self._rewrite_dynamic_sources(raw_sources)
                 self._attach_value_instances(inst, iteration_path, bindings, source_definition_ids=raw_sources)

@@ -37,8 +37,10 @@ def parse_uarch(values: Mapping, base: UarchParameters | None = None) -> UarchPa
     cfg = replace(defaults, **parsed)
     if not 0 < cfg.physical_predicate_registers <= 2**31 - 1:
         raise ValueError("physical_predicate_registers must be a positive int32")
-    if not 0 < cfg.idu_post_update_ready_latency < 2**63:
-        raise ValueError("idu_post_update_ready_latency must be a positive int64")
+    for name in ("idu_post_update_ready_latency", "idu_offset_update_width",
+                 "idu_offset_ready_latency", "lsu_unpk_b16_issue_width"):
+        if not 0 < getattr(cfg, name) < 2**63:
+            raise ValueError(f"{name} must be a positive int64")
     return cfg
 
 def resolve_uarch(base: Mapping | UarchParameters, overrides: Mapping | None = None, *,

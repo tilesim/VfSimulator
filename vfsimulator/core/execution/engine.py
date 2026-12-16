@@ -94,6 +94,7 @@ class Engine:
             if spec is None or spec.ub_transfer_bytes <= 0:
                 raise ValueError("Missing Catalog UB transfer semantics")
             u.ub_transfer_bytes = spec.ub_transfer_bytes
+            u.uses_unpack_b16 = u.op == "VLDS" and mode == "UNPK_B16"
             self.lsu.enqueue(u, self.cycle, self.uarch.ooo_to_lsq_delay)
         else:
             self.shq.enqueue(u, self.cycle, self.uarch.ooo_to_shq_delay)

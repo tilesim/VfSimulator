@@ -45,6 +45,7 @@ class DynamicInstruction:
     lane: int | None = None
     barrier: str = ""
     source_location: dict | None = None
+    offset_update_id: int = 0
 
     @property
     def op_class(self):
@@ -84,6 +85,7 @@ class Uop:
     preg_dst: List[str]
     profile: Optional[InstructionProfile] = None
     ub_transfer_bytes: int = 0
+    uses_unpack_b16: bool = False
     state: str = "blocked"
     ready_cycle: int = 0
     resolved_source_count: int = 0

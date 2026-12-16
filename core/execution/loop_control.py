@@ -23,7 +23,7 @@ class LoopControl:
         self.top_block_body_open_time = {}
         self.vloop_start = {}
         self.body_open_time = {}
-        self.last_dispatch_time = {}
+        self.child_return = {}
         self.vloop_trace = []
         self.trace_records_enabled = True
         self._active_top_block = -1
@@ -53,7 +53,7 @@ class LoopControl:
         """Live runtime entries, excluding static metadata and trace history."""
         return sum(len(table) for table in (
             self.top_block_vloop_start, self.top_block_body_open_time,
-            self.vloop_start, self.body_open_time, self.last_dispatch_time, self.block_base_cycle,
+            self.vloop_start, self.body_open_time, self.child_return, self.block_base_cycle,
         ))
 
     def _get_block_depth(self, top_block_id: int) -> int:
@@ -179,65 +179,42 @@ class LoopControl:
             return self._make_key(top_block_id, 'loop2', (int(iter_stack[0]), int(iter_stack[1])))
         return None
 
-    def _update_last_dispatch(self, inst, cycle: int):
-        """
-        Record last dispatch time for all nested blocks this inst belongs to.
-        """
-        top_block_id = int(inst.top_block_id)
-        depth = self._get_block_depth(top_block_id)
-        bk = inst.block_key_by_level
-        if isinstance(bk, list):
-            for raw_key in bk:
-                key = self._normalize_block_key(raw_key, top_block_id)
-                if key is not None:
-                    self.last_dispatch_time[key] = int(cycle)
-            return
-        iter_stack = inst.iter_stack
-        if depth == 1:
-            self.last_dispatch_time[self._make_key(top_block_id, 'loop0', ())] = int(cycle)
-        elif depth == 2 and len(iter_stack) >= 1:
-            self.last_dispatch_time[self._make_key(top_block_id, 'loop1', (int(iter_stack[0]),))] = int(cycle)
-        elif depth == 3 and len(iter_stack) >= 2:
-            self.last_dispatch_time[self._make_key(top_block_id, 'loop2', (int(iter_stack[0]), int(iter_stack[1])))] = int(cycle)
-            self.last_dispatch_time[self._make_key(top_block_id, 'loop1', (int(iter_stack[0]),))] = int(cycle)
-            self.last_dispatch_time[self._make_key(top_block_id, 'loop0', ())] = int(cycle)
-
     def _trigger_next_vloops(self, inst, cycle: int):
-        """
-        Dynamically trigger:
-        1) next sibling top-level block
-        2) next nested block inside current top-level block
-        """
-        top_block_id = int(inst.top_block_id)
-        depth = self._get_block_depth(top_block_id)
-        bounds = self._get_block_bounds(top_block_id)
-        if bool(inst.is_last_in_top_block):
-            next_tbid = self._next_nonempty_top_block(top_block_id + 1)
-            if next_tbid is not None:
-                if next_tbid not in self.top_block_vloop_start:
-                    self._set_top_block_vloop(next_tbid, cycle)
-                    self._init_top_block_nested_starts(next_tbid, cycle)
-        if depth <= 0:
-            return
-        end_levels = inst.block_end_levels
-        if not isinstance(end_levels, list) or not end_levels:
-            return
-        iter_stack = inst.iter_stack
-        if not isinstance(iter_stack, list):
-            return
-        for level in range(1, depth):
-            if level not in end_levels or len(iter_stack) < level:
+        block = inst.top_block_id
+        bounds = self._get_block_bounds(block)
+        model_returns = not (self.theoretical_limit_mode or self.theoretical_limit_vloop_only)
+        delay = max(0, self.loop1_min_feedback_gap - self.vloop_to_dispatch_delay)
+        # Close children first. Parent suffix instructions can overlap the return.
+        for level in range(len(bounds) - 1, 0, -1):
+            if level not in inst.block_end_levels or len(inst.iter_stack) < level:
                 continue
-            iterations = list(iter_stack[:level])
-            if iterations[-1] + 1 >= bounds[level - 1]:
-                continue
-            key = self._make_key(top_block_id, f'loop{level}', iterations)
-            end_cycle = self.last_dispatch_time.get(key, int(cycle))
-            next_start = end_cycle
-            if level == 1:
-                next_start = max(end_cycle, self.vloop_start.get(key, end_cycle) + self.loop1_min_feedback_gap)
-            iterations[-1] += 1
-            self._open_nested_chain(top_block_id, iterations, next_start, bounds)
+            pos = list(inst.iter_stack[:level])
+            key = self._make_key(block, f'loop{level}', pos)
+            ready = cycle
+            minimum = self.vloop_start.get(key, cycle) + self.loop1_min_feedback_gap
+            if model_returns:
+                ready = max(max(cycle, self.child_return.pop(key, cycle)) + delay, minimum)
+            elif level == 1:
+                ready = max(cycle, minimum)
+            pos[-1] += 1
+            if pos[-1] < bounds[level - 1]:
+                self._open_nested_chain(block, pos, ready, bounds)
+            elif model_returns:
+                parent = self._make_key(block, f'loop{level - 1}', pos[:-1])
+                self.child_return[parent] = max(self.child_return.get(parent, 0), ready)
+
+        if not inst.is_last_in_top_block:
+            return
+        ready = cycle
+        if bounds and model_returns:
+            root = self._make_key(block, 'loop0', ())
+            ready = max(cycle, self.child_return.pop(root, cycle)) + delay
+        following = self._next_nonempty_top_block(block + 1)
+        if following is not None and following not in self.top_block_vloop_start:
+            if not self._get_block_bounds(following):
+                ready = cycle
+            self._set_top_block_vloop(following, ready)
+            self._init_top_block_nested_starts(following, ready)
 
     def can_dispatch(self, inst, cycle):
         top_open = self.top_block_body_open_time.get(inst.top_block_id)
@@ -258,7 +235,6 @@ class LoopControl:
         return base_cycle is not None and cycle >= base_cycle + int(iteration) * self.innermost_iter_dispatch_stride
 
     def notify_dispatch(self, inst, cycle):
-        self._update_last_dispatch(inst, cycle)
         self._trigger_next_vloops(inst, cycle)
         if not self.trace_records_enabled:
             self._retire_closed_keys(inst)
@@ -272,7 +248,7 @@ class LoopControl:
                 for block in tuple(table):
                     if block < self._active_top_block:
                         del table[block]
-            for table in (self.vloop_start, self.body_open_time, self.last_dispatch_time, self.block_base_cycle):
+            for table in (self.vloop_start, self.body_open_time, self.child_return, self.block_base_cycle):
                 for key in tuple(table):
                     if key[0] < self._active_top_block:
                         del table[key]
@@ -281,5 +257,5 @@ class LoopControl:
                 continue
             if level < len(inst.block_key_by_level):
                 key = self._normalize_block_key(inst.block_key_by_level[level], inst.top_block_id)
-                for table in (self.vloop_start, self.body_open_time, self.last_dispatch_time, self.block_base_cycle):
+                for table in (self.vloop_start, self.body_open_time, self.child_return, self.block_base_cycle):
                     table.pop(key, None)

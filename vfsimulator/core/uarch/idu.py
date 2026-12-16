@@ -42,6 +42,58 @@ class AddressStateTracker:
             }
 
 
+class ColumnState:
+    """Schedule shared offset updates from the prior iteration's closing VSTS."""
+
+    def __init__(self, uarch):
+        self.width = uarch.idu_offset_update_width
+        self.latency = uarch.idu_offset_ready_latency
+        self.block = None
+        self.position = []
+        self.tail = self.base = None
+        self.current = []
+        self.previous = []
+
+    def _advances(self, inst):
+        pos = inst.iter_stack
+        return (self.block == inst.top_block_id and self.position and pos
+                and pos[:-1] == self.position[:-1] and pos[-1] == self.position[-1] + 1)
+
+    def ready(self, inst):
+        if not inst.iter_stack or not inst.iter_stack[-1]:
+            return 0
+        if self._advances(inst):
+            anchor, keys = self.tail, self.current
+        elif self.block == inst.top_block_id and inst.iter_stack == self.position:
+            anchor, keys = self.base, self.previous
+        else:
+            return 0
+        if anchor is None or not keys:
+            return 0
+        # Updates run in reverse first-use order. Dispatch overlaps the last batch.
+        last = len(keys) - 1
+        front = anchor + last // self.width
+        if inst.offset_update_id not in keys:
+            return front
+        slot = last - keys.index(inst.offset_update_id)
+        return max(front, anchor + slot // self.width + self.latency)
+
+    def commit(self, inst, cycle):
+        if not inst.iter_stack:
+            self.block = None
+            return
+        if self.block != inst.top_block_id or self.position != inst.iter_stack:
+            advance = self._advances(inst)
+            self.previous = self.current if advance else []
+            self.base = self.tail if advance else None
+            self.current = []
+            self.block = inst.top_block_id
+            self.position = inst.iter_stack
+        self.tail = cycle if inst.op == 'VSTS' else None
+        if inst.offset_update_id and inst.offset_update_id not in self.current:
+            self.current.append(inst.offset_update_id)
+
+
 class IDU:
     """Decode window, ordered dispatch and pointer-update timing."""
 
@@ -52,6 +104,7 @@ class IDU:
         self.address_states = AddressStateTracker(uarch.idu_post_update_ready_latency)
         self.window = deque()
         self.loops = loops
+        self.columns = None if (uarch.theoretical_limit_mode or uarch.theoretical_limit_vloop_only) else ColumnState(uarch)
         self.value_storage = value_storage
         self.global_shq_preg_gate = uarch.global_shq_preg_gate
         self.vf_startup_cost = db.vf_timing.startup_cost
@@ -159,6 +212,15 @@ class IDU:
                     'address_dependencies': dependencies
                 })
                 break
+            if self.columns is not None:
+                if cycle < self.columns.ready(inst):
+                    self.resource_block_log.append({
+                        'cy': cycle, 'event': 'blocked', 'blocked_reason': 'column_address_ready',
+                        'inst_id': inst.inst_id, 'static_instruction_id': inst.static_instruction_id,
+                        'iteration_path': inst.iteration_path, 'stream_seq': inst.stream_seq, 'op': op,
+                    })
+                    break
+                self.columns.commit(inst, cycle)
             dispatched.append(inst)
             self.address_states.notify_dispatch(inst.inst_id, accesses, cycle)
             address_dependencies.append(dependencies)
