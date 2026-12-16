@@ -6,6 +6,7 @@
 namespace vfsim {
 struct LsuIssueCounts {
   int64_t loads = 0, stores = 0, total = 0;
+  int64_t unpkB16Loads = 0;
 };
 class LSU {
 public:

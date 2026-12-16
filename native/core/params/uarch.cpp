@@ -15,6 +15,7 @@ const std::unordered_map<std::string, FieldBinding> &fieldBindings() {
       {"name", &UarchConfig::name},
       {"issue_ports", &UarchConfig::issuePorts},
       {"load_ports", &UarchConfig::loadPorts},
+      {"lsu_unpk_b16_issue_width", &UarchConfig::lsuUnpkB16IssueWidth},
       {"store_ports", &UarchConfig::storePorts},
       {"ub_slots", &UarchConfig::ubSlots},
       {"ub_bandwidth_bytes_per_cycle", &UarchConfig::ubBandwidthBytesPerCycle},
@@ -40,6 +41,8 @@ const std::unordered_map<std::string, FieldBinding> &fieldBindings() {
       {"idu_visible_shq_delay", &UarchConfig::iduVisibleShqDelay},
       {"idu_post_update_ready_latency",
        &UarchConfig::iduPostUpdateReadyLatency},
+      {"idu_offset_update_width", &UarchConfig::iduOffsetUpdateWidth},
+      {"idu_offset_ready_latency", &UarchConfig::iduOffsetReadyLatency},
       {"consumer_release_start_offset",
        &UarchConfig::consumerReleaseStartOffset},
       {"vloop_to_dispatch_delay", &UarchConfig::vloopToDispatchDelay},
@@ -155,6 +158,12 @@ void check(const UarchConfig &cfg) {
         "physical_predicate_registers must be a positive int32");
   if (cfg.iduPostUpdateReadyLatency <= 0)
     throw std::runtime_error("idu_post_update_ready_latency must be positive");
+  if (cfg.lsuUnpkB16IssueWidth <= 0)
+    throw std::runtime_error("lsu_unpk_b16_issue_width must be positive");
+  if (cfg.iduOffsetUpdateWidth <= 0)
+    throw std::runtime_error("idu_offset_update_width must be positive");
+  if (cfg.iduOffsetReadyLatency <= 0)
+    throw std::runtime_error("idu_offset_ready_latency must be positive");
 }
 } // namespace
 std::set<std::string> supportedUarchFields() {

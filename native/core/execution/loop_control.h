@@ -13,7 +13,6 @@ public:
   LoopControl(const UarchConfig &, const PreparedProgram &);
   bool canDispatch(const DynamicInst &, int64_t cycle);
   void notifyDispatch(const DynamicInst &inst, int64_t cycle) {
-    updateLastDispatch(inst, cycle);
     triggerNextVloops(inst, cycle);
     // fillBlockBoundaries only emits a level when blockClosedAt proves no later
     // instruction can carry that key, so after the reads above the exact key is
@@ -26,8 +25,8 @@ public:
   // Live runtime scheduling entries, excluding static metadata and trace history.
   size_t retainedStateCount() const {
     return topBlockVloopStart_.size() + topBlockBodyOpenTime_.size() +
-           vloopStart_.size() + bodyOpenTime_.size() +
-           lastDispatchTime_.size() + blockBaseCycle_.size();
+           vloopStart_.size() + bodyOpenTime_.size() + childReturn_.size() +
+           blockBaseCycle_.size();
   }
   // A scored run without trace/export never reads the records back; it turns
   // them off so the vector stays empty instead of growing per loop group.
@@ -55,8 +54,10 @@ private:
   std::unordered_map<int64_t, int64_t> topBlockBodyOpenTime_;
   std::unordered_map<SchedulingKey, int64_t, SchedulingKeyHash> vloopStart_;
   std::unordered_map<SchedulingKey, int64_t, SchedulingKeyHash> bodyOpenTime_;
-  std::unordered_map<SchedulingKey, int64_t, SchedulingKeyHash> lastDispatchTime_;
   std::unordered_map<SchedulingKey, int64_t, SchedulingKeyHash> blockBaseCycle_;
+  // A completed child returns its loop context asynchronously. Keep this
+  // separate from dispatch timestamps so parent suffix work can overlap it.
+  std::unordered_map<SchedulingKey, int64_t, SchedulingKeyHash> childReturn_;
   std::vector<VloopTraceRecord> vloopTrace_;
   // Defaults to true so eager, trace, export and legacy runs are unchanged.
   bool traceRecordsEnabled_ = true;
@@ -90,7 +91,6 @@ private:
   std::optional<SchedulingKey>
   currentInnerBlockKey(const DynamicInst &inst) const;
 
-  void updateLastDispatch(const DynamicInst &inst, int64_t cycle);
   void triggerNextVloops(const DynamicInst &inst, int64_t cycle);
 };
 } // namespace vfsim

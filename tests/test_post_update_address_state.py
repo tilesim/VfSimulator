@@ -82,6 +82,30 @@ class PostUpdateTests(unittest.TestCase):
         self.assertEqual(idu.dispatch(101, budget(core)), [inst])
         self.assertEqual(idu.address_states.updates['p']['producer_dispatch_cycle'], 101)
 
+    def test_unpack_budget_is_shared_across_lsu_phases(self):
+        for width in (1, 2):
+            _, core = self.idu(lsu_unpk_b16_issue_width=width)
+            core.cycle = 100
+            counts = (0, 0, 0)
+            for i in range(2):
+                core.admit(replace(self.inst(i, update=False), form='fp16',
+                                   attributes={'catalog_mode': 'UNPK_B16'}))
+                core.lsu.LSQ[-1].state = 'ready'
+                counts = core.lsu._issue_ready_lsu(120, *counts)
+            self.assertEqual(counts[0], width)
+            self.assertEqual(core.lsu._issue_ready_lsu(121, 0, 0, 0)[0], 2 - width)
+
+    def test_offset_batches_wait_from_store_dispatch(self):
+        for width, latency, gap in ((1, 2, 3), (2, 2, 2), (2, 4, 4)):
+            idu, core = self.idu(idu_offset_update_width=width, idu_offset_ready_latency=latency)
+            for i, key in enumerate((1, 2, 0, 1)):
+                inst = self.inst(i, update=False, op='VLDS' if key else 'VSTS')
+                idu.accept(replace(inst, iter_stack=[0, int(i == 3)], offset_update_id=key))
+            self.assertEqual(len(idu.dispatch(100, budget(core))), 3)
+            self.assertFalse(idu.dispatch(100 + gap - 1, budget(core)))
+            self.assertEqual(idu.resource_block_log[-1]['blocked_reason'], 'column_address_ready')
+            self.assertEqual(len(idu.dispatch(100 + gap, budget(core))), 1)
+
     def test_backlogged_loads_dual_issue_without_lsu_spacing(self):
         idu, core = self.idu(3)
         idu.accept(self.inst(0))
@@ -212,6 +236,9 @@ class PostUpdateTests(unittest.TestCase):
             cases.append(f'#pragma unroll({unroll})\nfor(int i=0;i<8;++i){{' + load + 'vlds(c,q,64,NORM,POST_UPDATE);' + compute + store + '}')
         cases.append('for(int j=0;j<2;++j){for(int i=0;i<2;++i){' + load + '}}' + load)
         cases.append('vector_align state;vlds(a,q,0,NORM);vcmax(b,a,mask,MODE_ZEROING);vstus(state,1,b,p,POST_UPDATE);vstas(state,p,0,POST_UPDATE);vlds(c,p,0,BRC_B32);')
+        cases.append('for(int row=0;row<3;++row){for(int col=0;col<5;++col){'
+                     'vlds(a,p,64*col,NORM);vlds(b,p,128*col,NORM);'
+                     'vadd(c,a,b,mask);vsts(c,q,64*col,NORM_B32,mask);}}')
         for body in cases:
             with self.subTest(body=body), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)

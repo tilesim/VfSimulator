@@ -98,7 +98,70 @@ struct Frame {
   bool blockRepeat = false;
   // Block inherited from before the repeat loop; row 0's preheader keeps it.
   int32_t entryActiveBlock = 0;
+  int64_t tripCount = 1;
 };
+
+// Infer an offset dependency from repeated address spans. An advancing
+// base can use VLDS post-update even when there is padding between spans.
+// A varying induction missing from the address reuses the same span,
+// so estimate an independent offset update. Explicit updates already
+// have their own dependency in AddressStateTracker.
+using OffsetKey = std::pair<int64_t, std::vector<std::pair<size_t, int64_t>>>;
+using OffsetIds = std::map<OffsetKey, int64_t>;
+static int64_t offsetUpdate(const DynamicInst &inst,
+                            const std::vector<Frame> &frames, OffsetIds &ids) {
+  const auto &inner = frames.back();
+  if (inner.blockRepeat || inner.tripCount <= 1 || inst.opText() != "VLDS" ||
+      inst.memoryAccessCount() != 1 || inner.step <= 0 ||
+      inner.iteration != inner.scheduledIteration)
+    return 0;
+  const auto &mode = inst.catalogModeText();
+  if (!mode.empty() && mode != "NORM" && mode != "UNPK_B16")
+    return 0;
+  const auto &a = inst.memoryAccessAt(0);
+  if (a.updateMode != "none")
+    return 0;
+  auto coefficient = [&](const Frame &axis) -> int64_t {
+    for (const auto &term : a.offset.terms)
+      if (term.variableId == axis.variable)
+        return term.coefficient;
+    return 0;
+  };
+  const auto stride = coefficient(inner);
+  if (stride <= 0)
+    return 0;
+  const bool reused = std::any_of(frames.begin(), frames.end(),
+      [&](const Frame &axis) {
+        return !axis.blockRepeat && axis.tripCount > 1 &&
+               coefficient(axis) == 0;
+      });
+  if (!reused)
+    return 0;
+  const auto &form = inst.formText();
+  const int64_t bytes = a.addressUnitBytes.value_or(
+      form == "fp32" ? 4 : (form == "bf16" || form == "fp16" ? 2 : 0));
+  const auto max = std::numeric_limits<int64_t>::max();
+  if (bytes <= 0 || stride > max / bytes ||
+      stride * bytes > max / inner.step)
+    return 0;
+  // Intern by byte stride and varying base terms. Ignore constant
+  // displacements and singleton axes, including those folded by CCEC.
+  // The number of keys depends on static accesses, not iteration count.
+  OffsetKey key{stride * bytes * inner.step, {}};
+  if (a.offset.terms.size() > 1) {
+    for (size_t i = 0; i + 1 < frames.size(); ++i) {
+      const auto &axis = frames[i];
+      if (axis.blockRepeat || axis.tripCount <= 1)
+        continue;
+      const auto c = coefficient(axis);
+      if (c > max / bytes || c < std::numeric_limits<int64_t>::min() / bytes)
+        return 0;
+      if (c != 0)
+        key.second.emplace_back(i, c * bytes);
+    }
+  }
+  return ids.try_emplace(std::move(key), ids.size() + 1).first->second;
+}
 
 class Expander {
 public:
@@ -339,6 +402,7 @@ public:
   // planar RoPE model).
   std::unordered_map<std::string_view, int64_t> loopTopBlockIds_;
   std::vector<Frame> frames_;
+  OffsetIds offsetIds_;
   std::unordered_map<std::string, ValueInstance> instances_;
   std::unordered_map<std::string, std::string> staticNames_;
   // UB versions share one storage object. Index aliases once instead of
@@ -956,6 +1020,8 @@ public:
       dynamic.alignStateId = *value;
     }
     fillDynamicMetadata(dynamic);
+    if (!frames_.empty())
+      dynamic.offsetUpdateId = offsetUpdate(dynamic, frames_, offsetIds_);
     dynamic.vectorDestCount = dynamic.predicateDestCount = 0;
     if (tokens_) {
       // Scoring lowering: numeric tokens only. No identity string is built, so
@@ -1143,7 +1209,7 @@ public:
                                  "induction start"),
                   resolveInteger(loop.induction.step, vfInfo_.params,
                                  "induction step"),
-                  repeat, repeatEntryActive});
+                  repeat, repeatEntryActive, count});
         const size_t start = runtime_.instructions.size();
         expandNodes(loop.body, depth + 1, plan.body);
         if (unroll > 1) {
@@ -1775,7 +1841,7 @@ public:
                                     "induction start"),
                   resolveInteger(item.loop->induction.step, e_.vfInfo_.params,
                                     "induction step"),
-                  item.repeat, item.entryActiveBlock});
+                  item.repeat, item.entryActiveBlock, item.count});
         // One coordinate update per iteration/group advance, not per event.
         pushFrameCoordinate(item, item.iteration);
         item.nodeIndex = 0;
@@ -2026,6 +2092,13 @@ private:
       const auto found = e_.loopTopBlockIds_.find((*loop)->loopId);
       const int64_t loopBlock =
           found == e_.loopTopBlockIds_.end() ? -1 : found->second;
+      // The first row preheader of a following block repeat belongs to
+      // the current block, even when its real loop has a new block id.
+      if ((*loop)->blockRepeat) {
+        if (resolveInteger((*loop)->count, e_.vfInfo_.params, "loop count") <= 0)
+          continue;
+        return templateHasDirectInstruction(**loop);
+      }
       // Every later top block owns a different id: nothing after it can match.
       if (loopBlock != topBlockId)
         return false;
@@ -2052,7 +2125,7 @@ private:
     return false;
   }
 
-  bool templateHasDirectInstruction(const CanonicalLoop &loop) {
+  bool templateHasDirectInstruction(const CanonicalLoop &loop) const {
     for (const auto &node : loop.body)
       if (std::holds_alternative<CanonicalInstruction>(node.payload))
         return true;
@@ -2287,6 +2360,8 @@ private:
         continue;
       out.iterStack.push_back(frame.scheduledIteration);
     }
+    if (!e_.frames_.empty())
+      out.offsetUpdateId = offsetUpdate(out, e_.frames_, e_.offsetIds_);
     out.srcStorageView =
         plan.inputStorage.empty() ? nullptr : plan.inputStorage.data();
     out.srcStorageViewCount = static_cast<uint32_t>(plan.inputStorage.size());
@@ -2468,7 +2543,7 @@ private:
                                 "induction start"),
               resolveInteger(loop.induction.step, e_.vfInfo_.params,
                                 "induction step"),
-              repeat, item.entryActiveBlock});
+              repeat, item.entryActiveBlock, count});
     pushFrameCoordinate(item, 0);
     stack_.push_back(std::move(item));
     return true;

@@ -126,6 +126,8 @@ struct DynamicInst {
   std::vector<IterationIdentity> iterationPath;
   std::vector<ValueInstance> srcValueInstances, dstValueInstances;
   std::vector<int64_t> iterStack;
+  // Shared affine offset update within this program. Zero means none.
+  int64_t offsetUpdateId = 0;
   int64_t topBlockId = 0;
   bool isLastInTopBlock = false;
   std::vector<std::pair<std::string, std::vector<int64_t>>> blockKeyByLevel;
@@ -198,6 +200,7 @@ struct DynamicInst {
   // the diagnostic spines stay empty for the whole run, so this is a handful of
   // stores instead of the full clearForReuse sweep.
   void clearForScoredEvent() {
+    offsetUpdateId = 0;
     type = "inst";
     pc = -1;
     opView = formView = opClassView = catalogModeView = nullptr;
@@ -220,6 +223,7 @@ struct DynamicInst {
   // so a recycled arena slot / provider buffer / cursor scratch does not
   // allocate per dynamic instruction.
   void clearForReuse() {
+    offsetUpdateId = 0;
     opClass = "COMPUTE";
     instId = 0;
     type = "inst";
@@ -282,6 +286,7 @@ struct Uop {
   // traces.
   const InstructionProfile *profile = nullptr;
   int64_t ubTransferBytes = 0;
+  bool usesUnpackB16 = false;
 
   UopState state = UopState::blocked;
   int64_t readyCycle = 0;

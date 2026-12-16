@@ -124,7 +124,7 @@ void LoopControl::retireClosedKeys(const DynamicInst &inst) {
     eraseOlder(topBlockBodyOpenTime_, topId);
     eraseOlder(vloopStart_, keyId);
     eraseOlder(bodyOpenTime_, keyId);
-    eraseOlder(lastDispatchTime_, keyId);
+    eraseOlder(childReturn_, keyId);
     eraseOlder(blockBaseCycle_, keyId);
   }
   const size_t levels = inst.schedulingKeys.size();
@@ -138,7 +138,7 @@ void LoopControl::retireClosedKeys(const DynamicInst &inst) {
     const SchedulingKey &key = inst.schedulingKeys[static_cast<size_t>(level)];
     vloopStart_.erase(key);
     bodyOpenTime_.erase(key);
-    lastDispatchTime_.erase(key);
+    childReturn_.erase(key);
     blockBaseCycle_.erase(key);
   }
 }
@@ -292,81 +292,68 @@ LoopControl::currentInnerBlockKey(const DynamicInst &inst) const {
   return std::nullopt;
 }
 
-void LoopControl::updateLastDispatch(const DynamicInst &inst, int64_t cycle) {
-  const int64_t topBlockId = inst.topBlockId;
-  const auto &bk = inst.blockKeyByLevel;
-  if (!inst.schedulingKeys.empty()) {
-    for (const auto &key : inst.schedulingKeys)
-      lastDispatchTime_[key] = cycle;
-    return;
-  }
-  if (!inst.normalizedBlockKeys.empty()) {
-    for (const auto &key : inst.normalizedBlockKeys)
-      lastDispatchTime_[keyFromNormalized(key)] = cycle;
-    return;
-  }
-  if (!bk.empty()) {
-    for (const auto &raw : bk) {
-      if (auto key = normalizeBlockKey(raw, topBlockId))
-        lastDispatchTime_[*key] = cycle;
-    }
-    return;
-  }
-}
-
 void LoopControl::triggerNextVloops(const DynamicInst &inst, int64_t cycle) {
   const int64_t topBlockId = inst.topBlockId;
   const std::vector<int64_t> &bounds = boundsFor(topBlockId);
   const int64_t depth = static_cast<int64_t>(bounds.size());
 
-  if (inst.isLastInTopBlock) {
-    const auto nextTop = nextNonemptyTopBlock(topBlockId + 1);
-    if (nextTop && !topBlockVloopStart_.count(*nextTop)) {
-      setTopBlockVloop(*nextTop, cycle);
-      initTopBlockNestedStarts(*nextTop, cycle);
+  // Use the same feedback path for flat and block-repeat encodings.
+  // A repeated row has the same scheduling identity as a flat block.
+  const bool modelReturns = !cfg_.theoreticalLimitMode &&
+                            !cfg_.theoreticalLimitVloopOnly;
+  // The feedback gap includes the outward dispatch leg.
+  const int64_t returnDelay = std::max<int64_t>(
+      0, loop1MinFeedbackGap_ - vloopToDispatchDelay_);
+  const auto &iters = inst.iterStack;
+  // Multiple loops may close on the same IDU dispatch. Process children
+  // before parents. A sibling consumes the context instead of passing it up.
+  for (int64_t level = depth - 1; level >= 1; --level) {
+    if (std::find(inst.blockEndLevels.begin(), inst.blockEndLevels.end(),
+                  level) == inst.blockEndLevels.end() ||
+        static_cast<int64_t>(iters.size()) < level)
+      continue;
+    std::vector<int64_t> pos(iters.begin(), iters.begin() + level);
+    auto key = makeKey(topBlockId, "loop" + std::to_string(level), pos);
+    const auto opened = vloopStart_.find(key);
+    const int64_t start = opened == vloopStart_.end() ? cycle : opened->second;
+    int64_t ready = cycle;
+    if (modelReturns) {
+      const auto child = childReturn_.find(key);
+      if (child != childReturn_.end()) {
+        ready = std::max(ready, child->second);
+        childReturn_.erase(child);
+      }
+      ready = std::max(ready + returnDelay, start + loop1MinFeedbackGap_);
+    } else if (level == 1) {
+      ready = std::max(ready, start + loop1MinFeedbackGap_);
+    }
+    if (++pos.back() < bounds[static_cast<size_t>(level - 1)]) {
+      openNestedChain(topBlockId, std::move(pos), ready, level, bounds);
+    } else if (modelReturns) {
+      pos.pop_back();
+      auto parent = makeKey(topBlockId, "loop" + std::to_string(level - 1), pos);
+      auto &pending = childReturn_[parent];
+      pending = std::max(pending, ready);
     }
   }
-
-  if (depth <= 0 || inst.blockEndLevels.empty())
+  if (!inst.isLastInTopBlock)
     return;
-
-  const auto &iterStack = inst.iterStack;
-  // Every level the instruction belongs to opens its next sibling the same way
-  // the historical depth-2/depth-3 cases did: the level-1 sibling keeps the
-  // loop1 feedback gap, deeper levels start at the last dispatch of the closing
-  // block, and a newly opened block opens its own descendant chain. This is the
-  // general form of the 1/2/3 level wiring; depth 1 has no nested block to
-  // advance and is therefore a no-op.
-  for (int64_t level = 1; level < depth; ++level) {
-    const bool closed =
-        std::find(inst.blockEndLevels.begin(), inst.blockEndLevels.end(),
-                  level) != inst.blockEndLevels.end();
-    if (!closed)
-      continue;
-    if (static_cast<int64_t>(iterStack.size()) < level)
-      continue;
-    const size_t coordinate = static_cast<size_t>(level - 1);
-    if (coordinate >= bounds.size())
-      continue;
-    const int64_t iteration = iterStack[coordinate];
-    if (iteration + 1 >= bounds[coordinate])
-      continue;
-    std::vector<int64_t> current(iterStack.begin(),
-                                 iterStack.begin() + level);
-    std::vector<int64_t> next = current;
-    next[coordinate] = iteration + 1;
-    const SchedulingKey currentKey =
-        makeKey(topBlockId, "loop" + std::to_string(level), current);
-    const int64_t endCy =
-        lastDispatchTime_.count(currentKey) ? lastDispatchTime_[currentKey]
-                                            : cycle;
-    int64_t nextStart = endCy;
-    if (level == 1) {
-      const int64_t prevStart =
-          vloopStart_.count(currentKey) ? vloopStart_[currentKey] : endCy;
-      nextStart = std::max<int64_t>(endCy, prevStart + loop1MinFeedbackGap_);
+  int64_t nextReady = cycle;
+  if (modelReturns && depth > 0) {
+    const auto root = makeKey(topBlockId, "loop0", {});
+    auto it = childReturn_.find(root);
+    if (it != childReturn_.end()) {
+      nextReady = std::max(nextReady, it->second);
+      childReturn_.erase(it);
     }
-    openNestedChain(topBlockId, std::move(next), nextStart, level, bounds);
+    nextReady += returnDelay;
+  }
+  const auto next = nextNonemptyTopBlock(topBlockId + 1);
+  if (next && !topBlockVloopStart_.count(*next)) {
+    if (boundsFor(*next).empty())
+      nextReady = cycle;
+    setTopBlockVloop(*next, nextReady);
+    initTopBlockNestedStarts(*next, nextReady);
   }
 }
 

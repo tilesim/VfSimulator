@@ -39,6 +39,9 @@ class UarchParameters:
     load_ports: int = 2
     store_ports: int = 1
     ub_slots: int = 2
+    lsu_unpk_b16_issue_width: int = 1
+    idu_offset_update_width: int = 1
+    idu_offset_ready_latency: int = 2
     ub_bandwidth_bytes_per_cycle: int = 512
     IDU_window_width: int = 6
     IDU_issue_width: int = 5

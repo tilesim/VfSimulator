@@ -191,6 +191,16 @@ private:
   int64_t streamValueCount_ = 0;
   std::unordered_set<std::string> streamNames_;
   AddressStateTracker addressStates_;
+  // Previous iteration's column streams and the most recent store dispatch.
+  struct ColumnState {
+    int64_t block = -1;
+    std::vector<int64_t> position;
+    bool sameLoop(const DynamicInst &inst) const;
+    int64_t tail = -1, base = -1;
+    std::vector<int64_t> current, previous;
+    int64_t ready(const DynamicInst &inst, const UarchConfig &cfg) const;
+    void commit(const DynamicInst &inst, int64_t cycle);
+  } columns_;
   int64_t vfStartupCost_;
   std::deque<const DynamicInst *> window_;
   std::deque<DynamicInst> owned_;

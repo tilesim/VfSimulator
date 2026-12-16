@@ -31,6 +31,7 @@ class LoopStateRetirementTests(unittest.TestCase):
             if inst.type == 'membar':
                 continue
             cycle += pause
+            first_attempt = cycle
             while True:
                 expected = reference.can_dispatch(inst, cycle)
                 self.assertEqual(reclaimed.can_dispatch(inst, cycle), expected,
@@ -39,7 +40,7 @@ class LoopStateRetirementTests(unittest.TestCase):
                 if expected:
                     break
                 cycle += 1
-                self.assertLess(cycle, 1000000)
+                self.assertLess(cycle - first_attempt, 1000000)
             reference.notify_dispatch(inst, cycle)
             reclaimed.notify_dispatch(inst, cycle)
             peak = max(peak, reclaimed.retained_state_count())

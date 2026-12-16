@@ -91,6 +91,20 @@ Profile 对缓存，缓存值为相对周期数。
 `use_explicit_idu_credit_bank=false` 使用资源查询扣除传输中预留的方式计算预算。
 `global_shq_preg_gate=false` 按具体指令所需资源检查分发条件。
 
+## 访存发射与地址就绪
+
+以下字段在 `configs/uarch.json` 中配置，均为正整数。模型也接受单个 VF 的 `uarch` 覆盖。
+
+| 参数 | 默认值 | 含义 |
+| --- | ---: | --- |
+| `lsu_unpk_b16_issue_width` | 1 | 每周期最多发射的 `VLDS UNPK_B16` 条数。两个 LSU 发射阶段共享此额度，同时受读端口、UB 槽位和带宽限制。 |
+| `idu_offset_update_width` | 1 | IDU 每周期可并行更新的独立偏移数。共享同一偏移的读取只占一个更新名额。 |
+| `idu_offset_ready_latency` | 2 | 从偏移更新开始到使用该偏移的指令可以派发的周期数。 |
+
+模型按上一次迭代末尾 VSTS 的派发周期估计偏移更新起点。更新按首次使用的逆序分批进行，最后一批更新可与其他向量指令派发重叠。输入中已有显式地址后更新依赖时，沿用 `idu_post_update_ready_latency`，不会重复收取隐式偏移延迟。
+
+循环反馈的返回延迟沿用 `max(0, loop1_min_feedback_gap - vloop_to_dispatch_delay)`，单位为周期。
+
 ## 循环参数
 
 | 参数 | 配置值 | 作用 |

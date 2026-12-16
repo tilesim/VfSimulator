@@ -4,6 +4,64 @@
 #include "native/core/uarch/idu.h"
 #include <algorithm>
 namespace vfsim {
+
+// A new row (or top block) starts a fresh address stream.
+bool IDU::ColumnState::sameLoop(const DynamicInst &inst) const {
+  const auto &it = inst.iterStack;
+  return block == inst.topBlockId && !it.empty() &&
+         it.size() == position.size() &&
+         std::equal(it.begin(), it.end() - 1, position.begin());
+}
+
+// Anchor updates to the previous iteration's closing store dispatch.
+// Repeated dispatch attempts must not start the forwarding delay again.
+int64_t IDU::ColumnState::ready(const DynamicInst &inst,
+                                const UarchConfig &cfg) const {
+  if (!sameLoop(inst) || inst.iterStack.back() == 0)
+    return 0;
+  const auto iter = inst.iterStack.back();
+  const bool advancing = iter == position.back() + 1;
+  if (!advancing && iter != position.back())
+    return 0;
+  const auto anchor = advancing ? tail : base;
+  const auto &keys = advancing ? current : previous;
+  if (anchor < 0 || keys.empty())
+    return 0;
+  // Independent offsets share update slots. Vector dispatch can resume
+  // in the last batch's cycle, subject to each consumer's dependency.
+  const int64_t last = static_cast<int64_t>(keys.size()) - 1;
+  const int64_t front = anchor + last / cfg.iduOffsetUpdateWidth;
+  const auto k = std::find(keys.begin(), keys.end(), inst.offsetUpdateId);
+  if (k == keys.end())
+    return front;
+  // Estimate update order from reversed first use. The backend may choose
+  // another order. The first consumer cannot be bypassed by later loads.
+  const int64_t slot = last - std::distance(keys.begin(), k);
+  const int64_t updateCycle = anchor + slot / cfg.iduOffsetUpdateWidth;
+  return std::max(front, updateCycle + cfg.iduOffsetReadyLatency);
+}
+void IDU::ColumnState::commit(const DynamicInst &inst, int64_t cycle) {
+  const auto &it = inst.iterStack;
+  if (it.empty()) {
+    block = -1;
+    return;
+  }
+  if (block != inst.topBlockId || position != it) {
+    const bool advance = sameLoop(inst) && it.back() == position.back() + 1;
+    previous.clear();
+    if (advance)
+      previous.swap(current);
+    base = advance ? tail : -1;
+    current.clear();
+    block = inst.topBlockId;
+    position = it;
+  }
+  tail = inst.opText() == "VSTS" ? cycle : -1;
+  const auto id = inst.offsetUpdateId;
+  if (id && std::find(current.begin(), current.end(), id) == current.end())
+    current.push_back(id);
+}
+
 std::vector<const DynamicInst *>
 IDU::dispatchBorrowed(int64_t cycle, const IDUDispatchBudget &budget) {
   if (window_.empty())
@@ -113,6 +171,24 @@ IDU::dispatchBorrowed(int64_t cycle, const IDUDispatchBudget &budget) {
       break;
     }
 
+    if (!budget.theoreticalLimitMode && !budget.theoreticalLimitVloopOnly) {
+      if (cycle < columns_.ready(inst, cfg_)) {
+        if (traceEnabled_) {
+          IDUDispatchRecord r;
+          r.cycle = cycle;
+          r.instId = inst.instId;
+          r.op = inst.opText();
+          r.streamSeq = inst.streamSeq;
+          r.staticInstructionId = inst.staticInstructionId;
+          r.iterationPath = inst.iterationPath;
+          r.event = "blocked";
+          r.blockedReason = "column_address_ready";
+          resourceBlockLog_.push_back(std::move(r));
+        }
+        break;
+      }
+      columns_.commit(inst, cycle);
+    }
     dispatched.push_back(pointer);
     addressStates_.notifyDispatch(inst.instId, inst.memoryAccessData(),
                                     inst.memoryAccessCount(), cycle);
