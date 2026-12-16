@@ -29,6 +29,9 @@ size_t compareControllers(const CanonicalVfInfo &vf, int64_t pause) {
     if (inst.type == "membar")
       continue;
     cycle += pause;
+    // Check forward progress per instruction. A complete multi-row run
+    // can exceed a million cycles even when every dispatch progresses.
+    const int64_t firstAttempt = cycle;
     while (true) {
       const bool expected = reference.canDispatch(inst, cycle);
       require(reclaimed.canDispatch(inst, cycle) == expected,
@@ -37,7 +40,7 @@ size_t compareControllers(const CanonicalVfInfo &vf, int64_t pause) {
       peak = std::max(peak, reclaimed.retainedStateCount());
       if (expected)
         break;
-      require(++cycle < 1000000, "controller did not make forward progress");
+      require(++cycle - firstAttempt < 1000000, "controller did not make forward progress");
     }
     reference.notifyDispatch(inst, cycle);
     reclaimed.notifyDispatch(inst, cycle);
