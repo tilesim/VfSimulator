@@ -149,6 +149,38 @@ void offsetUpdates(Inputs &in) {
             "Unroll timing differs from explicit lanes");
   }
 
+  // Reuse the same row twice. Only the first and last loads share
+  // an offset. The fourth uses a mode outside the configured set.
+  const auto modes = in.parse(R"(
+    void vf(__ubuf__ uint8_t *p, __ubuf__ uint8_t *q, __ubuf__ uint8_t *r) {
+      __VEC_SCOPE__ {
+        vector_u8 a, b, c, d, e;
+        for (int j=0; j<2; ++j) {
+          #pragma unroll 2
+          for (int i=0; i<8; ++i) {
+            vlds(a,p,128*i,UNPK_B8);
+            vlds(b,q,1024*j+128*i,BRC_B8);
+            vlds(c,r,128,UNPK_B8,POST_UPDATE);
+            vlds(d,p,128*i,SPLT2CHN_B8);
+            vlds(e,p,128*i,BRC_B8);
+          }
+        }
+      }
+    })");
+  const auto expanded = expand(modes);
+  require(expanded.instructions.size() == 80, "Missing mode-specific loads");
+  const auto key = expanded.instructions.front().offsetUpdateId;
+  require(key != 0, "Expected offset updates for UNPK_B8");
+  for (const auto &i : expanded.instructions) {
+    const auto &mode = i.catalogModeText();
+    const auto &access = i.memoryAccessAt(0);
+    const bool implicit = (mode == "UNPK_B8" || mode == "BRC_B8") &&
+                          access.updateMode == "none" &&
+                          access.offset.terms.size() == 1;
+    require(i.offsetUpdateId == (implicit ? key : 0),
+            "Mode, reuse and explicit updates must all gate the offset");
+  }
+
   // MEMBAR disables the requested full unroll. Use the effective factor
   // on both paths, and leave explicit post-updates to the address tracker.
   auto fallback = in.parse(scope(R"(

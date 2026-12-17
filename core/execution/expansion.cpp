@@ -112,14 +112,12 @@ struct Frame {
 using OffsetKey = std::pair<int64_t, std::vector<std::pair<size_t, int64_t>>>;
 using OffsetIds = std::map<OffsetKey, int64_t>;
 static int64_t offsetUpdate(const DynamicInst &inst,
-                            const std::vector<Frame> &frames, OffsetIds &ids) {
+                            const std::vector<Frame> &frames, OffsetIds &ids,
+                            const ParamDB &db) {
   const auto &inner = frames.back();
   if (inner.blockRepeat || inner.tripCount <= inner.unroll ||
       inst.opText() != "VLDS" || inst.memoryAccessCount() != 1 ||
       inner.step <= 0)
-    return 0;
-  const auto &mode = inst.catalogModeText();
-  if (!mode.empty() && mode != "NORM" && mode != "UNPK_B16")
     return 0;
   const auto &a = inst.memoryAccessAt(0);
   if (a.updateMode != "none")
@@ -139,6 +137,10 @@ static int64_t offsetUpdate(const DynamicInst &inst,
                coefficient(axis) == 0;
       });
   if (!reused)
+    return 0;
+  const auto &mode = inst.catalogModeText();
+  const auto &enabled = db.bundle().vldsImplicitOffsetModes;
+  if (!(mode.empty() ? enabled.count("NORM") : enabled.count(mode)))
     return 0;
   const int64_t bytes = a.addressUnitBytes
                             ? *a.addressUnitBytes
@@ -1028,7 +1030,7 @@ public:
     }
     fillDynamicMetadata(dynamic);
     if (!frames_.empty())
-      dynamic.offsetUpdateId = offsetUpdate(dynamic, frames_, offsetIds_);
+      dynamic.offsetUpdateId = offsetUpdate(dynamic, frames_, offsetIds_, db_);
     dynamic.vectorDestCount = dynamic.predicateDestCount = 0;
     if (tokens_) {
       // Scoring lowering: numeric tokens only. No identity string is built, so
@@ -2369,7 +2371,7 @@ private:
       out.iterStack.push_back(frame.scheduledIteration);
     }
     if (!e_.frames_.empty())
-      out.offsetUpdateId = offsetUpdate(out, e_.frames_, e_.offsetIds_);
+      out.offsetUpdateId = offsetUpdate(out, e_.frames_, e_.offsetIds_, e_.db_);
     out.srcStorageView =
         plan.inputStorage.empty() ? nullptr : plan.inputStorage.data();
     out.srcStorageViewCount = static_cast<uint32_t>(plan.inputStorage.size());

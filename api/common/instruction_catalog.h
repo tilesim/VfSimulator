@@ -63,6 +63,7 @@ struct NativeInstructionSpec {
   std::vector<NativeCallVariant> callVariants;
   int memorySpan = 0;
   int64_t ubTransferBytes = 0;
+  bool usesSpecialLoadSlot = false;
   std::string forwardingOpcode;
   std::unordered_map<std::string, int64_t> implicitPostUpdateBytes;
   std::unordered_map<std::string, int64_t> memorySpanByForm;

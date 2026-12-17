@@ -22,6 +22,12 @@
         "cpp"
       ]
     },
+    "lsu_special_load_issue_width": {
+      "type": "integer",
+      "targets": [
+        "cpp"
+      ]
+    },
     "lsu_unpk_b16_issue_width": {
       "type": "integer",
       "targets": [

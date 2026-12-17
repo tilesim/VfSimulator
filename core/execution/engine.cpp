@@ -50,7 +50,7 @@ void Engine::admit(const DynamicInst &inst) {
       throw std::runtime_error("Missing Catalog UB transfer semantics: " +
                                u->op);
     u->ubTransferBytes = spec->ubTransferBytes;
-    u->usesUnpackB16 = u->op == "VLDS" && inst.catalogModeText() == "UNPK_B16";
+    u->usesSpecialLoadSlot = spec->usesSpecialLoadSlot;
     lsu_.enqueue(u, cycle_);
   } else
     shq_.enqueue(u, cycle_);

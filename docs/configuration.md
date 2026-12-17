@@ -40,9 +40,11 @@ COMPUTE→STORE 的 forwarding 使用当前 producer latency 减 `forwarding.com
 
 | 参数 | 默认值 | 含义 |
 | --- | ---: | --- |
-| `lsu_unpk_b16_issue_width` | 1 | 每周期最多发射的 `VLDS UNPK_B16` 条数。两个 LSU 发射阶段共享此额度，同时受读端口、UB 槽位和带宽限制。 |
+| `lsu_special_load_issue_width` | 1 | `VLD` 和 `VLDS` 中标记 `uses_special_load_slot` 的模式每周期共享此发射额度。两个 LSU 发射阶段合并计数，读端口、UB 槽位和字节带宽限制仍然生效。兼容旧名 `lsu_unpk_b16_issue_width`，同一配置中只能指定一个名称。 |
 | `idu_offset_update_width` | 1 | IDU 每周期可并行更新的独立偏移数。共享同一偏移的读取只占一个更新名额。 |
 | `idu_offset_ready_latency` | 2 | 从偏移更新开始到使用该偏移的指令可以派发的周期数。 |
+
+`configs/isa.json` 的 `instructions.VLDS.implicit_offset_modes` 按模式启用 IDU 隐式偏移更新。缺省时沿用 NORM 和 UNPK_B16，空数组关闭此推断。未指定模式的普通 VLDS 按 NORM 处理。只有内层地址以正步长前进、同时存在重复使用同一地址区间的循环维度时才推断。显式 POST_UPDATE 仍使用原有依赖。组间步长按实际展开倍数计算，完全展开不增加组间等待。该配置独立于 LSU 特殊读端口。
 
 模型按上一次迭代末尾 VSTS 的派发周期估计偏移更新起点。更新按首次使用的逆序分批进行，最后一批更新可与其他向量指令派发重叠。输入中已有显式地址后更新依赖时，沿用 `idu_post_update_ready_latency`，不会重复收取隐式偏移延迟。
 
@@ -53,6 +55,16 @@ COMPUTE→STORE 的 forwarding 使用当前 producer latency 减 `forwarding.com
 `isa.json.instructions.OP.memory_mode_latency` 可按 `catalog_mode` 覆盖访存 latency。
 `lsu_resource` 与正整数 `lsu_issue_interval` 定义共享 GSU 或块存储服务资源；
 `align_state_latency` 定义状态发布间隔，默认值为 1。
+
+`VST` 和 `VSTS` 在 `isa.json` 中共用 `STU_VECTOR`。`store_mode_timing` 按模式覆盖写通路占用时间。`lsu_issue_interval` 为正整数，表示发射后到下一次允许使用同一资源的最短间隔。`ub_write_beats` 默认为 1，也可以设为 2，每个周期占一个 UB 槽位及一个写端口，均分 Catalog 中的总字节数。间隔必须至少覆盖所有请求。`setup_cycles` 默认为 0，表示在上一条写的最后一个 UB 请求之后、当前写的首个请求之前至少留出的准备周期。准备时其他就绪读仍可发射。
+
+| 模式 | 发射间隔 | UB 请求数 | 准备周期 |
+|---|---:|---:|---:|
+| 普通向量写 | 1 | 1 | 0 |
+| `ONEPT_B8`、`ONEPT_B16`、`PK4_B32` | 5 | 1 | 0 |
+| `INTLV_B8`、`INTLV_B16`、`INTLV_B32` | 2 | 2 | 1 |
+
+例如，`INTLV_B16` 在第 t 和 t+1 周期各使用 256 B。下一条普通写最早可在 t+2 发射，下一条 `INTLV` 最早在 t+3 发射。慢写的通路等待可与准备时间重叠。每条指令仍只产生一次开始和完成事件，`memory_mode_latency` 单独控制完成延迟。
 
 EXU 的 `exq_issue_inflight_cap_per_port` 默认值为 7；值为 0 时关闭在途容量限制。
 子单元 self-II 接收时间、指令对例外、单周期发射和完成带宽分别参与调度，详见

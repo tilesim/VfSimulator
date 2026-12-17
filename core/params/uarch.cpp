@@ -15,7 +15,8 @@ const std::unordered_map<std::string, FieldBinding> &fieldBindings() {
       {"name", &UarchConfig::name},
       {"issue_ports", &UarchConfig::issuePorts},
       {"load_ports", &UarchConfig::loadPorts},
-      {"lsu_unpk_b16_issue_width", &UarchConfig::lsuUnpkB16IssueWidth},
+      {"lsu_special_load_issue_width", &UarchConfig::lsuSpecialLoadIssueWidth},
+      {"lsu_unpk_b16_issue_width", &UarchConfig::lsuSpecialLoadIssueWidth},
       {"store_ports", &UarchConfig::storePorts},
       {"ub_slots", &UarchConfig::ubSlots},
       {"ub_bandwidth_bytes_per_cycle", &UarchConfig::ubBandwidthBytesPerCycle},
@@ -158,8 +159,8 @@ void check(const UarchConfig &cfg) {
         "physical_predicate_registers must be a positive int32");
   if (cfg.iduPostUpdateReadyLatency <= 0)
     throw std::runtime_error("idu_post_update_ready_latency must be positive");
-  if (cfg.lsuUnpkB16IssueWidth <= 0)
-    throw std::runtime_error("lsu_unpk_b16_issue_width must be positive");
+  if (cfg.lsuSpecialLoadIssueWidth <= 0)
+    throw std::runtime_error("lsu_special_load_issue_width must be positive");
   if (cfg.iduOffsetUpdateWidth <= 0)
     throw std::runtime_error("idu_offset_update_width must be positive");
   if (cfg.iduOffsetReadyLatency <= 0)
@@ -173,6 +174,9 @@ std::set<std::string> supportedUarchFields() {
   return names;
 }
 UarchConfig parseUarch(const json::Value::Object &values, UarchConfig cfg) {
+  if (values.count("lsu_special_load_issue_width") &&
+      values.count("lsu_unpk_b16_issue_width"))
+    throw std::runtime_error("Specify only one special load issue width");
   for (const auto &[name, value] : values) {
     if (name == "membar_timing") {
       if (!value.isObject())
@@ -215,6 +219,9 @@ UarchConfig parseUarch(const json::Value::Object &values, UarchConfig cfg) {
 UarchConfig resolveUarch(UarchConfig cfg,
                          const std::map<std::string, CanonicalScalar> &values,
                          bool vloopOnly, bool directIssue) {
+  if (values.count("lsu_special_load_issue_width") &&
+      values.count("lsu_unpk_b16_issue_width"))
+    throw std::runtime_error("Specify only one special load issue width");
   for (const auto &[name, value] : values)
     assignField(cfg, name, value);
   check(cfg);

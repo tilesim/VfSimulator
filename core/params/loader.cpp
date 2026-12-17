@@ -3,6 +3,7 @@
 
 #include "core/params/loader.h"
 #include "api/json/value.h"
+#include "api/common/instruction_catalog.h"
 #include "core/params/resources.h"
 #include "core/params/fallback.h"
 #include "core/params/uarch.h"
@@ -218,6 +219,22 @@ ParamBundle loadParameters(const std::filesystem::path &baseDir) {
                                  " must be an object");
       auto &dtypeMap = bundle.isa[opName];
       const auto &opObject = opValue.asObject();
+      if (const auto *modes = findKey(opObject, "implicit_offset_modes")) {
+        if (opName != "VLDS" || !modes->isArray())
+          throw std::runtime_error("implicit_offset_modes requires a VLDS array");
+        auto &enabled = bundle.vldsImplicitOffsetModes;
+        enabled.clear();
+        const auto &catalog = defaultInstructionCatalog();
+        for (const auto &item : modes->asArray()) {
+          if (!item.isString())
+            throw std::runtime_error("Expected a VLDS mode name");
+          const auto &mode = item.asString();
+          if (mode != "NORM" && !catalog.lookupMemoryMode(opName, mode))
+            throw std::runtime_error("Unknown VLDS mode: " + mode);
+          if (!enabled.insert(mode).second)
+            throw std::runtime_error("Duplicate VLDS mode: " + mode);
+        }
+      }
       if (const auto *modes = findKey(opObject, "memory_mode_latency")) {
         if (!modes->isObject())
           throw std::runtime_error("memory_mode_latency must be an object");
@@ -230,6 +247,26 @@ ParamBundle loadParameters(const std::filesystem::path &baseDir) {
       }
       const std::string inheritedOpClass =
           readStringField(opObject, "op_class");
+      if (const auto *modes = findKey(opObject, "store_mode_timing")) {
+        if (!modes->isObject() || inheritedOpClass != "STORE" ||
+            readStringField(opObject, "lsu_resource").empty())
+          throw std::runtime_error(
+              "store_mode_timing requires a STORE with an LSU resource");
+        for (const auto &[mode, value] : modes->asObject()) {
+          if (!value.isObject())
+            throw std::runtime_error("Invalid store timing for " + mode);
+          const auto &fields = value.asObject();
+          StoreModeTiming timing;
+          timing.beats = readIntField(fields, "ub_write_beats", 1);
+          timing.setupCycles = readIntField(fields, "setup_cycles");
+          timing.issueInterval = readIntField(fields, "lsu_issue_interval");
+          if ((timing.beats != 1 && timing.beats != 2) ||
+              timing.issueInterval < timing.beats)
+            throw std::runtime_error("Invalid store interval or beats for " +
+                                     opName + "." + mode);
+          bundle.storeModeTiming[opName][mode] = timing;
+        }
+      }
       if (const JsonValue *forms = findKey(opObject, "forms")) {
         if (!forms->isObject())
           throw std::runtime_error("isa.json.instructions." + opName +

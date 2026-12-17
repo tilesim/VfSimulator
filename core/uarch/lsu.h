@@ -6,7 +6,7 @@
 namespace vfsim {
 struct LsuIssueCounts {
   int64_t loads = 0, stores = 0, total = 0;
-  int64_t unpkB16Loads = 0;
+  int64_t specialLoads = 0;
 };
 class LSU {
 public:
@@ -51,7 +51,13 @@ private:
   // buffer avoids one tree node per started uop, and finish() stable-compacts
   // the survivors before returning the due batch ordered by instId.
   std::vector<UopPtr> running_;
-  std::map<std::string, int64_t> resourceReady_;
+  struct ResourceState {
+    int64_t ready = 0;
+    int64_t transferEnd = -1; // Exclusive end of the last UB transaction.
+  };
+  std::map<std::string, ResourceState> resources_;
+  int64_t nextWriteBytes_ = 0;
+  int64_t nextWriteSlots_ = 0;
   int64_t budgetCycle_ = -1, issuedBytes_ = 0;
 };
 } // namespace vfsim

@@ -23,7 +23,7 @@
   "name": "Ascend_VF",
   "issue_ports": 2,
   "load_ports": 2,
-  "lsu_unpk_b16_issue_width": 1,
+  "lsu_special_load_issue_width": 1,
   "store_ports": 1,
   "ub_slots": 2,
   "ub_bandwidth_bytes_per_cycle": 512,

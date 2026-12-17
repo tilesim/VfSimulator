@@ -17,14 +17,23 @@
 #include <optional>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace vfsim {
+
+struct StoreModeTiming {
+  int64_t issueInterval = 1;
+  int64_t beats = 1;
+  int64_t setupCycles = 0;
+};
 
 struct InstructionProfile {
   int64_t latency = 0;
   std::string lsuResource;
   int64_t lsuIssueInterval = 1;
+  int64_t ubWriteBeats = 1;
+  int64_t storeSetupCycles = 0;
   int64_t alignStateLatency = 1;
   std::string fuType;
   std::string dispatchExu;
@@ -60,7 +69,7 @@ struct UarchConfig {
   std::string name = "";
   int64_t issuePorts = 2;
   int64_t loadPorts = 2;
-  int64_t lsuUnpkB16IssueWidth = 1;
+  int64_t lsuSpecialLoadIssueWidth = 1;
   int64_t storePorts = 1;
   int64_t ubSlots = 2;
   int64_t ubBandwidthBytesPerCycle = 512;
@@ -135,11 +144,15 @@ using DTypeName = std::string;
 using OpName = std::string;
 
 struct ParamBundle {
+  // Legacy ISA files omitted implicit_offset_modes.
+  std::unordered_set<std::string> vldsImplicitOffsetModes{"NORM", "UNPK_B16"};
   IsaDefaults isaDefaults;
   std::unordered_map<OpName, std::unordered_map<DTypeName, InstructionProfile>>
       isa;
   std::unordered_map<OpName, std::unordered_map<std::string, int64_t>>
       memoryModeLatency;
+  std::unordered_map<OpName, std::unordered_map<std::string, StoreModeTiming>>
+      storeModeTiming;
   std::unordered_map<std::string, std::unordered_map<std::string, int64_t>>
       forwardingByForm;
   std::unordered_map<std::string, std::unordered_map<std::string, int64_t>>

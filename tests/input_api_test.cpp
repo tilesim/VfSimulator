@@ -111,6 +111,19 @@ int main() {
       instructionCatalog.lookupMemoryMode("VLDS", "UNPK_B16")->memorySpan !=
           128)
     throw std::runtime_error("Packed payload/transaction width mismatch");
+  for (const auto *op : {"VLDS", "VLD"}) {
+    for (const auto *mode : {"BRC_B8", "BRC_B16", "BRC_B32", "US_B8",
+                             "US_B16", "UNPK_B8", "UNPK_B16", "UNPK_B32",
+                             "UNPK4_B8", "E2B_B16", "E2B_B32"}) {
+      const auto *spec = instructionCatalog.lookupMemoryMode(op, mode);
+      if (!spec || !spec->usesSpecialLoadSlot)
+        throw std::runtime_error("Missing shared load slot in catalog");
+    }
+    if (instructionCatalog.lookup(op)->usesSpecialLoadSlot ||
+        instructionCatalog.lookupMemoryMode(op, "BLK")->usesSpecialLoadSlot ||
+        instructionCatalog.lookupMemoryMode(op, "DS_B16")->usesSpecialLoadSlot)
+      throw std::runtime_error("Unexpected shared load slot in catalog");
+  }
   packed.values.at("count.0").dtype = "fp32";
   if (validateCanonicalVfInfo(packed).ok())
     throw std::runtime_error("PLT accepted floating-point element count");

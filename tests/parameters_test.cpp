@@ -28,15 +28,15 @@ std::string read(const std::filesystem::path &path) {
 void testAddressResources(const std::filesystem::path &root) {
   const ParamDB db(VFSIM_SOURCE_ROOT);
   const auto &cfg = db.uarch();
-  const auto changed = parseUarch({{"lsu_unpk_b16_issue_width", int64_t{2}},
+  const auto changed = parseUarch({{"lsu_special_load_issue_width", int64_t{2}},
                                    {"idu_offset_update_width", int64_t{3}},
                                    {"idu_offset_ready_latency", int64_t{4}}},
                                   cfg);
-  require(changed.lsuUnpkB16IssueWidth == 2 &&
+  require(changed.lsuSpecialLoadIssueWidth == 2 &&
               changed.iduOffsetUpdateWidth == 3 &&
               changed.iduOffsetReadyLatency == 4,
           "Address parameters must be loaded from the architecture");
-  for (const char *key : {"lsu_unpk_b16_issue_width", "idu_offset_update_width",
+  for (const char *key : {"lsu_special_load_issue_width", "idu_offset_update_width",
                           "idu_offset_ready_latency"}) {
     for (int64_t invalid : {0, -1}) {
       bool rejected = false;
@@ -60,14 +60,121 @@ void testAddressResources(const std::filesystem::path &root) {
     }
   })");
   auto vf = InputAPI::loadCce(file);
-  vf.uarch["lsu_unpk_b16_issue_width"] = int64_t{1};
+  vf.uarch["lsu_special_load_issue_width"] = int64_t{1};
   const auto serial = runProgram(vf, db).vfEndCycle;
-  vf.uarch["lsu_unpk_b16_issue_width"] = int64_t{2};
+  vf.uarch["lsu_special_load_issue_width"] = int64_t{2};
   require(runProgram(vf, db).vfEndCycle + 1 == serial,
           "Two unpack slots must allow independent loads to issue together");
   vf.uarch["load_ports"] = int64_t{1};
   require(runProgram(vf, db).vfEndCycle == serial,
           "Unpack slots must still respect the load port budget");
+}
+
+void testSpecialLoads(const std::filesystem::path &root) {
+  const ParamDB db(VFSIM_SOURCE_ROOT);
+  require(resolveUarch(db.uarch(), {{"lsu_unpk_b16_issue_width", int64_t{2}}})
+                  .lsuSpecialLoadIssueWidth == 2,
+          "Legacy load width should map to the shared budget");
+  bool rejected = false;
+  try {
+    parseUarch({{"lsu_special_load_issue_width", int64_t{1}},
+                {"lsu_unpk_b16_issue_width", int64_t{2}}});
+  } catch (const std::runtime_error &) {
+    rejected = true;
+  }
+  require(rejected, "Ambiguous special load widths should be rejected");
+
+  const auto file = root / "special_loads.cce";
+  auto compare = [&](const char *mode, int64_t expectedDelay) {
+    const auto source = std::string(R"(void pair(__ubuf__ float *x, __ubuf__ float *y) {
+      __VEC_SCOPE__ {
+        vector_f32 a, b;
+        vlds(a, x, 0, BRC_B8);
+        vlds(b, y, 0, )") + mode + R"();
+      }
+    })";
+    write(file, source.c_str());
+    auto vf = InputAPI::loadCce(file);
+    const auto normal = runProgram(vf, db).vfEndCycle;
+    vf.uarch["lsu_special_load_issue_width"] = int64_t{2};
+    require(runProgram(vf, db).vfEndCycle + expectedDelay == normal,
+            "Only loads sharing the special slot should serialize");
+  };
+  compare("US_B8", 1);
+  compare("UNPK_B16", 1);
+  compare("NORM", 0);
+  compare("BLK", 0);
+
+  // Different addressing forms must consume the same per-cycle slot.
+  write(file, R"(void pair(__ubuf__ float *x, __ubuf__ float *y) {
+    __VEC_SCOPE__ {
+      vector_f32 a, b;
+      for (int i = 0; i < 16; ++i) {
+        vector_address ad = vag_b32(0, 64);
+        vld(a, x, ad, BRC_B8);
+        vlds(b, y, 64 * i, US_B8);
+      }
+    }
+  })");
+  auto mixed = InputAPI::loadCce(file);
+  const auto shared = runProgram(mixed, db).vfEndCycle;
+  mixed.uarch["lsu_special_load_issue_width"] = int64_t{2};
+  require(runProgram(mixed, db).vfEndCycle + 16 == shared,
+          "VLD and VLDS should share one special load slot per cycle");
+}
+
+void testStoreTiming(const std::filesystem::path &root) {
+  const ParamDB db(VFSIM_SOURCE_ROOT);
+  for (const auto *op : {"VST", "VSTS"}) {
+    const auto &normal = db.inst(op, "uint32", "STORE");
+    require(normal.lsuIssueInterval == 1 && normal.ubWriteBeats == 1,
+            "Normal stores use a single write beat");
+    for (const auto *mode : {"ONEPT_B8", "ONEPT_B16", "PK4_B32"}) {
+      const auto &slow = db.inst(op, "uint32", "STORE", mode);
+      require(slow.lsuResource == normal.lsuResource &&
+                  slow.lsuIssueInterval == 5 && slow.latency == 13,
+              "Partial writes hold the shared vector store pipeline");
+    }
+    for (const auto *mode : {"INTLV_B8", "INTLV_B16", "INTLV_B32"}) {
+      const auto &wide = db.inst(op, "uint32", "STORE", mode);
+      require(wide.lsuResource == normal.lsuResource &&
+                  wide.ubWriteBeats == 2 && wide.lsuIssueInterval == 2 &&
+                  wide.storeSetupCycles == 1 && wide.latency == 12,
+              "Interleaved writes use two consecutive UB requests");
+    }
+  }
+
+  const auto file = root / "stores.cce";
+  write(file, R"(void stores(__ubuf__ uint32_t *out) {
+    __VEC_SCOPE__ {
+      vector_u32 x;
+      vector_bool p = pset_b32(PAT_ALL);
+      vdup(x, 0u, p, MODE_ZEROING);
+      vsts(x, out, 0, PK4_B32, p);
+      vsts(x, out, 128, NORM_B32, p);
+      vsts(x, x, out, 256, INTLV_B32, p);
+      vsts(x, x, out, 384, INTLV_B32, p);
+      vsts(x, out, 512, NORM_B32, p);
+    }
+  })");
+  auto vf = InputAPI::loadCce(file);
+  // Each 512 B store must fit on a 256 B/cycle UB using two beats.
+  vf.uarch["ub_bandwidth_bytes_per_cycle"] = int64_t{256};
+  const auto output = root / "store_trace";
+  runProgram(vf, db, output);
+  std::ifstream input(output / "start_by_cycle.json");
+  std::vector<int64_t> starts;
+  for (std::string line; std::getline(input, line);) {
+    const auto event = json::parseString(line);
+    if (event.asObject().at("op").asString() == "VSTS")
+      starts.push_back(event.asObject().at("cy").asInt());
+  }
+  require(starts.size() == 5, "Each store must issue exactly once");
+  const auto base = starts.front();
+  for (auto &cycle : starts)
+    cycle -= base;
+  require(starts == std::vector<int64_t>({0, 5, 7, 10, 12}),
+          "Expected store issue gaps of 5, 2, 3 and 2 cycles");
 }
 
 void testParameterReuse(const std::filesystem::path &root) {
@@ -79,6 +186,9 @@ void testParameterReuse(const std::filesystem::path &root) {
   write(root / "configs/forwarding.json", "{}");
   write(root / "configs/InitiationInterval.json", "{}");
   auto parameters = std::make_shared<const ParamBundle>(loadParameters(root));
+  const auto &modes = parameters->vldsImplicitOffsetModes;
+  require(modes.size() == 2 && modes.count("NORM") && modes.count("UNPK_B16"),
+          "Older ISA files must retain the original offset modes");
   ParamDB first(parameters), second(parameters);
   require(&first.bundle() == &second.bundle(),
           "Runs share the parameter bundle");
@@ -110,6 +220,27 @@ void testParameterReuse(const std::filesystem::path &root) {
   require(model.predictVfCycles(vf) == baseline.vfEndCycle &&
               updated.predictVfCycles(vf) == baseline.vfEndCycle + 17,
           "New models observe configuration updates");
+  auto offsetModes = [&](const std::string &list) {
+    std::ofstream(root / "configs/isa.json")
+        << R"({"schema_version":2,"instructions":{"VLDS":{"op_class":"LOAD","implicit_offset_modes":)"
+        << list << R"(,"forms":{"fp32":{"latency":9}}}}})";
+    return loadParameters(root).vldsImplicitOffsetModes;
+  };
+  require(offsetModes("[]").empty(), "Empty mode list must disable inference");
+  const auto onlyBrc = offsetModes(R"(["BRC_B8"])");
+  require(onlyBrc.size() == 1 && onlyBrc.count("BRC_B8"),
+          "The configured modes must replace the legacy defaults");
+  for (const auto *invalid : {R"(["BAD_MODE"])", R"(["NORM","NORM"])",
+                              R"(["BRC_B8",1])", R"("NORM")"}) {
+    bool rejected = false;
+    try {
+      offsetModes(invalid);
+    } catch (const std::runtime_error &) {
+      rejected = true;
+    }
+    require(rejected, "Invalid implicit_offset_modes was accepted");
+  }
+
   std::filesystem::remove_all(root / "configs");
   require(model.predictVfCycles(vf) == baseline.vfEndCycle,
           "Repeated predictions require no parameter files");
@@ -366,6 +497,8 @@ int main() {
                       .asString() == "STORE",
               "PSTU fallback warning preserves its store classification");
   testAddressResources(root);
+  testSpecialLoads(root);
+  testStoreTiming(root);
   testParameterReuse(root / "snapshot");
   testResourceParameters(root / "resources");
   testTimingPolicy(root / "policy");

@@ -3,6 +3,7 @@ static constexpr GeneratedUarchField kGeneratedUarchFields[] = {
   {"physical_predicate_registers", "integer", true, true},
   {"issue_ports", "integer", true, true},
   {"load_ports", "integer", true, true},
+  {"lsu_special_load_issue_width", "integer", false, true},
   {"lsu_unpk_b16_issue_width", "integer", false, true},
   {"store_ports", "integer", true, true},
   {"ub_slots", "integer", true, true},
