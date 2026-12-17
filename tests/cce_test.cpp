@@ -212,11 +212,15 @@ void offsetUpdates(Inputs &in) {
       __VEC_SCOPE__ {
         vector_f32 a, b;
         vector_u16 c, d;
+        vector_b16 e;
+        vector_b32 f;
         for (int j=0; j<2; ++j) {
           #pragma unroll 2
           for (int i=0; i<8; ++i) {
             vlds(a,x,64*i,NORM);
             vlds(c,w,128*i,NORM);
+            vlds(e,w,128*i,NORM);
+            vlds(f,x,64*i,NORM);
             vlds(d,w,64*i,NORM);
             vlds(b,x,512*j+64*i,NORM);
           }
@@ -224,15 +228,19 @@ void offsetUpdates(Inputs &in) {
       }
     })");
   auto p = expand(mixed);
-  require(p.instructions.size() == 64, "Unexpected mixed loop size");
+  require(p.instructions.size() == 96, "Unexpected mixed loop size");
   const auto shared = p.instructions.front().offsetUpdateId;
   require(shared != 0, "Missing shared offset");
   for (size_t i = 0; i < p.instructions.size(); ++i) {
     const auto id = p.instructions[i].offsetUpdateId;
-    const auto load = (i % 8) / 2;
-    if (load < 2)
-      require(id == shared, "Equal FP32/UINT16 byte strides must share");
-    else if (load == 2)
+    const auto load = (i % 12) / 2;
+    if (load == 2 || load == 3)
+      require(p.instructions[i].formText() == (load == 2 ? "b16" : "b32") &&
+                  !p.instructions[i].memoryAccessAt(0).addressUnitBytes,
+              "Bit forms must exercise implicit address unit inference");
+    if (load < 4)
+      require(id == shared, "Equal FP32/UINT16/B16/B32 byte strides must share");
+    else if (load == 4)
       require(id != 0 && id != shared, "Different byte strides must not share");
     else
       require(id == 0, "Advancing address must not add an implicit update");
