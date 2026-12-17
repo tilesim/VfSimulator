@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Huawei Technologies Co., Ltd.
 // SPDX-License-Identifier: CANN-1.0
 #include "api/cce/source.h"
+#include "api/common/dtype.h"
 #include <algorithm>
 #include <cctype>
 #include <fstream>
@@ -67,14 +68,7 @@ std::string compactDtype(const std::string &s) {
   return it == aliases.end() ? value : it->second;
 }
 int dtypeElementBytes(const std::string &s) {
-  static const std::map<std::string, int> widths{
-      {"fp32", 4},     {"fp16", 2},   {"bf16", 2},   {"int8", 1},
-      {"uint8", 1},    {"int16", 2},  {"uint16", 2}, {"int32", 4},
-      {"uint32", 4},   {"int64", 8},  {"uint64", 8}, {"f8e4m3", 1},
-      {"f8e5m2", 1},   {"f8e8m0", 1}, {"hif8", 1},   {"f4e1m2x2", 1},
-      {"f4e2m1x2", 1}, {"s4x2", 1}};
-  const auto it = widths.find(normalizeDtype(s));
-  return it == widths.end() ? 0 : it->second;
+  return canonicalDtypeElementBytes(normalizeDtype(s));
 }
 std::string normalizeForm(const std::string &s) {
   auto value = lower(trim(s));

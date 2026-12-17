@@ -5,6 +5,8 @@
 #include "api/cce/source.h"
 #include "api/input_api.h"
 #include "api/json/serialization.h"
+#include "core/execution/engine.h"
+#include "core/execution/scoring_stream.h"
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -75,6 +77,134 @@ std::string scope(const std::string &body) {
   return "void vf(__ubuf__ float *p, __ubuf__ float *q) { __VEC_SCOPE__ {"
          "vector_f32 a,b,c; vector_bool mask,pred;" +
          body + "}}";
+}
+
+// Build the same AABB instruction order either through the unroller or by
+// spelling out all loads followed by all stores in a larger induction step.
+std::string offsetLoop(int factor, bool manual) {
+  const int lanes = manual ? factor : 1;
+  std::string decl, loads, stores;
+  for (int lane = 0; lane < lanes; ++lane) {
+    const auto v = "v" + std::to_string(lane);
+    const auto address = "64*i+" + std::to_string(64 * lane);
+    decl += "vector_f32 " + v + ";";
+    loads += "vlds(" + v + ",p," + address + ",NORM);";
+    stores += "vsts(" + v + ",q,512*j+" + address + ",NORM_B32,m);";
+  }
+  return scope(decl + "vector_bool m=pset_b32(PAT_ALL);"
+                      "for(int j=0;j<2;++j){\n#pragma unroll " +
+               std::to_string(manual ? 1 : factor) +
+               "\nfor(int i=0;i<8;i+=" + std::to_string(lanes) + "){" +
+               loads + stores + "}}");
+}
+
+void offsetUpdates(Inputs &in) {
+  ParamDB db(VFSIM_SOURCE_ROOT);
+  const auto &cfg = db.uarch();
+  // Compare IDs explicitly: overlapping execution can hide a missing
+  // dependency even when the final cycle happens to match.
+  auto expand = [&](const CanonicalVfInfo &vf) {
+    auto eager = prepareProgram(vf, db, cfg, false);
+    auto stream = prepareScoringStream(vf, db, cfg);
+    require(stream.cursor != nullptr, "Expected a streamable offset loop");
+    DynamicInst event;
+    for (const auto &inst : eager.instructions) {
+      require(stream.cursor->next(event) && inst.opText() == event.opText() &&
+                  inst.iterStack == event.iterStack &&
+                  inst.offsetUpdateId == event.offsetUpdateId,
+              "Cursor and eager offset dependencies differ");
+    }
+    require(!stream.cursor->next(event), "Extra cursor event");
+    return eager;
+  };
+  auto checkLoop = [&](int factor, bool manual) {
+    auto vf = in.parse(offsetLoop(factor, manual));
+    auto p = expand(vf);
+    int loads = 0;
+    int64_t shared = 0;
+    for (const auto &i : p.instructions) {
+      if (i.opText() != "VLDS")
+        continue;
+      if (loads == 0)
+        shared = i.offsetUpdateId;
+      require(i.iterStack.size() == 2 && i.iterStack[0] == loads / 8 &&
+                  i.iterStack[1] == (loads % 8) / factor,
+              "Unexpected unroll group");
+      require(i.offsetUpdateId == shared && (shared != 0) == (factor < 8),
+              "Missing or duplicate offset update in an unroll group");
+      ++loads;
+    }
+    require(loads == 16, "Expected two rows of eight loads");
+    Engine eager(p, cfg, db);
+    auto plan = prepareScoringStream(vf, db, cfg);
+    Engine streamed(plan.program, cfg, db);
+    const auto end = eager.run({}, 0).vfEndCycle;
+    require(runScoringStream(plan, streamed, 0).vfEndCycle == end,
+            "Eager and cursor timing differ");
+    return end;
+  };
+  for (int factor : {1, 2, 4, 8}) {
+    const auto automatic = checkLoop(factor, false);
+    require(automatic == checkLoop(factor, true),
+            "Unroll timing differs from explicit lanes");
+  }
+
+  // MEMBAR disables the requested full unroll. Use the effective factor
+  // on both paths, and leave explicit post-updates to the address tracker.
+  auto fallback = in.parse(scope(R"(
+    for (int j=0; j<2; ++j) {
+      #pragma unroll 8
+      for (int i=0; i<8; ++i) {
+        vlds(a,p,64*i,NORM);
+        vlds(b,q,64,NORM,POST_UPDATE);
+        mem_bar(VST_VLD);
+      }
+    })"));
+  auto fallbackProgram = expand(fallback);
+  int implicitLoads = 0, postLoads = 0;
+  for (const auto &i : fallbackProgram.instructions) {
+    if (i.opText() != "VLDS")
+      continue;
+    if (i.memoryAccessAt(0).updateMode == "post_update") {
+      require(i.offsetUpdateId == 0, "Double counted an explicit update");
+      ++postLoads;
+    } else {
+      require(i.offsetUpdateId != 0, "Ignored the MEMBAR unroll fallback");
+      ++implicitLoads;
+    }
+  }
+  require(implicitLoads == 16 && postLoads == 16, "Missing fallback loads");
+
+  auto mixed = in.parse(R"(
+    void vf(__ubuf__ float *x, __ubuf__ uint16_t *w) {
+      __VEC_SCOPE__ {
+        vector_f32 a, b;
+        vector_u16 c, d;
+        for (int j=0; j<2; ++j) {
+          #pragma unroll 2
+          for (int i=0; i<8; ++i) {
+            vlds(a,x,64*i,NORM);
+            vlds(c,w,128*i,NORM);
+            vlds(d,w,64*i,NORM);
+            vlds(b,x,512*j+64*i,NORM);
+          }
+        }
+      }
+    })");
+  auto p = expand(mixed);
+  require(p.instructions.size() == 64, "Unexpected mixed loop size");
+  const auto shared = p.instructions.front().offsetUpdateId;
+  require(shared != 0, "Missing shared offset");
+  for (size_t i = 0; i < p.instructions.size(); ++i) {
+    const auto id = p.instructions[i].offsetUpdateId;
+    const auto load = (i % 8) / 2;
+    if (load < 2)
+      require(id == shared, "Equal FP32/UINT16 byte strides must share");
+    else if (load == 2)
+      require(id != 0 && id != shared, "Different byte strides must not share");
+    else
+      require(id == 0, "Advancing address must not add an implicit update");
+  }
 }
 
 void sourceAndLoops(Inputs &in) {
@@ -324,6 +454,7 @@ void canonicalContractFixtures() {
 int main() {
   Inputs inputs;
   sourceAndLoops(inputs);
+  offsetUpdates(inputs);
   catalogBinding(inputs);
   valueAliases(inputs);
   loopValueVersions(inputs);

@@ -6,6 +6,7 @@
 // SPDX-License-Identifier: CANN-1.0
 
 #include "core/execution/expansion.h"
+#include "api/common/dtype.h"
 
 #include <algorithm>
 #include <cmath>
@@ -99,6 +100,8 @@ struct Frame {
   // Block inherited from before the repeat loop; row 0's preheader keeps it.
   int32_t entryActiveBlock = 0;
   int64_t tripCount = 1;
+  // Effective group size after any fallback (e.g. a MEMBAR in the body).
+  int64_t unroll = 1;
 };
 
 // Infer an offset dependency from repeated address spans. An advancing
@@ -111,9 +114,9 @@ using OffsetIds = std::map<OffsetKey, int64_t>;
 static int64_t offsetUpdate(const DynamicInst &inst,
                             const std::vector<Frame> &frames, OffsetIds &ids) {
   const auto &inner = frames.back();
-  if (inner.blockRepeat || inner.tripCount <= 1 || inst.opText() != "VLDS" ||
-      inst.memoryAccessCount() != 1 || inner.step <= 0 ||
-      inner.iteration != inner.scheduledIteration)
+  if (inner.blockRepeat || inner.tripCount <= inner.unroll ||
+      inst.opText() != "VLDS" || inst.memoryAccessCount() != 1 ||
+      inner.step <= 0)
     return 0;
   const auto &mode = inst.catalogModeText();
   if (!mode.empty() && mode != "NORM" && mode != "UNPK_B16")
@@ -137,17 +140,21 @@ static int64_t offsetUpdate(const DynamicInst &inst,
       });
   if (!reused)
     return 0;
-  const auto &form = inst.formText();
-  const int64_t bytes = a.addressUnitBytes.value_or(
-      form == "fp32" ? 4 : (form == "bf16" || form == "fp16" ? 2 : 0));
+  const int64_t bytes = a.addressUnitBytes
+                            ? *a.addressUnitBytes
+                            : canonicalDtypeElementBytes(inst.formText());
   const auto max = std::numeric_limits<int64_t>::max();
-  if (bytes <= 0 || stride > max / bytes ||
-      stride * bytes > max / inner.step)
+  if (bytes <= 0 || stride > max / bytes || inner.step > max / inner.unroll)
+    return 0;
+  // All lanes advance together. Lane displacements are constant within
+  // a group, and IDU consumes one update per distinct group stride.
+  const int64_t groupStep = inner.step * inner.unroll;
+  if (stride * bytes > max / groupStep)
     return 0;
   // Intern by byte stride and varying base terms. Ignore constant
   // displacements and singleton axes, including those folded by CCEC.
   // The number of keys depends on static accesses, not iteration count.
-  OffsetKey key{stride * bytes * inner.step, {}};
+  OffsetKey key{stride * bytes * groupStep, {}};
   if (a.offset.terms.size() > 1) {
     for (size_t i = 0; i + 1 < frames.size(); ++i) {
       const auto &axis = frames[i];
@@ -1209,7 +1216,7 @@ public:
                                  "induction start"),
                   resolveInteger(loop.induction.step, vfInfo_.params,
                                  "induction step"),
-                  repeat, repeatEntryActive, count});
+                  repeat, repeatEntryActive, count, unroll});
         const size_t start = runtime_.instructions.size();
         expandNodes(loop.body, depth + 1, plan.body);
         if (unroll > 1) {
@@ -1841,7 +1848,8 @@ public:
                                     "induction start"),
                   resolveInteger(item.loop->induction.step, e_.vfInfo_.params,
                                     "induction step"),
-                  item.repeat, item.entryActiveBlock, item.count});
+                  item.repeat, item.entryActiveBlock, item.count,
+                  item.unroll});
         // One coordinate update per iteration/group advance, not per event.
         pushFrameCoordinate(item, item.iteration);
         item.nodeIndex = 0;
@@ -2543,7 +2551,7 @@ private:
                                 "induction start"),
               resolveInteger(loop.induction.step, e_.vfInfo_.params,
                                 "induction step"),
-              repeat, item.entryActiveBlock, count});
+              repeat, item.entryActiveBlock, count, item.unroll});
     pushFrameCoordinate(item, 0);
     stack_.push_back(std::move(item));
     return true;
