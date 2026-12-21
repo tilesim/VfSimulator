@@ -94,7 +94,7 @@ class Engine:
             if spec is None or spec.ub_transfer_bytes <= 0:
                 raise ValueError("Missing Catalog UB transfer semantics")
             u.ub_transfer_bytes = spec.ub_transfer_bytes
-            u.uses_unpack_b16 = u.op == "VLDS" and mode == "UNPK_B16"
+            u.uses_special_load_slot = spec.uses_special_load_slot
             self.lsu.enqueue(u, self.cycle, self.uarch.ooo_to_lsq_delay)
         else:
             self.shq.enqueue(u, self.cycle, self.uarch.ooo_to_shq_delay)
@@ -231,7 +231,7 @@ class Engine:
                 if self.explicit
                 else max(0, self.shq.get_free_shq() - pending[4]),
             )
-            for inst in self.idu.dispatch(c, budget):
+            for inst in self.idu.dispatch(c, budget, self.ifu):
                 if self.explicit:
                     r = self.reservation(inst)
                     self.vector_credit -= r[0]

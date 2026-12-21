@@ -1,5 +1,6 @@
 from __future__ import annotations
 from vfsimulator.core.params.types import UarchParameters
+from vfsimulator.core.uarch.ifu import IFU
 from collections import deque
 from vfsimulator.core.execution.instruction import DynamicInstruction
 from dataclasses import dataclass
@@ -98,6 +99,7 @@ class IDU:
     """Decode window, ordered dispatch and pointer-update timing."""
 
     def __init__(self, uarch: UarchParameters, db, loops, value_storage):
+        self.uarch = uarch
         self.window_width = uarch.IDU_window_width
         self.issue_width = uarch.IDU_issue_width
         self.theoretical_limit_mode = uarch.theoretical_limit_mode
@@ -127,7 +129,8 @@ class IDU:
         if self.theoretical_limit_mode or len(self.window) < self.window_width:
             self.window.append(inst)
 
-    def dispatch(self, cycle: int, budget: DispatchBudget) -> list[DynamicInstruction]:
+    def dispatch(self, cycle: int, budget: DispatchBudget,
+                 ifu: IFU | None = None) -> list[DynamicInstruction]:
         if not self.window:
             return []
         dispatch_start_gate = max(0, int(self.vf_startup_cost) - int(self.idu_dispatch_start_advance))
@@ -162,6 +165,8 @@ class IDU:
                 break
             op = inst.op
             if not self.loops.can_dispatch(inst, cycle):
+                break
+            if ifu is not None and not ifu.can_supply(inst, cycle, self.uarch):
                 break
             is_load = inst.op_class == 'LOAD'
             is_store = inst.op_class == 'STORE'
@@ -221,6 +226,9 @@ class IDU:
                     })
                     break
                 self.columns.commit(inst, cycle)
+            # A single batch can cross an iteration boundary.
+            if ifu is not None:
+                ifu.on_dispatch(inst, cycle, self.uarch)
             dispatched.append(inst)
             self.address_states.notify_dispatch(inst.inst_id, accesses, cycle)
             address_dependencies.append(dependencies)

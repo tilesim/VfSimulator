@@ -9077,6 +9077,7 @@
       "memory_modes": {
         "BRC_B8": {
           "signature": "vlds_brc_b8",
+          "uses_special_load_slot": true,
           "forms": [
             "bf16",
             "f4e1m2x2",
@@ -9099,6 +9100,7 @@
         },
         "BRC_B16": {
           "signature": "vlds_brc_b16",
+          "uses_special_load_slot": true,
           "forms": [
             "bf16",
             "f4e1m2x2",
@@ -9121,6 +9123,7 @@
         },
         "BRC_B32": {
           "signature": "vlds_brc_b32",
+          "uses_special_load_slot": true,
           "forms": [
             "bf16",
             "f4e1m2x2",
@@ -9143,6 +9146,7 @@
         },
         "US_B8": {
           "signature": "vlds_us_b8",
+          "uses_special_load_slot": true,
           "forms": [
             "bf16",
             "f4e1m2x2",
@@ -9165,6 +9169,7 @@
         },
         "US_B16": {
           "signature": "vlds_us_b16",
+          "uses_special_load_slot": true,
           "forms": [
             "bf16",
             "f4e1m2x2",
@@ -9231,6 +9236,7 @@
         },
         "UNPK_B8": {
           "signature": "vlds_unpk_b8",
+          "uses_special_load_slot": true,
           "forms": [
             "bf16",
             "f4e1m2x2",
@@ -9253,6 +9259,7 @@
         },
         "UNPK_B16": {
           "signature": "vlds_unpk_b16",
+          "uses_special_load_slot": true,
           "forms": [
             "bf16",
             "f4e1m2x2",
@@ -9275,6 +9282,7 @@
         },
         "UNPK_B32": {
           "signature": "vlds_unpk_b32",
+          "uses_special_load_slot": true,
           "forms": [
             "bf16",
             "f4e1m2x2",
@@ -9297,6 +9305,7 @@
         },
         "UNPK4_B8": {
           "signature": "vlds_unpk4_b8",
+          "uses_special_load_slot": true,
           "forms": [
             "bf16",
             "f4e1m2x2",
@@ -9341,6 +9350,7 @@
         },
         "E2B_B16": {
           "signature": "vlds_e2b_b16",
+          "uses_special_load_slot": true,
           "forms": [
             "bf16",
             "f4e1m2x2",
@@ -9363,6 +9373,7 @@
         },
         "E2B_B32": {
           "signature": "vlds_e2b_b32",
+          "uses_special_load_slot": true,
           "forms": [
             "bf16",
             "f4e1m2x2",
@@ -11871,6 +11882,7 @@
       "memory_modes": {
         "BRC_B8": {
           "signature": "vld_brc_b8",
+          "uses_special_load_slot": true,
           "forms": [
             "bf16",
             "f4e1m2x2",
@@ -11894,6 +11906,7 @@
         },
         "BRC_B16": {
           "signature": "vld_brc_b16",
+          "uses_special_load_slot": true,
           "forms": [
             "bf16",
             "f4e1m2x2",
@@ -11917,6 +11930,7 @@
         },
         "BRC_B32": {
           "signature": "vld_brc_b32",
+          "uses_special_load_slot": true,
           "forms": [
             "bf16",
             "f4e1m2x2",
@@ -11940,6 +11954,7 @@
         },
         "US_B8": {
           "signature": "vld_us_b8",
+          "uses_special_load_slot": true,
           "forms": [
             "bf16",
             "f4e1m2x2",
@@ -11963,6 +11978,7 @@
         },
         "US_B16": {
           "signature": "vld_us_b16",
+          "uses_special_load_slot": true,
           "forms": [
             "bf16",
             "f4e1m2x2",
@@ -12032,6 +12048,7 @@
         },
         "UNPK_B8": {
           "signature": "vld_unpk_b8",
+          "uses_special_load_slot": true,
           "forms": [
             "bf16",
             "f4e1m2x2",
@@ -12055,6 +12072,7 @@
         },
         "UNPK_B16": {
           "signature": "vld_unpk_b16",
+          "uses_special_load_slot": true,
           "forms": [
             "bf16",
             "f4e1m2x2",
@@ -12078,6 +12096,7 @@
         },
         "UNPK_B32": {
           "signature": "vld_unpk_b32",
+          "uses_special_load_slot": true,
           "forms": [
             "bf16",
             "f4e1m2x2",
@@ -12101,6 +12120,7 @@
         },
         "UNPK4_B8": {
           "signature": "vld_unpk4_b8",
+          "uses_special_load_slot": true,
           "forms": [
             "bf16",
             "f4e1m2x2",
@@ -12147,6 +12167,7 @@
         },
         "E2B_B16": {
           "signature": "vld_e2b_b16",
+          "uses_special_load_slot": true,
           "forms": [
             "bf16",
             "f4e1m2x2",
@@ -12170,6 +12191,7 @@
         },
         "E2B_B32": {
           "signature": "vld_e2b_b32",
+          "uses_special_load_slot": true,
           "forms": [
             "bf16",
             "f4e1m2x2",

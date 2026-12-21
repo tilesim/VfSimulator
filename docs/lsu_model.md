@@ -12,11 +12,27 @@ LOAD 检查 startup、LSQ 接收时间和加载侧对齐状态；STORE 检查 ve
 默认每周期最多发射 2 条 LOAD、1 条 STORE，同时满足 2 个 UB slot 和 512 B 的
 共享预算。每条事务的 `ub_transfer_bytes` 在入队时根据 Catalog 及 mode 解析。
 普通访存预算为 256 B，DINTLV_B32 为 512 B。一个周期内两轮 LSU 仲裁共享这些计数。
-预算不足时继续检查可容纳的候选；单条事务超过配置预算会报错。
+预算不足时继续检查可容纳的候选；单拍字节数超过配置预算会报错。
 
 候选排序参考资源压力和动态年龄。可用 vector 物理资源低于
 `lsu_store_priority_preg_threshold` 时优先 STORE，其他情况优先 LOAD。
 STORE 使用 SHQ 共用信用，LOAD 使用 LSQ 容量。
+
+## 特殊读发射额度
+
+`VLD` 与 `VLDS` 共享特殊读发射额度。同一周期两轮仲裁合计默认允许一条带有 `uses_special_load_slot` 标记的读指令。标记由 `configs/instruction_catalog.json` 中的访存模式决定，覆盖 BRC、US、UNPK、UNPK4 和 E2B 系列。普通读和 BLK 仍可使用剩余读端口与 UB 带宽。
+
+## 向量写时序
+
+`VST` 和 `VSTS` 在 `isa.json` 中共用 `STU_VECTOR`。`store_mode_timing` 按模式覆盖写通路占用时间。`lsu_issue_interval` 为正整数，表示发射后到下一次允许使用同一资源的最短间隔。`ub_write_beats` 默认为 1，也可以设为 2，每个周期占一个 UB 槽位及一个写端口，均分 Catalog 中的总字节数。间隔必须至少覆盖所有请求。`setup_cycles` 默认为 0，表示在上一条写的最后一个 UB 请求之后、当前写的首个请求之前至少留出的准备周期。准备时其他就绪读仍可发射。
+
+| 模式 | 发射间隔 | UB 请求数 | 准备周期 |
+|---|---:|---:|---:|
+| 普通向量写 | 1 | 1 | 0 |
+| `ONEPT_B8`、`ONEPT_B16`、`PK4_B32` | 5 | 1 | 0 |
+| `INTLV_B8`、`INTLV_B16`、`INTLV_B32` | 2 | 2 | 1 |
+
+例如，`INTLV_B16` 在第 t 和 t+1 周期各使用 256 B。下一条普通写最早可在 t+2 发射，下一条 `INTLV` 最早在 t+3 发射。慢写的通路等待可与准备时间重叠。每条指令仍只产生一次开始和完成事件，`memory_mode_latency` 单独控制完成延迟。
 
 ## 内存描述和 POST_UPDATE
 
@@ -95,7 +111,7 @@ CCE parser 的 PLT 语法适配超出当前支持范围。
 
 `VLDS.fp16` 的 `UNPK_B16` 将 64 个 16-bit 元素放入 B32 槽位，
 `VSTS.fp16` 的 `PK_B32` 提取这些槽位的数据并按 predicate 写回。
-两种模式的 span=64，逻辑范围为 128 B，调度预算各为 256 B。
+两种模式的 span=64，逻辑范围和调度预算各为 128 B。
 FP16 的 POST_UPDATE 增量 64 对应 128 B。部分 mask 保持声明的调度预算。
 数值转换由显式 VCVT 描述。
 

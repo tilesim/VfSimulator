@@ -85,7 +85,7 @@ class Uop:
     preg_dst: List[str]
     profile: Optional[InstructionProfile] = None
     ub_transfer_bytes: int = 0
-    uses_unpack_b16: bool = False
+    uses_special_load_slot: bool = False
     state: str = "blocked"
     ready_cycle: int = 0
     resolved_source_count: int = 0

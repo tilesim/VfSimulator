@@ -2551,6 +2551,12 @@
     },
     "VLDS": {
       "op_class": "LOAD",
+      "implicit_offset_modes": [
+        "NORM", "BRC_B8", "BRC_B16", "BRC_B32", "BLK",
+        "US_B8", "US_B16", "DS_B8", "DS_B16",
+        "UNPK_B8", "UNPK_B16", "UNPK_B32", "UNPK4_B8",
+        "E2B_B16", "E2B_B32", "DINTLV_B8", "DINTLV_B16", "DINTLV_B32"
+      ],
       "forms": {
         "fp32": {
           "op_class": "LOAD",
@@ -2681,6 +2687,15 @@
     },
     "VSTS": {
       "op_class": "STORE",
+      "lsu_resource": "STU_VECTOR",
+      "store_mode_timing": {
+        "ONEPT_B8": {"lsu_issue_interval": 5},
+        "ONEPT_B16": {"lsu_issue_interval": 5},
+        "PK4_B32": {"lsu_issue_interval": 5},
+        "INTLV_B8": {"lsu_issue_interval": 2, "ub_write_beats": 2, "setup_cycles": 1},
+        "INTLV_B16": {"lsu_issue_interval": 2, "ub_write_beats": 2, "setup_cycles": 1},
+        "INTLV_B32": {"lsu_issue_interval": 2, "ub_write_beats": 2, "setup_cycles": 1}
+      },
       "forms": {
         "fp32": {
           "op_class": "STORE",
@@ -2797,16 +2812,16 @@
         }
       },
       "memory_mode_latency": {
-        "INTLV_B16": 11,
-        "INTLV_B32": 11,
-        "INTLV_B8": 11,
+        "INTLV_B16": 12,
+        "INTLV_B32": 12,
+        "INTLV_B8": 12,
         "MRG2CHN_B16": 9,
         "MRG2CHN_B8": 9,
         "MRG4CHN_B8": 9,
         "ONEPT_B16": 13,
         "ONEPT_B32": 9,
         "ONEPT_B8": 13,
-        "PK4_B32": 9,
+        "PK4_B32": 13,
         "PK_B16": 9,
         "PK_B32": 9,
         "PK_B64": 9
@@ -6837,6 +6852,15 @@
     },
     "VST": {
       "op_class": "STORE",
+      "lsu_resource": "STU_VECTOR",
+      "store_mode_timing": {
+        "ONEPT_B8": {"lsu_issue_interval": 5},
+        "ONEPT_B16": {"lsu_issue_interval": 5},
+        "PK4_B32": {"lsu_issue_interval": 5},
+        "INTLV_B8": {"lsu_issue_interval": 2, "ub_write_beats": 2, "setup_cycles": 1},
+        "INTLV_B16": {"lsu_issue_interval": 2, "ub_write_beats": 2, "setup_cycles": 1},
+        "INTLV_B32": {"lsu_issue_interval": 2, "ub_write_beats": 2, "setup_cycles": 1}
+      },
       "forms": {
         "uint16": {
           "latency": 9,
@@ -6925,16 +6949,16 @@
         }
       },
       "memory_mode_latency": {
-        "INTLV_B16": 11,
-        "INTLV_B32": 11,
-        "INTLV_B8": 11,
+        "INTLV_B16": 12,
+        "INTLV_B32": 12,
+        "INTLV_B8": 12,
         "MRG2CHN_B16": 9,
         "MRG2CHN_B8": 9,
         "MRG4CHN_B8": 9,
         "ONEPT_B16": 13,
         "ONEPT_B32": 9,
         "ONEPT_B8": 13,
-        "PK4_B32": 9,
+        "PK4_B32": 13,
         "PK_B16": 9,
         "PK_B32": 9,
         "PK_B64": 9

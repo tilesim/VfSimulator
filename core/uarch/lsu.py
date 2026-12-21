@@ -18,12 +18,14 @@ class LSU:
         self.lsu_store_priority_preg_threshold = uarch.lsu_store_priority_preg_threshold
         self.running = {}
         self.resource_ready = {}
+        self.transfer_end = {}
+        self.next_write_bytes = self.next_write_slots = 0
         self.vf_startup_cost = pdb.vf_timing.startup_cost
         self.lsq_depth = uarch.LDQ_width
         self.enable_shq_credit_model = uarch.enable_shq_credit_model
         self.theoretical_limit_mode = uarch.theoretical_limit_mode
-        self.unpack_width = uarch.lsu_unpk_b16_issue_width
-        self.unpack_issued = 0
+        self.special_load_width = uarch.lsu_special_load_issue_width
+        self.special_loads_issued = 0
         self.ub_budget_cycle = -1
         self.ub_bytes_issued = 0
         self.LSQ: List[Uop] = []
@@ -122,8 +124,12 @@ class LSU:
         """Issue pressure-ranked ready LSU operations within shared UB limits."""
         if self.ub_budget_cycle != cycle:
             self.ub_budget_cycle = cycle
-            self.unpack_issued = 0
-            self.ub_bytes_issued = 0
+            self.special_loads_issued = 0
+            # Reserve a wide store's second beat once across both LSU phases.
+            self.ub_bytes_issued = self.next_write_bytes
+            issued_total += self.next_write_slots
+            issued_stores += self.next_write_slots
+            self.next_write_bytes = self.next_write_slots = 0
         if cycle < self.vf_startup_cost or issued_total >= self.ub_slots:
             return (issued_loads, issued_stores, issued_total)
         candidates = sorted(
@@ -141,11 +147,15 @@ class LSU:
             if issued_total >= self.ub_slots:
                 break
             op_class = u.profile.op_class
-            if u.uses_unpack_b16 and self.unpack_issued >= self.unpack_width:
+            if u.uses_special_load_slot and self.special_loads_issued >= self.special_load_width:
                 continue
             transfer_bytes = u.ub_transfer_bytes
             if transfer_bytes <= 0:
                 raise ValueError("Missing Uop UB transfer bytes")
+            beats = u.profile.ub_write_beats
+            if transfer_bytes % beats:
+                raise ValueError("Unequal UB write beats")
+            transfer_bytes //= beats
             if transfer_bytes > self.ub_bandwidth_bytes_per_cycle:
                 raise ValueError("UB bandwidth budget cannot fit one LSU transaction")
             if (
@@ -176,7 +186,16 @@ class LSU:
             if resource and cycle < self.resource_ready.get(resource, 0):
                 continue
             if resource:
+                previous_end = self.transfer_end.get(resource)
+                if previous_end is not None and cycle - previous_end < u.profile.store_setup_cycles:
+                    # Reserve setup so younger stores cannot keep restarting it.
+                    self.resource_ready[resource] = cycle + 1
+                    continue
                 self.resource_ready[resource] = cycle + u.profile.lsu_issue_interval
+                self.transfer_end[resource] = cycle + beats
+            if beats == 2:
+                self.next_write_bytes += transfer_bytes
+                self.next_write_slots += 1
             u.start_cycle = cycle
             control = self.control
             if control is not None and hasattr(control, "notify_lsu_start"):
@@ -192,7 +211,7 @@ class LSU:
                 issued_stores += 1
                 if self.enable_shq_credit_model:
                     self.shq.release_credit(u, cycle)
-            self.unpack_issued += u.uses_unpack_b16
+            self.special_loads_issued += u.uses_special_load_slot
             issued_total += 1
             self.ub_bytes_issued += transfer_bytes
             self.trace._log("start", u)

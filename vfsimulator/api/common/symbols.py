@@ -113,6 +113,8 @@ DTYPE_TO_COMPACT = {
 }
 
 DTYPE_ELEMENT_BYTES = {
+    "b16": 2,
+    "b32": 4,
     "fp32": 4,
     "fp16": 2,
     "bf16": 2,

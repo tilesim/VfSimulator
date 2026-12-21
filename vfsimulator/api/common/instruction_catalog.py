@@ -106,6 +106,7 @@ class InstructionSpec:
     )
     memory_span: int | None = None
     ub_transfer_bytes: int = 0
+    uses_special_load_slot: bool = False
     forwarding_opcode: str | None = None
     implicit_post_update_bytes: Mapping[str, int] = field(
         default_factory=lambda: MappingProxyType({})
@@ -240,6 +241,10 @@ class InstructionCatalog:
             and spec.ub_transfer_bytes == 0
         ):
             raise ValueError(f"Missing ub_transfer_bytes for {spec.opcode}")
+        if type(spec.uses_special_load_slot) is not bool or (
+            spec.uses_special_load_slot and spec.instruction_class != InstructionClass.LOAD
+        ):
+            raise ValueError(f"Invalid special load slot for {spec.opcode}")
         if not spec.opcode or spec.opcode != spec.opcode.upper():
             raise ValueError(
                 f"Canonical opcode must be non-empty uppercase: {spec.opcode}"
@@ -803,6 +808,7 @@ def instruction_catalog_from_dict(payload: Mapping[str, Any]) -> InstructionCata
                 forms=frozenset(mode_forms),
                 call_variants=(),
                 memory_span=span,
+                uses_special_load_slot=declaration.get("uses_special_load_slot", False),
                 memory_span_by_form=MappingProxyType(dict(spans)),
                 memory_address_unit_bytes=declaration.get(
                     "memory_address_unit_bytes", spec.memory_address_unit_bytes

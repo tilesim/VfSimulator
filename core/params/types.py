@@ -19,6 +19,8 @@ class InstructionProfile:
     allowed_exu_ports: tuple[int, ...]
     lsu_resource: str = ""
     lsu_issue_interval: int = 1
+    ub_write_beats: int = 1
+    store_setup_cycles: int = 0
     align_state_latency: int = 1
     execution_resource: str = ""
     self_ii: int | None = None
@@ -39,7 +41,7 @@ class UarchParameters:
     load_ports: int = 2
     store_ports: int = 1
     ub_slots: int = 2
-    lsu_unpk_b16_issue_width: int = 1
+    lsu_special_load_issue_width: int = 1
     idu_offset_update_width: int = 1
     idu_offset_ready_latency: int = 2
     ub_bandwidth_bytes_per_cycle: int = 512
@@ -71,6 +73,9 @@ class UarchParameters:
     initial_top_block_vloop_start_cycle: int = 19
     nested_vloop_initial_start_gap: int = 1
     loop1_min_feedback_gap: int = 7
+    ifu_loop_buffer_size: int = 32
+    ifu_loop_refetch_latency: int = 0
+    ifu_refetch_overlap_instructions: int = 12
     innermost_iter_dispatch_stride: int = 1
 
     # Scheduling and register policies

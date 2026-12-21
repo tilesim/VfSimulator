@@ -22,9 +22,17 @@
         "cpp"
       ]
     },
+    "lsu_special_load_issue_width": {
+      "type": "integer",
+      "targets": [
+        "python",
+        "cpp"
+      ]
+    },
     "lsu_unpk_b16_issue_width": {
       "type": "integer",
       "targets": [
+        "python",
         "cpp"
       ]
     },
@@ -174,6 +182,27 @@
       ]
     },
     "loop1_min_feedback_gap": {
+      "type": "integer",
+      "targets": [
+        "python",
+        "cpp"
+      ]
+    },
+    "ifu_loop_buffer_size": {
+      "type": "integer",
+      "targets": [
+        "python",
+        "cpp"
+      ]
+    },
+    "ifu_loop_refetch_latency": {
+      "type": "integer",
+      "targets": [
+        "python",
+        "cpp"
+      ]
+    },
+    "ifu_refetch_overlap_instructions": {
       "type": "integer",
       "targets": [
         "python",

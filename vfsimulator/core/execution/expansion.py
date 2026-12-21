@@ -2,6 +2,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from collections import deque
 from copy import copy
+from vfsimulator.api.common.symbols import dtype_element_bytes
 from typing import Any, Dict, List, Optional, Tuple
 
 def _is_pow2(u: int) -> bool:
@@ -71,6 +72,8 @@ class DynamicExpander:
         self.nodes = [dict(x) for x in linear_nodes or []]
         self.params = dict(params or {})
         self.db = pdb
+        # Lifetime analysis forks the layout without a warning database.
+        self._implicit_offset_modes = pdb.vlds_implicit_offset_modes if pdb is not None else ()
         self.fallback_dtype = str(dtype)
         configured_limit = structured_dynamic_instruction_limit if structured_dynamic_instruction_limit is not None else uarch.canonical_dynamic_instruction_limit
         parsed_limit = int(configured_limit)
@@ -444,14 +447,17 @@ class DynamicExpander:
             return 0
         inner = self.frames[-1]
         accesses = inst.get('memory_accesses', ())
-        if (inner.block_repeat or inner.iters_total <= 1 or inner.induction_step <= 0
+        if (inner.block_repeat or inner.iters_total <= inner.unroll or inner.induction_step <= 0
                 or len(accesses) != 1 or accesses[0]['update_mode'] != 'none'
-                or inst.get('attributes', {}).get('catalog_mode') not in (None, '', 'NORM', 'UNPK_B16')):
+                or (inst.get('attributes', {}).get('catalog_mode') or 'NORM')
+                not in self._implicit_offset_modes):
             return 0
         access = accesses[0]
-        unit = access['address_unit_bytes'] or {'fp32': 4, 'fp16': 2, 'bf16': 2}.get(inst['form'], 0)
+        unit = access['address_unit_bytes']
+        if unit is None:
+            unit = dtype_element_bytes(inst['form']) or 0
         terms = {t['variable_id']: t['coefficient'] for t in access['offset']['terms']}
-        stride = terms.get(inner.induction_variable, 0) * unit * inner.induction_step
+        stride = terms.get(inner.induction_variable, 0) * unit * inner.induction_step * inner.unroll
         if not 0 < stride < 2**63:
             return 0
         outer = [(i, terms.get(axis.induction_variable, 0) * unit)
@@ -522,8 +528,7 @@ class DynamicExpander:
                 if ins.get('type') == 'membar':
                     raise RuntimeError('Membar must disable innermost unroll before structured expansion')
                 inst = dict(ins)
-                if actual_iteration == super_iter:
-                    inst['offset_update_id'] = self._offset_update_id(ins)
+                inst['offset_update_id'] = self._offset_update_id(ins)
                 raw_sources = list(inst.get('src', []))
                 inst['src'] = self._rewrite_dynamic_sources(raw_sources)
                 self._attach_value_instances(inst, iteration_path, bindings, source_definition_ids=raw_sources)
