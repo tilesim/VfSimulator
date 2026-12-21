@@ -99,6 +99,9 @@ struct UarchConfig {
   int64_t initialTopBlockVloopStartCycle = 19;
   int64_t nestedVloopInitialStartGap = 1;
   int64_t loop1MinFeedbackGap = 7;
+  int64_t ifuLoopBufferSize = 32;
+  int64_t ifuLoopRefetchLatency = 0;
+  int64_t ifuRefetchOverlapInstructions = 12;
   int64_t innermostIterDispatchStride = 1;
   int64_t lsuStorePriorityPregThreshold = 1;
   std::string shqExqDispatchPolicy = "fu_round_robin_exu0_reserve";

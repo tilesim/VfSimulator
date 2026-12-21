@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: CANN-1.0
 
 #include "core/uarch/idu.h"
+#include "core/uarch/ifu.h"
 #include <algorithm>
 namespace vfsim {
 
@@ -63,7 +64,7 @@ void IDU::ColumnState::commit(const DynamicInst &inst, int64_t cycle) {
 }
 
 std::vector<const DynamicInst *>
-IDU::dispatchBorrowed(int64_t cycle, const IDUDispatchBudget &budget) {
+IDU::dispatchBorrowed(int64_t cycle, const IDUDispatchBudget &budget, IFU *ifu) {
   if (window_.empty())
     return {};
 
@@ -101,7 +102,8 @@ IDU::dispatchBorrowed(int64_t cycle, const IDUDispatchBudget &budget) {
     if (static_cast<int64_t>(dispatched.size()) >= issueBudget)
       break;
 
-    if (!loops_.canDispatch(inst, cycle))
+    if (!loops_.canDispatch(inst, cycle) ||
+        (ifu && !ifu->canSupply(inst, cycle, cfg_)))
       break;
     const bool isLoad = inst.opClassText() == "LOAD";
     const bool isStore = inst.opClassText() == "STORE";
@@ -189,6 +191,9 @@ IDU::dispatchBorrowed(int64_t cycle, const IDUDispatchBudget &budget) {
       }
       columns_.commit(inst, cycle);
     }
+    // Commit in program order, including a boundary inside one dispatch batch.
+    if (ifu)
+      ifu->onDispatch(inst, cycle, cfg_);
     dispatched.push_back(pointer);
     addressStates_.notifyDispatch(inst.instId, inst.memoryAccessData(),
                                     inst.memoryAccessCount(), cycle);

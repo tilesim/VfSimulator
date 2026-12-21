@@ -65,7 +65,7 @@ VfSimulator/
 | `core/execution/engine.*` | 全局 cycle、传输延迟、分派预算、组件协作和排空 |
 | `core/execution/loop_control.*` | VLOOP 启动、循环反馈与分派开放时间 |
 | `core/execution/membar.*` | 屏障接收、同步释放、消费者门控和控制完成 |
-| `core/uarch/ifu.h` | 已准备的指令流 |
+| `core/uarch/ifu.*` | 提供指令流，根据 IDU 派发进度计算循环重取时刻 |
 | `core/uarch/idu.*` | 有序分派、资源预算和地址更新依赖 |
 | `core/uarch/register_bank.h`、`core/uarch/registers.*` | 物理寄存器、重命名、源释放、可见信用和对齐状态 |
 | `core/uarch/shq.h` | 计算等待队列及共享 SHQ 信用 |

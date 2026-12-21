@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: CANN-1.0
 
 #include "tests/support.h"
+#include "core/uarch/ifu.h"
 #include "core/uarch/register_bank.h"
 #include <iostream>
 using namespace vfsim;
@@ -19,6 +20,45 @@ UopPtr compute(int64_t id, const std::string &op, const ParamDB &db,
   u->profile = &db.inst(op, u->form, "COMPUTE");
   u->writebackBanks = {"vector"};
   return u;
+}
+void testLoopSupply() {
+  UarchConfig cfg;
+  cfg.iduIssueWidth = 5;
+  cfg.ifuLoopBufferSize = 32;
+  cfg.ifuLoopRefetchLatency = 7;
+  cfg.ifuRefetchOverlapInstructions = 12;
+  const std::vector<DynamicInst> empty;
+  auto exercise = [&](int count, int delayFrom, int ready) {
+    IFU ifu(empty, IFU::Borrowed{});
+    DynamicInst inst;
+    inst.topBlockId = 3;
+    inst.iterStack = {0, 0};
+    for (int i = 0; i < count; ++i)
+      ifu.onDispatch(inst, 100 + i / 5 + (i >= delayFrom ? 4 : 0), cfg);
+    inst.iterStack = {0, 1};
+    if (ready > 6)
+      require(!ifu.canSupply(inst, 100 + ready - 1, cfg),
+              "Large loop must wait for refill");
+    require(ifu.canSupply(inst, 100 + ready, cfg),
+            "Back edge must open on the calculated cycle");
+    inst.iterStack = {1, 1};
+    require(ifu.canSupply(inst, 106, cfg), "Outer transitions are independent");
+    inst.iterStack = {0, 1};
+    inst.topBlockId = 4;
+    require(ifu.canSupply(inst, 106, cfg), "A new block cannot inherit a wait");
+  };
+  exercise(32, 32, 6);
+  exercise(33, 33, 14);
+  exercise(40, 40, 15);
+  exercise(40, 27, 19); // stall at the last instruction of the prefix
+  exercise(40, 28, 15); // stall inside the overlapping tail
+  cfg.ifuRefetchOverlapInstructions = 0;
+  exercise(40, 28, 19);
+  cfg.theoreticalLimitMode = true;
+  exercise(33, 33, 6);
+  cfg.theoreticalLimitMode = false;
+  cfg.ifuLoopRefetchLatency = 0;
+  exercise(33, 33, 6);
 }
 void testIssueIntervals(const ParamDB &db) {
   auto cfg = db.uarch();
@@ -364,6 +404,7 @@ void testRenameWritebackBanks(const ParamDB &db) {
 } // namespace
 int main() {
   ParamDB db(VFSIM_SOURCE_ROOT);
+  testLoopSupply();
   testIssueIntervals(db);
   testSubExecutionResources(db);
   testCompletionBandwidth(db);

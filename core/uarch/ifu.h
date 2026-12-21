@@ -14,6 +14,11 @@ public:
   struct Borrowed {};
   IFU(const std::vector<DynamicInst> &instructions, Borrowed)
       : borrowed_(&instructions) {}
+  // The IDU window can already hold decoded instructions from the next
+  // iteration. They must still wait for the IFU supply time before dispatch.
+  bool canSupply(const DynamicInst &, int64_t cycle, const UarchConfig &) const;
+  void onDispatch(const DynamicInst &, int64_t cycle, const UarchConfig &);
+
   void setProvider(DoneFn done, FetchIntoFn fetch) {
     providerDone_ = std::move(done);
     providerFetch_ = std::move(fetch);
@@ -48,6 +53,11 @@ public:
   }
 
 private:
+  // Only timing is retained, never pointers into recycled stream slots.
+  int64_t block_ = -1;
+  std::vector<int64_t> iteration_;
+  int64_t bodySize_ = 0, firstCycle_ = 0, prefixCycle_ = 0;
+  std::deque<int64_t> tailCycles_;
   std::deque<DynamicInst> pending_;
   const std::vector<DynamicInst> *borrowed_ = nullptr;
   size_t next_ = 0;

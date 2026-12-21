@@ -72,3 +72,17 @@ EXU 的 `exq_issue_inflight_cap_per_port` 默认值为 7；值为 0 时关闭在
 
 A5 参数范围、实测来源、同编码继承与缺口分别记录在
 [覆盖清单](a5_instruction_coverage.md)和[覆盖进度](instruction_coverage/a5/progress.md)。
+
+## A5 循环缓冲与重取
+
+以下字段均为非负整数，支持单个 VF 的 `uarch` 覆盖。
+
+| 参数 | A5 配置值 | 含义 |
+| --- | ---: | --- |
+| `ifu_loop_buffer_size` | 32 | 每轮可驻留的指令条数。循环体恰好达到容量时仍可直接回卷。 |
+| `ifu_loop_refetch_latency` | 7 | 超出容量时的额外取指延迟，单位为 cycle。设为 0 可关闭重取等待。 |
+| `ifu_refetch_overlap_instructions` | 12 | 可与重取重叠的循环尾部指令数。设为 0 时，整轮派发阻塞均推迟下一轮供给。 |
+
+仓库的 `configs/uarch.json` 默认开启重取等待。自定义架构配置文件省略 `ifu_loop_refetch_latency` 时，该值默认为 0。启用时 `IDU_issue_width` 必须为正整数。
+
+重取延迟和可重叠指令数来自 A5 微基准拟合。供给时刻的计算及适用范围见[执行模型](execution_model.md#循环缓冲与重取)。

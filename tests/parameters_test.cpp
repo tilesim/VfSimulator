@@ -25,6 +25,49 @@ std::string read(const std::filesystem::path &path) {
           std::istreambuf_iterator<char>()};
 }
 
+void testLoopRefetch(const std::filesystem::path &root) {
+  const ParamDB db(VFSIM_SOURCE_ROOT);
+  const auto &cfg = db.uarch();
+  require(cfg.ifuLoopBufferSize == 32 && cfg.ifuLoopRefetchLatency == 7 &&
+              cfg.ifuRefetchOverlapInstructions == 12,
+          "Expected A5 loop supply configuration");
+  for (const auto *key : {"ifu_loop_buffer_size", "ifu_loop_refetch_latency",
+                          "ifu_refetch_overlap_instructions"}) {
+    bool rejected = false;
+    try {
+      resolveUarch(cfg, {{key, int64_t{-1}}});
+    } catch (const std::runtime_error &) {
+      rejected = true;
+    }
+    require(rejected, "Negative IFU timing parameter was accepted");
+  }
+
+  // Reduce the capacity so this two-instruction loop crosses the threshold.
+  const auto file = root / "loop_refetch.cce";
+  write(file, R"(void load_loop(__ubuf__ float *x, __ubuf__ float *y) {
+    __VEC_SCOPE__ {
+      vector_f32 a, b;
+      #pragma unroll(1)
+      for (uint16_t i = 0; i < 4; ++i) {
+        vlds(a, x, i * 64, NORM);
+        vlds(b, y, i * 64, NORM);
+      }
+    }
+  })");
+  auto vf = InputAPI::loadCce(file);
+  vf.uarch["ifu_loop_buffer_size"] = int64_t{2};
+  const auto resident = runProgram(vf, db).vfEndCycle;
+  vf.uarch["ifu_loop_buffer_size"] = int64_t{1};
+  const auto refill = runProgram(vf, db).vfEndCycle;
+  require(refill > resident, "Refetch must delay a nonresident loop");
+  vf.uarch["ifu_loop_refetch_latency"] = cfg.ifuLoopRefetchLatency + 1;
+  require(runProgram(vf, db).vfEndCycle == refill + 3,
+          "Only the three loop back edges should pay the extra cycle");
+  vf.uarch["ifu_loop_refetch_latency"] = int64_t{0};
+  require(runProgram(vf, db).vfEndCycle == resident,
+          "Disabling refetch must restore resident loop timing");
+}
+
 void testAddressResources(const std::filesystem::path &root) {
   const ParamDB db(VFSIM_SOURCE_ROOT);
   const auto &cfg = db.uarch();
@@ -496,6 +539,7 @@ int main() {
                       .at("op_class")
                       .asString() == "STORE",
               "PSTU fallback warning preserves its store classification");
+  testLoopRefetch(root);
   testAddressResources(root);
   testSpecialLoads(root);
   testStoreTiming(root);

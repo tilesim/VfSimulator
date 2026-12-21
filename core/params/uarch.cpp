@@ -53,6 +53,9 @@ const std::unordered_map<std::string, FieldBinding> &fieldBindings() {
       {"nested_vloop_initial_start_gap",
        &UarchConfig::nestedVloopInitialStartGap},
       {"loop1_min_feedback_gap", &UarchConfig::loop1MinFeedbackGap},
+      {"ifu_loop_buffer_size", &UarchConfig::ifuLoopBufferSize},
+      {"ifu_loop_refetch_latency", &UarchConfig::ifuLoopRefetchLatency},
+      {"ifu_refetch_overlap_instructions", &UarchConfig::ifuRefetchOverlapInstructions},
       {"innermost_iter_dispatch_stride",
        &UarchConfig::innermostIterDispatchStride},
       {"lsu_store_priority_preg_threshold",
@@ -157,6 +160,11 @@ void check(const UarchConfig &cfg) {
       cfg.physicalPredicateRegisters > 2147483647)
     throw std::runtime_error(
         "physical_predicate_registers must be a positive int32");
+  if (cfg.ifuLoopBufferSize < 0 || cfg.ifuLoopRefetchLatency < 0 ||
+      cfg.ifuRefetchOverlapInstructions < 0)
+    throw std::runtime_error("IFU loop settings must be nonnegative");
+  if (cfg.ifuLoopRefetchLatency && cfg.iduIssueWidth <= 0)
+    throw std::runtime_error("IFU loop supply requires positive IDU_issue_width");
   if (cfg.iduPostUpdateReadyLatency <= 0)
     throw std::runtime_error("idu_post_update_ready_latency must be positive");
   if (cfg.lsuSpecialLoadIssueWidth <= 0)

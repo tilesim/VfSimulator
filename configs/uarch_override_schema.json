@@ -186,6 +186,24 @@
         "cpp"
       ]
     },
+    "ifu_loop_buffer_size": {
+      "type": "integer",
+      "targets": [
+        "cpp"
+      ]
+    },
+    "ifu_loop_refetch_latency": {
+      "type": "integer",
+      "targets": [
+        "cpp"
+      ]
+    },
+    "ifu_refetch_overlap_instructions": {
+      "type": "integer",
+      "targets": [
+        "cpp"
+      ]
+    },
     "innermost_iter_dispatch_stride": {
       "type": "integer",
       "targets": [

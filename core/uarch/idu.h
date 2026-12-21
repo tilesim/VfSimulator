@@ -4,6 +4,7 @@
 #include <map>
 #include <set>
 namespace vfsim {
+class IFU;
 struct AddressDependency {
   std::string stateId;
   int64_t producerInstId;
@@ -165,7 +166,8 @@ public:
       }
   }
   std::vector<const DynamicInst *>
-  dispatchBorrowed(int64_t cycle, const IDUDispatchBudget &budget);
+  dispatchBorrowed(int64_t cycle, const IDUDispatchBudget &budget,
+                   IFU *ifu = nullptr);
   std::vector<DynamicInst> dispatch(int64_t cycle,
                                     const IDUDispatchBudget &budget);
   // The ordinary API owns its pending instructions. Engine callers borrow
