@@ -75,7 +75,7 @@ configs/           指令语义与微架构时序参数
 
 | 文件 | 关键接口 | 状态和行为 |
 | --- | --- | --- |
-| [ifu.py](../core/uarch/ifu.py) | `next_inst/done` | 保存准备好的动态指令流，按顺序交给 IDU |
+| [ifu.py](../core/uarch/ifu.py) | `next_inst/can_supply/on_dispatch` | 提供指令流，根据 IDU 派发进度计算循环重取时刻 |
 | [idu.py](../core/uarch/idu.py) | `accept/can_accept/dispatch` | 维护窗口，按循环、信用和地址状态约束顺序分发 |
 | [registers.py](../core/uarch/registers.py) | `rename/ready_cycle/on_uop_start/on_uop_done` | 动态值映射、依赖、释放事件、对齐状态和信用反馈 |
 | [register_bank.py](../core/uarch/register_bank.py) | `allocate/can_free/try_free` | 管理 vector/predicate 物理资源池及安全回收 |
@@ -128,7 +128,7 @@ configs/           指令语义与微架构时序参数
 | `core/trace/` | `native/core/trace/` | 事件记录、结果和 Perfetto 导出 |
 | `main.py` | `native/cli/json_runner.cpp` | 命令行入口 |
 
-C++ 使用 `.h/.cpp` 声明和实现模块；IFU、SHQ 和寄存器 bank 的小型实现位于头文件。
+C++ 使用 `.h/.cpp` 声明和实现模块；IFU 的循环重取逻辑位于 `native/core/uarch/ifu.cpp`，SHQ 和寄存器 bank 的小型实现位于头文件。
 两种核心都通过 Uop 的 Profile 引用取得执行时序和端口约束。
 两种实现的输入层均支持 CCE、Canonical JSON 和直接构造的 CanonicalVfInfo。
 `native/api/cce/` 对应 Python 的源码扫描、解析、规范化、仿射表达式和值版本化；

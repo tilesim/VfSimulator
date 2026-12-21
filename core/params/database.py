@@ -50,6 +50,9 @@ class ParamDB:
         self.vf_timing = data.vf_timing
         self._defaults = data.isa.get("defaults", {})
         self._insts = data.isa.get("instructions", {})
+        self.vlds_implicit_offset_modes = frozenset(
+            self._insts.get("VLDS", {}).get("implicit_offset_modes", ("NORM", "UNPK_B16"))
+        )
         self._isa_schema_version = data.isa.get("schema_version", 1)
         self.resource_timing = data.resource_timing
         self._fwd_default_offset = data.forwarding.get(
@@ -345,6 +348,7 @@ class ParamDB:
         if cached is not None:
             return cached
         params = self.get_inst_form(opu, form=requested_form, dtype=normalized_dtype)
+        timing = self._insts.get(opu, {}).get("store_mode_timing", {}).get(memory_mode, {})
         mode_latency = params.get("memory_mode_latency", {})
         if memory_mode in mode_latency:
             params = {**params, "latency": mode_latency[memory_mode]}
@@ -383,7 +387,9 @@ class ParamDB:
                 str(params.get("dispatch_exu", "")).upper()
             ),
             lsu_resource=str(params.get("lsu_resource", "")),
-            lsu_issue_interval=int(params.get("lsu_issue_interval", 1)),
+            lsu_issue_interval=timing.get("lsu_issue_interval", params.get("lsu_issue_interval", 1)),
+            ub_write_beats=timing.get("ub_write_beats", 1),
+            store_setup_cycles=timing.get("setup_cycles", 0),
             align_state_latency=int(params.get("align_state_latency", 1)),
             execution_resource=str(params.get("execution_resource", "")) if op_class == 'COMPUTE' else '',
             self_ii=next((self._ii_table[a][b] for a,b,_ in pair_key_candidates(

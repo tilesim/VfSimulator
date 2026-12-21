@@ -97,13 +97,17 @@ Profile 对缓存，缓存值为相对周期数。
 
 | 参数 | 默认值 | 含义 |
 | --- | ---: | --- |
-| `lsu_unpk_b16_issue_width` | 1 | 每周期最多发射的 `VLDS UNPK_B16` 条数。两个 LSU 发射阶段共享此额度，同时受读端口、UB 槽位和带宽限制。 |
+| `lsu_special_load_issue_width` | 1 | `VLD` 和 `VLDS` 中标记 `uses_special_load_slot` 的模式每周期共享此发射额度。两个 LSU 发射阶段合并计数，读端口、UB 槽位和字节带宽限制仍然生效。兼容旧名 `lsu_unpk_b16_issue_width`，同一配置中只能指定一个名称。 |
 | `idu_offset_update_width` | 1 | IDU 每周期可并行更新的独立偏移数。共享同一偏移的读取只占一个更新名额。 |
 | `idu_offset_ready_latency` | 2 | 从偏移更新开始到使用该偏移的指令可以派发的周期数。 |
+
+`configs/isa.json` 的 `instructions.VLDS.implicit_offset_modes` 按模式启用 IDU 隐式偏移更新。缺省时沿用 NORM 和 UNPK_B16，空数组关闭此推断。未指定模式的普通 VLDS 按 NORM 处理。只有内层地址以正步长前进、同时存在重复使用同一地址区间的循环维度时才推断。显式 POST_UPDATE 仍使用原有依赖。组间步长按实际展开倍数计算，完全展开不增加组间等待。该配置独立于 LSU 特殊读端口。
 
 模型按上一次迭代末尾 VSTS 的派发周期估计偏移更新起点。更新按首次使用的逆序分批进行，最后一批更新可与其他向量指令派发重叠。输入中已有显式地址后更新依赖时，沿用 `idu_post_update_ready_latency`，不会重复收取隐式偏移延迟。
 
 循环反馈的返回延迟沿用 `max(0, loop1_min_feedback_gap - vloop_to_dispatch_delay)`，单位为周期。
+
+向量写的多周期发射和分拍占用由 `configs/isa.json` 的 `store_mode_timing` 控制，详见[向量写时序](lsu_model.md#向量写时序)。
 
 ## 循环参数
 
@@ -118,6 +122,20 @@ Profile 对缓存，缓存值为相对周期数。
 
 `isa.json.defaults` 提供 `vf_startup_cost=23` 和 `vf_drain_cost=12`。
 循环控制、IDU 开放和数据依赖共同确定一条指令的实际发射周期。
+
+## A5 循环缓冲与重取
+
+以下字段均为非负整数，支持单个 VF 的 `uarch` 覆盖。
+
+| 参数 | A5 配置值 | 含义 |
+| --- | ---: | --- |
+| `ifu_loop_buffer_size` | 32 | 每轮可驻留的指令条数。循环体恰好达到容量时仍可直接回卷。 |
+| `ifu_loop_refetch_latency` | 7 | 超出容量时的额外取指延迟，单位为 cycle。设为 0 可关闭重取等待。 |
+| `ifu_refetch_overlap_instructions` | 12 | 可与重取重叠的循环尾部指令数。设为 0 时，整轮派发阻塞均推迟下一轮供给。 |
+
+仓库的 `configs/uarch.json` 默认开启重取等待。自定义架构配置文件省略 `ifu_loop_refetch_latency` 时，该值默认为 0。启用时 `IDU_issue_width` 必须为正整数。
+
+重取延迟和可重叠指令数来自 A5 微基准拟合。供给时刻的计算及适用范围见[执行模型](execution_model.md#循环缓冲与重取)。
 
 ## 时序查询
 

@@ -50,7 +50,7 @@ void Engine::admit(const DynamicInst &inst) {
       throw std::runtime_error("Missing Catalog UB transfer semantics: " +
                                u->op);
     u->ubTransferBytes = spec->ubTransferBytes;
-    u->usesUnpackB16 = u->op == "VLDS" && inst.catalogModeText() == "UNPK_B16";
+    u->usesSpecialLoadSlot = spec->usesSpecialLoadSlot;
     lsu_.enqueue(u, cycle_);
   } else
     shq_.enqueue(u, cycle_);
@@ -334,7 +334,7 @@ SimulationResult Engine::run(const std::filesystem::path &outDir,
     budget.freeShq = cfg_.useExplicitIduCreditBank
                          ? shqCredit_
                          : std::max<int64_t>(0, shq_.freeCredit() - pending[4]);
-    const auto dispatched = idu_.dispatchBorrowed(cycle_, budget);
+    const auto dispatched = idu_.dispatchBorrowed(cycle_, budget, &ifu_);
     for (const auto *dispatchedPtr : dispatched) {
       const auto &inst = *dispatchedPtr;
       if (cfg_.useExplicitIduCreditBank) {

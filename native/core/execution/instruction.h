@@ -286,7 +286,7 @@ struct Uop {
   // traces.
   const InstructionProfile *profile = nullptr;
   int64_t ubTransferBytes = 0;
-  bool usesUnpackB16 = false;
+  bool usesSpecialLoadSlot = false;
 
   UopState state = UopState::blocked;
   int64_t readyCycle = 0;

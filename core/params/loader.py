@@ -6,6 +6,7 @@ import os
 from collections.abc import Mapping
 from pathlib import Path
 from copy import deepcopy
+from api.common.instruction_catalog import DEFAULT_INSTRUCTION_CATALOG
 from .types import LoadedParameters, VfTiming
 from .uarch import parse_uarch
 from .resources import validate_resources
@@ -70,6 +71,35 @@ def merge_parameters(base: Mapping, overrides: Mapping) -> dict:
     return result
 
 
+def _validate_memory_modes(op, node):
+    if "implicit_offset_modes" in node:
+        modes = node["implicit_offset_modes"]
+        if op != "VLDS" or not isinstance(modes, list):
+            raise ValueError("implicit_offset_modes requires a VLDS array")
+        available = DEFAULT_INSTRUCTION_CATALOG.lookup(op).memory_modes
+        seen = set()
+        for mode in modes:
+            if not isinstance(mode, str) or (mode != "NORM" and mode not in available):
+                raise ValueError(f"Unknown VLDS mode: {mode}")
+            if mode in seen:
+                raise ValueError(f"Duplicate VLDS mode: {mode}")
+            seen.add(mode)
+    if "store_mode_timing" in node:
+        timings = node["store_mode_timing"]
+        if (not isinstance(timings, dict) or node.get("op_class") != "STORE"
+                or not node.get("lsu_resource")):
+            raise ValueError("store_mode_timing requires a STORE with an LSU resource")
+        for mode, timing in timings.items():
+            label = f"{op}.{mode}"
+            if not isinstance(timing, dict):
+                raise ValueError(f"Invalid store timing for {label}")
+            beats = _integer(timing.get("ub_write_beats", 1), f"{label}.ub_write_beats", 1)
+            if beats > 2:
+                raise ValueError(f"Invalid store beat count for {label}")
+            _integer(timing.get("lsu_issue_interval"), f"{label}.lsu_issue_interval", beats)
+            _integer(timing.get("setup_cycles", 0), f"{label}.setup_cycles")
+
+
 def load_parameters(
     base_dir, *, isa_path=None, uarch_path=None, forwarding_path=None, ii_path=None
 ):
@@ -117,6 +147,7 @@ def load_parameters(
     for op, node in instructions.items():
         if not isinstance(node, dict):
             raise ValueError(f"ISA instruction {op} must be an object")
+        _validate_memory_modes(op, node)
         modes = node.get("memory_mode_latency", {})
         if not isinstance(modes, dict):
             raise ValueError(f"ISA {op}.memory_mode_latency must be an object")

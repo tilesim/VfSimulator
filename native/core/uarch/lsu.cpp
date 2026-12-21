@@ -110,7 +110,12 @@ LsuIssueCounts LSU::issue(int64_t cycle, LsuIssueCounts counts,
                           std::unordered_set<int64_t> &loggedBlocked) {
   if (budgetCycle_ != cycle) {
     budgetCycle_ = cycle;
-    issuedBytes_ = 0;
+    // Charge the second beat once, before either issue phase. It uses a UB
+    // slot and the write port, but does not create another instruction.
+    issuedBytes_ = nextWriteBytes_;
+    counts.total += nextWriteSlots_;
+    counts.stores += nextWriteSlots_;
+    nextWriteBytes_ = nextWriteSlots_ = 0;
   }
   if (cycle < db_.isaDefaults().vfStartupCost || counts.total >= cfg_.ubSlots)
     return counts;
@@ -163,15 +168,19 @@ LsuIssueCounts LSU::issue(int64_t cycle, LsuIssueCounts counts,
         if (counts.total >= cfg_.ubSlots)
           break;
         // Both LSU issue phases share the same per-cycle budget.
-        if (u->usesUnpackB16 &&
-            counts.unpkB16Loads >= cfg_.lsuUnpkB16IssueWidth)
+        if (u->usesSpecialLoadSlot &&
+            counts.specialLoads >= cfg_.lsuSpecialLoadIssueWidth)
           continue;
         if (u->ubTransferBytes <= 0)
           throw std::runtime_error("Missing Catalog UB transfer semantics");
-        if (u->ubTransferBytes > cfg_.ubBandwidthBytesPerCycle)
+        const auto beats = u->profile->ubWriteBeats;
+        if (u->ubTransferBytes % beats != 0)
+          throw std::runtime_error("Unequal UB write beats");
+        const int64_t bytes = u->ubTransferBytes / beats;
+        if (bytes > cfg_.ubBandwidthBytesPerCycle)
           throw std::runtime_error(
               "UB bandwidth budget cannot fit one LSU transaction");
-        if (issuedBytes_ + u->ubTransferBytes > cfg_.ubBandwidthBytesPerCycle)
+        if (issuedBytes_ + bytes > cfg_.ubBandwidthBytesPerCycle)
           continue;
         if ((u->profile->opClass == "LOAD" && counts.loads >= cfg_.loadPorts) ||
             (u->profile->opClass == "STORE" && counts.stores >= cfg_.storePorts))
@@ -188,10 +197,26 @@ LsuIssueCounts LSU::issue(int64_t cycle, LsuIssueCounts counts,
             !u->producerOpForStore)
           continue;
         const auto &resource = u->profile->lsuResource;
-        if (!resource.empty() && cycle < resourceReady_[resource])
-          continue;
-        if (!resource.empty())
-          resourceReady_[resource] = cycle + u->profile->lsuIssueInterval;
+        if (!resource.empty()) {
+          auto &state = resources_[resource];
+          // Setup for an interleaved store starts after the previous transfer.
+          // A slow store also holds the write pipeline beyond its UB request.
+          if (cycle < state.ready)
+            continue;
+          if (state.transferEnd >= 0 &&
+              cycle - state.transferEnd < u->profile->storeSetupCycles) {
+            // A ready wide store is setting up. Let loads proceed, but don't
+            // let younger stores continually restart this setup window.
+            state.ready = cycle + 1;
+            continue;
+          }
+          state.ready = cycle + u->profile->lsuIssueInterval;
+          state.transferEnd = cycle + beats;
+        }
+        if (beats == 2) {
+          nextWriteBytes_ += bytes;
+          ++nextWriteSlots_;
+        }
         u->startCycle = cycle;
         u->doneCycle = cycle + u->profile->latency;
         u->state = UopState::running;
@@ -204,10 +229,10 @@ LsuIssueCounts LSU::issue(int64_t cycle, LsuIssueCounts counts,
           ++counts.stores;
           shq_.release(*u, cycle);
         }
-        if (u->usesUnpackB16)
-          ++counts.unpkB16Loads;
+        if (u->usesSpecialLoadSlot)
+          ++counts.specialLoads;
         ++counts.total;
-        issuedBytes_ += u->ubTransferBytes;
+        issuedBytes_ += bytes;
         trace_.log("start", *u, cycle);
     }
   }

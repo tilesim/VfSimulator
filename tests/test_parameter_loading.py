@@ -143,7 +143,11 @@ class ParameterLoadingTest(unittest.TestCase):
 
     def test_override_contract_covers_active_scalar_runtime_fields(self):
         names = {f.name for f in fields(UarchParameters)} - {'membar_timing'}
-        self.assertEqual(set(UARCH_FIELD_SPECS), names)
+        legacy = 'lsu_unpk_b16_issue_width'
+        self.assertEqual(set(UARCH_FIELD_SPECS), names | {legacy})
+        self.assertEqual(resolve_uarch({}, {legacy: 2}).lsu_special_load_issue_width, 2)
+        with self.assertRaisesRegex(ValueError, 'only one special load'):
+            resolve_uarch({}, {legacy: 2, 'lsu_special_load_issue_width': 1})
         overrides = {
             'enable_exq_greedy_balance': True,
             'shq_exq_static_rr': True,

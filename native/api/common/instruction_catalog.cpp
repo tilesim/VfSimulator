@@ -39,6 +39,7 @@ struct GeneratedMemoryMode {
   const char *mode;
   const char *key;
   int span;
+  bool usesSpecialLoadSlot = false;
 };
 struct GeneratedMemoryForm {
   const char *opcode;
@@ -277,6 +278,7 @@ InstructionCatalog::InstructionCatalog() {
     auto spec = std::move(specs_.at(entry.key));
     spec.opcode = entry.opcode;
     spec.memorySpan = entry.span;
+    spec.usesSpecialLoadSlot = entry.usesSpecialLoadSlot;
     memoryModes_.emplace(entry.key, std::move(spec));
     specs_.erase(entry.key);
     aliases_.erase(lower(entry.key));

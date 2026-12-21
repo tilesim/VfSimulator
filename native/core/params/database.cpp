@@ -58,6 +58,14 @@ const InstructionProfile &ParamDB::inst(const std::string &op,
     if (auto latency = modes->second.find(memoryMode);
         latency != modes->second.end())
       profile.latency = latency->second;
+  if (auto modes = bundle_->storeModeTiming.find(canonical);
+      modes != bundle_->storeModeTiming.end()) {
+    if (auto it = modes->second.find(memoryMode); it != modes->second.end()) {
+      profile.lsuIssueInterval = it->second.issueInterval;
+      profile.ubWriteBeats = it->second.beats;
+      profile.storeSetupCycles = it->second.setupCycles;
+    }
+  }
   if (!instructionClass.empty())
     profile.opClass = instructionClass;
   if (profile.opClass != "COMPUTE")

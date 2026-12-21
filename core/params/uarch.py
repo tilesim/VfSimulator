@@ -9,6 +9,11 @@ MAX_EXU_PORTS = 2
 def parse_uarch(values: Mapping, base: UarchParameters | None = None) -> UarchParameters:
     if not isinstance(values, Mapping):
         raise ValueError("uarch must be an object")
+    if "lsu_unpk_b16_issue_width" in values:
+        if "lsu_special_load_issue_width" in values:
+            raise ValueError("Specify only one special load issue width")
+        values = dict(values)
+        values["lsu_special_load_issue_width"] = values.pop("lsu_unpk_b16_issue_width")
     known_fields = {field.name for field in fields(UarchParameters)}
     for name in values:
         if name not in known_fields:
@@ -37,8 +42,14 @@ def parse_uarch(values: Mapping, base: UarchParameters | None = None) -> UarchPa
     cfg = replace(defaults, **parsed)
     if not 0 < cfg.physical_predicate_registers <= 2**31 - 1:
         raise ValueError("physical_predicate_registers must be a positive int32")
+    for name in ("ifu_loop_buffer_size", "ifu_loop_refetch_latency",
+                 "ifu_refetch_overlap_instructions"):
+        if not 0 <= getattr(cfg, name) < 2**63:
+            raise ValueError(f"{name} must be a nonnegative int64")
+    if cfg.ifu_loop_refetch_latency and cfg.IDU_issue_width <= 0:
+        raise ValueError("IFU loop supply requires positive IDU_issue_width")
     for name in ("idu_post_update_ready_latency", "idu_offset_update_width",
-                 "idu_offset_ready_latency", "lsu_unpk_b16_issue_width"):
+                 "idu_offset_ready_latency", "lsu_special_load_issue_width"):
         if not 0 < getattr(cfg, name) < 2**63:
             raise ValueError(f"{name} must be a positive int64")
     return cfg

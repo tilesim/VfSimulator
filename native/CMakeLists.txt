@@ -41,6 +41,7 @@ add_library(vfsim_native_core STATIC
   core/trace/writer.cpp
   core/uarch/exq.cpp
   core/uarch/exu.cpp
+  core/uarch/ifu.cpp
   core/uarch/idu.cpp
   core/uarch/lsu.cpp
   core/uarch/ooo.cpp

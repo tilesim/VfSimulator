@@ -84,7 +84,7 @@ class PostUpdateTests(unittest.TestCase):
 
     def test_unpack_budget_is_shared_across_lsu_phases(self):
         for width in (1, 2):
-            _, core = self.idu(lsu_unpk_b16_issue_width=width)
+            _, core = self.idu(lsu_special_load_issue_width=width)
             core.cycle = 100
             counts = (0, 0, 0)
             for i in range(2):
