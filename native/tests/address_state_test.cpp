@@ -55,9 +55,9 @@ int main() {
     inst.form = "fp32";
     inst.instructionClass = CanonicalInstructionClass::Load;
     inst.inputs.push_back(
-        {"mem", CanonicalOperandRole::Memory, "fp32", access("p", true)});
+        {"mem", CanonicalOperandRole::Memory, access("p", true)});
     inst.outputs.push_back(
-        {def, CanonicalOperandRole::Destination, "fp32", std::nullopt});
+        {def, CanonicalOperandRole::Destination, std::nullopt});
     vf.context.push_back(CanonicalNode::makeInstruction(std::move(inst)));
   }
   require(validateCanonicalVfInfo(vf).ok());

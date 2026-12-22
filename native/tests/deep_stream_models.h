@@ -59,11 +59,9 @@ inline CanonicalInstruction loadInstruction(int level, int levels) {
   instruction.opcode = "VLDS";
   instruction.instructionClass = CanonicalInstructionClass::Load;
   instruction.form = "fp32";
-  instruction.inputs.push_back({"mem.in", CanonicalOperandRole::Memory,
-                                std::string("fp32"), access});
+  instruction.inputs.push_back({"mem.in", CanonicalOperandRole::Memory, access});
   instruction.outputs.push_back({"v.load." + std::to_string(level),
-                                 CanonicalOperandRole::Destination,
-                                 std::string("fp32"), std::nullopt});
+                                 CanonicalOperandRole::Destination, std::nullopt});
   return instruction;
 }
 
@@ -75,11 +73,10 @@ inline CanonicalInstruction addInstruction(int level, const std::string &left,
   instruction.instructionClass = CanonicalInstructionClass::Compute;
   instruction.form = "fp32";
   instruction.inputs.push_back(
-      {left, CanonicalOperandRole::Source, std::string("fp32"), std::nullopt});
-  instruction.inputs.push_back({"r.hs", CanonicalOperandRole::Source,
-                                std::string("fp32"), std::nullopt});
+      {left, CanonicalOperandRole::Source, std::nullopt});
+  instruction.inputs.push_back({"r.hs", CanonicalOperandRole::Source, std::nullopt});
   instruction.outputs.push_back(
-      {output, CanonicalOperandRole::Destination, std::string("fp32"),
+      {output, CanonicalOperandRole::Destination,
        std::nullopt});
   return instruction;
 }

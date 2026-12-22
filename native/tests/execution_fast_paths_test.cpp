@@ -52,9 +52,9 @@ int main() {
   // Pending producer starts are not cached. Once all source times are known,
   // repeated queue polling may reuse them while retaining fresh queue delays.
   std::unordered_map<std::string, ValueInfo> values{
-      {"a", {"a", CanonicalStorageKind::Register, "fp32", {64}}},
-      {"b", {"b", CanonicalStorageKind::Register, "fp32", {64}}},
-      {"c", {"c", CanonicalStorageKind::Register, "fp32", {64}}}};
+      {"a", {"a", CanonicalStorageKind::Register, {64}}},
+      {"b", {"b", CanonicalStorageKind::Register, {64}}},
+      {"c", {"c", CanonicalStorageKind::Register, {64}}}};
   Registers dependencies(db.uarch(), db, values);
   DynamicInst producer;
   producer.op = "VLDS";
@@ -112,7 +112,7 @@ int main() {
   store.opcode = "VSTS";
   store.form = "fp32";
   store.instructionClass = CanonicalInstructionClass::Store;
-  store.inputs = {{"acc.0", CanonicalOperandRole::Source, {}, {}}};
+  store.inputs = {{"acc.0", CanonicalOperandRole::Source, {}}};
   auto memory = load.inputs.front();
   memory.valueId = stored.definitionId;
   memory.memoryAccess->accessKind = CanonicalAccessKind::Write;

@@ -118,6 +118,19 @@ class PackedMemoryModeTest(unittest.TestCase):
             values["count.0"] = replace(values["count.0"], dtype=dtype)
             self.assertFalse(validate_canonical_vf_info(replace(vf, values=values)).ok)
 
+    def test_scale_store_preserves_register_type_and_explicit_view(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "scale.cce"
+            path.write_text(
+                "void vf(__ubuf__ int16_t *out) {"
+                "__VEC_SCOPE__ {vector_u32 a; vector_bool p = pset_b16(PAT_ALL);"
+                "vsts((vector_s16&)a, out, 0, ONEPT_B16, p);}}"
+            )
+            vf = parse_cce_canonical_vf_info(path)
+        store = vf.context[-1]
+        self.assertEqual(store.form, "int16")
+        self.assertEqual(vf.values[store.inputs[0].value_id].dtype, "uint32")
+
     def test_checked_in_canonical_payload(self):
         from api.json.serialization import canonical_vf_info_from_dict
 

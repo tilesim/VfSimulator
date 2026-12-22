@@ -375,10 +375,10 @@ void testSeparateWritebackBanks(const ParamDB &db) {
 void testRenameWritebackBanks(const ParamDB &db) {
   auto cfg = db.uarch();
   std::unordered_map<std::string, ValueInfo> values{
-      {"predicate_like_vector", {"predicate_like_vector", ValueStorageKind::Register, "fp32", {}}},
-      {"another_vector", {"another_vector", ValueStorageKind::Register, "fp32", {}}},
-      {"V_like_predicate", {"V_like_predicate", ValueStorageKind::PredicateRegister, "b32", {}}},
-      {"scalar", {"scalar", ValueStorageKind::Scalar, "int32", {}}}};
+      {"predicate_like_vector", {"predicate_like_vector", ValueStorageKind::Register, {}}},
+      {"another_vector", {"another_vector", ValueStorageKind::Register, {}}},
+      {"V_like_predicate", {"V_like_predicate", ValueStorageKind::PredicateRegister, {}}},
+      {"scalar", {"scalar", ValueStorageKind::Scalar, {}}}};
   for (bool theoretical : {false, true}) {
     cfg.theoreticalLimitMode = theoretical;
     Registers regs(cfg, db, values);
@@ -427,8 +427,8 @@ int main() {
   require(duplicate, "Duplicate physical release must fail");
   std::unordered_map<std::string, ValueInfo> values{
       {"mem_like_vector",
-       {"mem_like_vector", ValueStorageKind::Register, "fp32", {}}},
-      {"V_like_memory", {"V_like_memory", ValueStorageKind::UB, "fp32", {}}}};
+       {"mem_like_vector", ValueStorageKind::Register, {}}},
+      {"V_like_memory", {"V_like_memory", ValueStorageKind::UB, {}}}};
   ValueStorageLookup storage(values);
   require(storage.isRegister("mem_like_vector") &&
               storage.isUB("V_like_memory"),

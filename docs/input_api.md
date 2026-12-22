@@ -59,16 +59,16 @@ CCE 的标量声明与赋值记录定义依赖，Scalar 输出参与循环反馈
 | `CanonicalVfInfo` | 程序上下文、值表、UB 对象、参数、微架构覆盖和来源信息 |
 | `CanonicalInstruction` | 指令 ID、opcode、类别、form、输入输出和属性 |
 | `CanonicalValue` | 一次静态定义的身份、逻辑身份、存储类别、dtype、shape 和 producer |
-| `CanonicalOperand` | 引用 value，声明 operand role、可选 dtype 和 memory access |
+| `CanonicalOperand` | 通过 value_id 引用值，声明操作数角色和可选的访存信息 |
 | `CanonicalStorageObject` | UB 存储对象的稳定身份及 shape |
 | `MemoryAccess` | UB 对象、offset、读写方向、span、地址状态和更新量 |
 | `CanonicalLoop` | 循环次数、unroll、body、迭代变量和携带定义 |
 | `CanonicalMembar` | 屏障方向和指令流位置 |
 | `SourceLocation` | 源文件、行、列等定位信息，供诊断追溯 |
 
-`logical_id` 表示源码层的逻辑值，`definition_id` 标识一次静态定义；operand 的
-`value_id` 引用该 definition。指令的 `form` 用于签名和时序查询，value 的 `dtype`
-描述值类型，operand 的可选 `dtype` 描述本次使用。相关字段由 validator 检查一致性。
+`logical_id` 表示源码层的逻辑值，`definition_id` 标识一次静态定义。
+指令的 `form` 用于签名和时序查询。操作数通过 `vf_info.values[operand.value_id].dtype`
+获取值类型。读取 v1/v2 JSON 时允许操作数携带可选的 `dtype`，解析和导出均以值表为准。
 存储类别由 `StorageKind` 显式声明为 `Register`、`PredicateRegister`、`UB` 或 `Scalar`。
 名称可自由选择，例如 `mem_result` 可以声明为 Register，`v_buffer` 可以声明为 UB。
 

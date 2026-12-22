@@ -26,7 +26,6 @@ using ValueStorageKind = CanonicalStorageKind;
 struct ValueInfo {
   std::string valueId;
   ValueStorageKind storage = ValueStorageKind::Unknown;
-  std::string dtype;
   std::vector<int64_t> shape;
   int32_t streamSlot = -1;
   int32_t streamLoop = -1;

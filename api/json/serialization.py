@@ -66,7 +66,6 @@ def _operand_to_dict(value: CanonicalOperand) -> dict[str, Any]:
     return {
         "value_id": value.value_id,
         "role": value.role.value,
-        "dtype": value.dtype,
         "memory_access": memory,
     }
 
@@ -200,7 +199,6 @@ def _operand(value: Mapping[str, Any]) -> CanonicalOperand:
     return CanonicalOperand(
         value_id=value["value_id"],
         role=OperandRole(value["role"]),
-        dtype=value.get("dtype"),
         memory_access=memory,
     )
 

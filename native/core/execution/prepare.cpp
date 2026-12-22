@@ -47,7 +47,7 @@ PreparedProgram prepareProgram(const CanonicalVfInfo &input, const ParamDB &db,
   if (retainDiagnostics)
     for (const auto &[id, value] : input.values)
       values.emplace(id,
-                     ValueInfo{id, value.storage, value.dtype, value.shape});
+                     ValueInfo{id, value.storage, value.shape});
   auto program = expandCanonicalProgram(input, context, db, cfg,
                                         std::move(values), retainDiagnostics);
   program.linearInstCount = linearCount;

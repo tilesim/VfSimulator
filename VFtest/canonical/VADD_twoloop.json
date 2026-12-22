@@ -61,7 +61,6 @@
                 {
                   "value_id": "memA.def2",
                   "role": "memory",
-                  "dtype": "fp32",
                   "memory_access": {
                     "base_object_id": "ub.memA",
                     "offset": {
@@ -78,7 +77,6 @@
                 {
                   "value_id": "V0.def3",
                   "role": "destination",
-                  "dtype": "fp32",
                   "memory_access": null
                 }
               ],
@@ -95,13 +93,11 @@
                 {
                   "value_id": "V0.def3",
                   "role": "source",
-                  "dtype": "fp32",
                   "memory_access": null
                 },
                 {
                   "value_id": "legacy_omitted_scalar_0.def4",
                   "role": "scalar",
-                  "dtype": "fp32",
                   "memory_access": null
                 }
               ],
@@ -109,7 +105,6 @@
                 {
                   "value_id": "V1.def5",
                   "role": "destination",
-                  "dtype": "fp32",
                   "memory_access": null
                 }
               ],
@@ -126,7 +121,6 @@
                 {
                   "value_id": "V1.def5",
                   "role": "source",
-                  "dtype": "fp32",
                   "memory_access": null
                 }
               ],
@@ -134,7 +128,6 @@
                 {
                   "value_id": "memB.def6",
                   "role": "memory",
-                  "dtype": "fp32",
                   "memory_access": {
                     "base_object_id": "ub.memB",
                     "offset": {

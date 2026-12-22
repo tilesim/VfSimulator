@@ -95,11 +95,11 @@ builder.add_instruction(
     instruction_class=InstructionClass.COMPUTE,
     form="fp32",
     inputs=(
-        CanonicalOperand("lhs.entry", OperandRole.SOURCE, "fp32"),
-        CanonicalOperand("rhs.entry", OperandRole.SOURCE, "fp32"),
+        CanonicalOperand("lhs.entry", OperandRole.SOURCE),
+        CanonicalOperand("rhs.entry", OperandRole.SOURCE),
     ),
     outputs=(
-        CanonicalOperand("sum.def0", OperandRole.DESTINATION, "fp32"),
+        CanonicalOperand("sum.def0", OperandRole.DESTINATION),
     ),
 )
 canonical = builder.build()

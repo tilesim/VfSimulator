@@ -165,7 +165,8 @@ CanonicalOperand operand(const json::Value &value) {
   CanonicalOperand result;
   result.valueId = required(object, "value_id").asString();
   result.role = operandRole(required(object, "role").asString());
-  result.dtype = optionalString(object, "dtype");
+  // Accept the optional v1/v2 field on input only. The referenced value owns the type.
+  (void)optionalString(object, "dtype");
   if (const json::Value *memoryValue = find(object, "memory_access")) {
     if (!memoryValue->isNull()) {
       const auto &memoryObject = memoryValue->asObject();
@@ -480,7 +481,6 @@ Array encodeOperands(const std::vector<CanonicalOperand> &operands) {
     }
     result.emplace_back(JsonObject{{"value_id", operand.valueId},
                                    {"role", roleName(operand.role)},
-                                   {"dtype", encodeOptional(operand.dtype)},
                                    {"memory_access", memory}});
   }
   return result;

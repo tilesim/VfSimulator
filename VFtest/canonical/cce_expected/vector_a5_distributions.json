@@ -12,7 +12,6 @@
         {
           "value_id": "p.def0",
           "role": "destination",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -34,7 +33,6 @@
         {
           "value_id": "input.def1",
           "role": "memory",
-          "dtype": "uint8",
           "memory_access": {
             "base_object_id": "ub.input",
             "offset": {
@@ -55,7 +53,6 @@
         {
           "value_id": "first.def2",
           "role": "destination",
-          "dtype": "uint8",
           "memory_access": null
         }
       ],
@@ -79,13 +76,11 @@
         {
           "value_id": "first.def2",
           "role": "source",
-          "dtype": "uint8",
           "memory_access": null
         },
         {
           "value_id": "p.def0",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -93,7 +88,6 @@
         {
           "value_id": "output.def3",
           "role": "memory",
-          "dtype": "uint8",
           "memory_access": {
             "base_object_id": "ub.output",
             "offset": {
@@ -130,7 +124,6 @@
         {
           "value_id": "input.def1",
           "role": "memory",
-          "dtype": "uint8",
           "memory_access": {
             "base_object_id": "ub.input",
             "offset": {
@@ -151,13 +144,11 @@
         {
           "value_id": "first.def4",
           "role": "destination",
-          "dtype": "uint8",
           "memory_access": null
         },
         {
           "value_id": "second.def5",
           "role": "destination",
-          "dtype": "uint8",
           "memory_access": null
         }
       ],
@@ -181,13 +172,11 @@
         {
           "value_id": "first.def4",
           "role": "source",
-          "dtype": "uint8",
           "memory_access": null
         },
         {
           "value_id": "second.def5",
           "role": "source",
-          "dtype": "uint8",
           "memory_access": null
         }
       ],
@@ -195,7 +184,6 @@
         {
           "value_id": "output.def6",
           "role": "memory",
-          "dtype": "uint8",
           "memory_access": {
             "base_object_id": "ub.output",
             "offset": {

@@ -12,7 +12,6 @@
         {
           "value_id": "mask.def0",
           "role": "destination",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -34,7 +33,6 @@
         {
           "value_id": "p.def1",
           "role": "memory",
-          "dtype": "fp32",
           "memory_access": {
             "base_object_id": "ub.p",
             "offset": {
@@ -55,13 +53,11 @@
         {
           "value_id": "a.def2",
           "role": "destination",
-          "dtype": "fp32",
           "memory_access": null
         },
         {
           "value_id": "b.def3",
           "role": "destination",
-          "dtype": "fp32",
           "memory_access": null
         }
       ],
@@ -85,13 +81,11 @@
         {
           "value_id": "a.def2",
           "role": "source",
-          "dtype": "fp32",
           "memory_access": null
         },
         {
           "value_id": "mask.def0",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -99,7 +93,6 @@
         {
           "value_id": "q.def4",
           "role": "memory",
-          "dtype": "fp32",
           "memory_access": {
             "base_object_id": "ub.q",
             "offset": {
@@ -134,13 +127,11 @@
         {
           "value_id": "b.def3",
           "role": "source",
-          "dtype": "fp32",
           "memory_access": null
         },
         {
           "value_id": "mask.def0",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -148,7 +139,6 @@
         {
           "value_id": "q.def5",
           "role": "memory",
-          "dtype": "fp32",
           "memory_access": {
             "base_object_id": "ub.q",
             "offset": {

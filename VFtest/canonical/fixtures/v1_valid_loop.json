@@ -47,7 +47,6 @@
             {
               "value_id": "input.0",
               "role": "memory",
-              "dtype": "fp32",
               "memory_access": {
                 "base_object_id": "ub.input",
                 "offset": {
@@ -60,7 +59,7 @@
             }
           ],
           "outputs": [
-            {"value_id": "acc.0", "role": "destination", "dtype": "fp32"}
+            {"value_id": "acc.0", "role": "destination"}
           ],
           "attributes": {}
         }

@@ -96,7 +96,6 @@ struct CanonicalValue {
 struct CanonicalOperand {
   std::string valueId;
   CanonicalOperandRole role = CanonicalOperandRole::Unknown;
-  std::optional<std::string> dtype;
   std::optional<CanonicalMemoryAccess> memoryAccess;
 };
 

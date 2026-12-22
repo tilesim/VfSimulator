@@ -365,10 +365,6 @@ validateCanonicalVfInfo(const CanonicalVfInfo &vfInfo) {
               error("operand_role_direction_mismatch",
                     "Operand role is invalid for direction", operandPath,
                     inst->sourceLocation);
-            if (operand.dtype && *operand.dtype != value.dtype)
-              error("operand_dtype_mismatch",
-                    "Operand dtype differs from value", operandPath,
-                    inst->sourceLocation);
             const bool isUb = value.storage == CanonicalStorageKind::UB;
             if (input &&
                 ((operand.role == CanonicalOperandRole::Predicate) !=

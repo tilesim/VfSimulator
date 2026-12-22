@@ -12,7 +12,6 @@
         {
           "value_id": "p16.def0",
           "role": "destination",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -35,7 +34,6 @@
         {
           "value_id": "p32.def1",
           "role": "destination",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -57,13 +55,11 @@
         {
           "value_id": "1.0f.def2",
           "role": "source",
-          "dtype": "fp32",
           "memory_access": null
         },
         {
           "value_id": "p16.def0",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -71,7 +67,6 @@
         {
           "value_id": "x16.def3",
           "role": "destination",
-          "dtype": "fp16",
           "memory_access": null
         }
       ],
@@ -93,13 +88,11 @@
         {
           "value_id": "2.0f.def4",
           "role": "source",
-          "dtype": "fp32",
           "memory_access": null
         },
         {
           "value_id": "p32.def1",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -107,7 +100,6 @@
         {
           "value_id": "x32.def5",
           "role": "destination",
-          "dtype": "fp32",
           "memory_access": null
         }
       ],
@@ -129,13 +121,11 @@
         {
           "value_id": "x16.def3",
           "role": "source",
-          "dtype": "fp16",
           "memory_access": null
         },
         {
           "value_id": "p16.def0",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -143,7 +133,6 @@
         {
           "value_id": "out16.def6",
           "role": "memory",
-          "dtype": "fp16",
           "memory_access": {
             "base_object_id": "ub.out16",
             "offset": {
@@ -179,7 +168,6 @@
         {
           "value_id": "p32.def7",
           "role": "destination",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -201,13 +189,11 @@
         {
           "value_id": "x32.def5",
           "role": "source",
-          "dtype": "fp32",
           "memory_access": null
         },
         {
           "value_id": "p32.def7",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -215,7 +201,6 @@
         {
           "value_id": "out32.def8",
           "role": "memory",
-          "dtype": "fp32",
           "memory_access": {
             "base_object_id": "ub.out32",
             "offset": {

@@ -12,7 +12,6 @@
         {
           "value_id": "p.def0",
           "role": "destination",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -34,7 +33,6 @@
         {
           "value_id": "input.def1",
           "role": "memory",
-          "dtype": "uint64",
           "memory_access": {
             "base_object_id": "ub.input",
             "offset": {
@@ -55,13 +53,11 @@
         {
           "value_id": "vfsim_vector_0.def2",
           "role": "destination",
-          "dtype": "uint32",
           "memory_access": null
         },
         {
           "value_id": "vfsim_vector_1.def3",
           "role": "destination",
-          "dtype": "uint32",
           "memory_access": null
         }
       ],
@@ -83,7 +79,6 @@
         {
           "value_id": "input.def1",
           "role": "memory",
-          "dtype": "uint64",
           "memory_access": {
             "base_object_id": "ub.input",
             "offset": {
@@ -104,13 +99,11 @@
         {
           "value_id": "vfsim_vector_2.def4",
           "role": "destination",
-          "dtype": "uint32",
           "memory_access": null
         },
         {
           "value_id": "vfsim_vector_3.def5",
           "role": "destination",
-          "dtype": "uint32",
           "memory_access": null
         }
       ],
@@ -277,19 +270,16 @@
             {
               "value_id": "vfsim_vector_0.def2",
               "role": "source",
-              "dtype": "uint32",
               "memory_access": null
             },
             {
               "value_id": "vfsim_vector_2.def4",
               "role": "source",
-              "dtype": "uint32",
               "memory_access": null
             },
             {
               "value_id": "p.def0",
               "role": "predicate",
-              "dtype": "bool",
               "memory_access": null
             }
           ],
@@ -297,13 +287,11 @@
             {
               "value_id": "vfsim_predicate_1.def6",
               "role": "destination",
-              "dtype": "bool",
               "memory_access": null
             },
             {
               "value_id": "vfsim_vector_4.def7",
               "role": "destination",
-              "dtype": "uint32",
               "memory_access": null
             }
           ],
@@ -327,25 +315,21 @@
             {
               "value_id": "vfsim_vector_1.def3",
               "role": "source",
-              "dtype": "uint32",
               "memory_access": null
             },
             {
               "value_id": "vfsim_vector_3.def5",
               "role": "source",
-              "dtype": "uint32",
               "memory_access": null
             },
             {
               "value_id": "vfsim_predicate_1.def6",
               "role": "predicate",
-              "dtype": "bool",
               "memory_access": null
             },
             {
               "value_id": "p.def0",
               "role": "predicate",
-              "dtype": "bool",
               "memory_access": null
             }
           ],
@@ -353,13 +337,11 @@
             {
               "value_id": "vfsim_predicate_2.def8",
               "role": "destination",
-              "dtype": "bool",
               "memory_access": null
             },
             {
               "value_id": "vfsim_vector_5.def9",
               "role": "destination",
-              "dtype": "uint32",
               "memory_access": null
             }
           ],
@@ -383,19 +365,16 @@
             {
               "value_id": "vfsim_vector_4.def7",
               "role": "source",
-              "dtype": "uint32",
               "memory_access": null
             },
             {
               "value_id": "vfsim_scalar_0.def10",
               "role": "scalar",
-              "dtype": "int16",
               "memory_access": null
             },
             {
               "value_id": "p.def0",
               "role": "predicate",
-              "dtype": "bool",
               "memory_access": null
             }
           ],
@@ -403,7 +382,6 @@
             {
               "value_id": "vfsim_vector_14.def11",
               "role": "destination",
-              "dtype": "uint32",
               "memory_access": null
             }
           ],
@@ -427,19 +405,16 @@
             {
               "value_id": "vfsim_vector_5.def9",
               "role": "source",
-              "dtype": "uint32",
               "memory_access": null
             },
             {
               "value_id": "vfsim_scalar_1.def12",
               "role": "scalar",
-              "dtype": "int16",
               "memory_access": null
             },
             {
               "value_id": "p.def0",
               "role": "predicate",
-              "dtype": "bool",
               "memory_access": null
             }
           ],
@@ -447,7 +422,6 @@
             {
               "value_id": "vfsim_vector_15.def13",
               "role": "destination",
-              "dtype": "uint32",
               "memory_access": null
             }
           ],
@@ -471,19 +445,16 @@
             {
               "value_id": "vfsim_vector_14.def11",
               "role": "source",
-              "dtype": "uint32",
               "memory_access": null
             },
             {
               "value_id": "vfsim_vector_15.def13",
               "role": "source",
-              "dtype": "uint32",
               "memory_access": null
             },
             {
               "value_id": "p.def0",
               "role": "predicate",
-              "dtype": "bool",
               "memory_access": null
             }
           ],
@@ -491,7 +462,6 @@
             {
               "value_id": "vfsim_vector_16.def14",
               "role": "destination",
-              "dtype": "uint32",
               "memory_access": null
             }
           ],
@@ -515,19 +485,16 @@
             {
               "value_id": "vfsim_vector_4.def7",
               "role": "source",
-              "dtype": "uint32",
               "memory_access": null
             },
             {
               "value_id": "vfsim_scalar_2.def15",
               "role": "scalar",
-              "dtype": "int16",
               "memory_access": null
             },
             {
               "value_id": "p.def0",
               "role": "predicate",
-              "dtype": "bool",
               "memory_access": null
             }
           ],
@@ -535,7 +502,6 @@
             {
               "value_id": "vfsim_vector_17.def16",
               "role": "destination",
-              "dtype": "uint32",
               "memory_access": null
             }
           ],
@@ -559,19 +525,16 @@
             {
               "value_id": "vfsim_vector_5.def9",
               "role": "source",
-              "dtype": "uint32",
               "memory_access": null
             },
             {
               "value_id": "vfsim_scalar_3.def17",
               "role": "scalar",
-              "dtype": "int16",
               "memory_access": null
             },
             {
               "value_id": "p.def0",
               "role": "predicate",
-              "dtype": "bool",
               "memory_access": null
             }
           ],
@@ -579,7 +542,6 @@
             {
               "value_id": "vfsim_vector_18.def18",
               "role": "destination",
-              "dtype": "uint32",
               "memory_access": null
             }
           ],
@@ -603,19 +565,16 @@
             {
               "value_id": "vfsim_vector_17.def16",
               "role": "source",
-              "dtype": "uint32",
               "memory_access": null
             },
             {
               "value_id": "vfsim_vector_18.def18",
               "role": "source",
-              "dtype": "uint32",
               "memory_access": null
             },
             {
               "value_id": "p.def0",
               "role": "predicate",
-              "dtype": "bool",
               "memory_access": null
             }
           ],
@@ -623,7 +582,6 @@
             {
               "value_id": "vfsim_vector_19.def19",
               "role": "destination",
-              "dtype": "uint32",
               "memory_access": null
             }
           ],
@@ -647,19 +605,16 @@
             {
               "value_id": "vfsim_vector_4.def7",
               "role": "source",
-              "dtype": "uint32",
               "memory_access": null
             },
             {
               "value_id": "vfsim_vector_16.def14",
               "role": "source",
-              "dtype": "uint32",
               "memory_access": null
             },
             {
               "value_id": "p.def0",
               "role": "predicate",
-              "dtype": "bool",
               "memory_access": null
             }
           ],
@@ -667,7 +622,6 @@
             {
               "value_id": "vfsim_vector_4.def20",
               "role": "destination",
-              "dtype": "uint32",
               "memory_access": null
             }
           ],
@@ -691,19 +645,16 @@
             {
               "value_id": "vfsim_vector_5.def9",
               "role": "source",
-              "dtype": "uint32",
               "memory_access": null
             },
             {
               "value_id": "vfsim_vector_19.def19",
               "role": "source",
-              "dtype": "uint32",
               "memory_access": null
             },
             {
               "value_id": "p.def0",
               "role": "predicate",
-              "dtype": "bool",
               "memory_access": null
             }
           ],
@@ -711,7 +662,6 @@
             {
               "value_id": "vfsim_vector_5.def21",
               "role": "destination",
-              "dtype": "uint32",
               "memory_access": null
             }
           ],
@@ -743,13 +693,11 @@
         {
           "value_id": "vfsim_predicate_3.def25",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         },
         {
           "value_id": "vfsim_predicate_3.def25",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -757,13 +705,11 @@
         {
           "value_id": "vfsim_predicate_4.def44",
           "role": "destination",
-          "dtype": "bool",
           "memory_access": null
         },
         {
           "value_id": "vfsim_predicate_5.def45",
           "role": "destination",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -785,13 +731,11 @@
         {
           "value_id": "vfsim_vector_4.def38",
           "role": "source",
-          "dtype": "uint32",
           "memory_access": null
         },
         {
           "value_id": "vfsim_vector_5.def39",
           "role": "source",
-          "dtype": "uint32",
           "memory_access": null
         }
       ],
@@ -799,13 +743,11 @@
         {
           "value_id": "vfsim_vector_20.def46",
           "role": "destination",
-          "dtype": "uint32",
           "memory_access": null
         },
         {
           "value_id": "vfsim_vector_21.def47",
           "role": "destination",
-          "dtype": "uint32",
           "memory_access": null
         }
       ],
@@ -827,13 +769,11 @@
         {
           "value_id": "vfsim_vector_20.def46",
           "role": "source",
-          "dtype": "uint32",
           "memory_access": null
         },
         {
           "value_id": "vfsim_predicate_4.def44",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -841,7 +781,6 @@
         {
           "value_id": "output.def48",
           "role": "memory",
-          "dtype": "uint64",
           "memory_access": {
             "base_object_id": "ub.output",
             "offset": {
@@ -876,13 +815,11 @@
         {
           "value_id": "vfsim_vector_21.def47",
           "role": "source",
-          "dtype": "uint32",
           "memory_access": null
         },
         {
           "value_id": "vfsim_predicate_5.def45",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -890,7 +827,6 @@
         {
           "value_id": "output.def49",
           "role": "memory",
-          "dtype": "uint64",
           "memory_access": {
             "base_object_id": "ub.output",
             "offset": {

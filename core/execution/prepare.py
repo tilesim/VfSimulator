@@ -72,7 +72,6 @@ class CoreLoweringPass:
                 'value_id': definition_id,
                 'logical_id': value.logical_id,
                 'storage': value.storage.value,
-                'dtype': value.dtype,
                 'shape': list(value.shape),
                 'producer_node_id': value.producer_node_id,
                 'storage_object_id': value.storage_object_id
@@ -80,16 +79,11 @@ class CoreLoweringPass:
             value in vf_info.values.items() if value.storage != StorageKind.UB
         }
         for object_id, storage_object in vf_info.storage_objects.items():
-            dtype = next(
-                (value.dtype for value in vf_info.values.values() if value.storage_object_id == object_id),
-                None
-            )
             core_id = ub_core_ids[object_id]
             values[core_id] = {
                 'value_id': core_id,
                 'logical_id': object_id,
                 'storage': StorageKind.UB.value,
-                'dtype': dtype,
                 'shape': list(storage_object.shape),
                 'storage_object_id': object_id
             }

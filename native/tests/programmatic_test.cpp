@@ -73,7 +73,6 @@ void testBuilder() {
   instruction.form = "b32";
   instruction.outputs.push_back({"mask.0",
                                  vfsim::CanonicalOperandRole::Destination,
-                                 std::string("bool"),
                                  {}});
   predicateBuilder.registerValue(
       {"mask.0",

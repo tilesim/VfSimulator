@@ -12,7 +12,6 @@
         {
           "value_id": "p16.def0",
           "role": "destination",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -35,7 +34,6 @@
         {
           "value_id": "p32.def1",
           "role": "destination",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -57,7 +55,6 @@
         {
           "value_id": "signed_input.def2",
           "role": "memory",
-          "dtype": "int16",
           "memory_access": {
             "base_object_id": "ub.signed_input",
             "offset": {
@@ -78,7 +75,6 @@
         {
           "value_id": "s16.def3",
           "role": "destination",
-          "dtype": "int16",
           "memory_access": null
         }
       ],
@@ -100,7 +96,6 @@
         {
           "value_id": "unsigned_input.def4",
           "role": "memory",
-          "dtype": "uint16",
           "memory_access": {
             "base_object_id": "ub.unsigned_input",
             "offset": {
@@ -121,7 +116,6 @@
         {
           "value_id": "u16.def5",
           "role": "destination",
-          "dtype": "uint16",
           "memory_access": null
         }
       ],
@@ -143,7 +137,6 @@
         {
           "value_id": "float_input.def6",
           "role": "memory",
-          "dtype": "fp32",
           "memory_access": {
             "base_object_id": "ub.float_input",
             "offset": {
@@ -164,7 +157,6 @@
         {
           "value_id": "f32.def7",
           "role": "destination",
-          "dtype": "fp32",
           "memory_access": null
         }
       ],
@@ -186,13 +178,11 @@
         {
           "value_id": "s16.def3",
           "role": "source",
-          "dtype": "int16",
           "memory_access": null
         },
         {
           "value_id": "p16.def0",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -200,7 +190,6 @@
         {
           "value_id": "s32_sum.def8",
           "role": "destination",
-          "dtype": "int32",
           "memory_access": null
         }
       ],
@@ -222,13 +211,11 @@
         {
           "value_id": "u16.def5",
           "role": "source",
-          "dtype": "uint16",
           "memory_access": null
         },
         {
           "value_id": "p16.def0",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -236,7 +223,6 @@
         {
           "value_id": "u32_sum.def9",
           "role": "destination",
-          "dtype": "uint32",
           "memory_access": null
         }
       ],
@@ -258,13 +244,11 @@
         {
           "value_id": "s16.def3",
           "role": "source",
-          "dtype": "int16",
           "memory_access": null
         },
         {
           "value_id": "p16.def0",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -272,7 +256,6 @@
         {
           "value_id": "s16_group.def10",
           "role": "destination",
-          "dtype": "int16",
           "memory_access": null
         }
       ],
@@ -294,13 +277,11 @@
         {
           "value_id": "u16.def5",
           "role": "source",
-          "dtype": "uint16",
           "memory_access": null
         },
         {
           "value_id": "p16.def0",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -308,7 +289,6 @@
         {
           "value_id": "u16_group.def11",
           "role": "destination",
-          "dtype": "uint16",
           "memory_access": null
         }
       ],
@@ -330,13 +310,11 @@
         {
           "value_id": "f32.def7",
           "role": "source",
-          "dtype": "fp32",
           "memory_access": null
         },
         {
           "value_id": "p32.def1",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -344,7 +322,6 @@
         {
           "value_id": "f32_group.def12",
           "role": "destination",
-          "dtype": "fp32",
           "memory_access": null
         }
       ],
@@ -366,13 +343,11 @@
         {
           "value_id": "f32.def7",
           "role": "source",
-          "dtype": "fp32",
           "memory_access": null
         },
         {
           "value_id": "p32.def1",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -380,7 +355,6 @@
         {
           "value_id": "f32_pair.def13",
           "role": "destination",
-          "dtype": "fp32",
           "memory_access": null
         }
       ],
@@ -402,13 +376,11 @@
         {
           "value_id": "f32_pair.def13",
           "role": "source",
-          "dtype": "fp32",
           "memory_access": null
         },
         {
           "value_id": "p32.def1",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -416,7 +388,6 @@
         {
           "value_id": "f32_sum.def14",
           "role": "destination",
-          "dtype": "fp32",
           "memory_access": null
         }
       ],
@@ -438,13 +409,11 @@
         {
           "value_id": "s32_sum.def8",
           "role": "source",
-          "dtype": "int32",
           "memory_access": null
         },
         {
           "value_id": "p32.def1",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -452,7 +421,6 @@
         {
           "value_id": "signed_output.def15",
           "role": "memory",
-          "dtype": "int32",
           "memory_access": {
             "base_object_id": "ub.signed_output",
             "offset": {
@@ -487,13 +455,11 @@
         {
           "value_id": "u32_sum.def9",
           "role": "source",
-          "dtype": "uint32",
           "memory_access": null
         },
         {
           "value_id": "p32.def1",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -501,7 +467,6 @@
         {
           "value_id": "unsigned_output.def16",
           "role": "memory",
-          "dtype": "uint32",
           "memory_access": {
             "base_object_id": "ub.unsigned_output",
             "offset": {
@@ -536,13 +501,11 @@
         {
           "value_id": "f32_group.def12",
           "role": "source",
-          "dtype": "fp32",
           "memory_access": null
         },
         {
           "value_id": "p32.def1",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -550,7 +513,6 @@
         {
           "value_id": "float_output.def17",
           "role": "memory",
-          "dtype": "fp32",
           "memory_access": {
             "base_object_id": "ub.float_output",
             "offset": {
@@ -585,13 +547,11 @@
         {
           "value_id": "f32_sum.def14",
           "role": "source",
-          "dtype": "fp32",
           "memory_access": null
         },
         {
           "value_id": "p32.def1",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -599,7 +559,6 @@
         {
           "value_id": "float_output.def18",
           "role": "memory",
-          "dtype": "fp32",
           "memory_access": {
             "base_object_id": "ub.float_output",
             "offset": {

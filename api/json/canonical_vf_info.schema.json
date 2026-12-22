@@ -124,7 +124,7 @@
       "properties": {
         "value_id": {"type": "string", "minLength": 1},
         "role": {"enum": ["source", "destination", "memory", "scalar", "predicate", "config"]},
-        "dtype": {"type": ["string", "null"]},
+        "dtype": {"type": ["string", "null"], "deprecated": true, "writeOnly": true},
         "memory_access": {"anyOf": [{"$ref": "#/$defs/memoryAccess"}, {"type": "null"}]}
       }
     },

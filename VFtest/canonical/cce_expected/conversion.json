@@ -12,7 +12,6 @@
         {
           "value_id": "predicate_inline_0.def0",
           "role": "destination",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -34,19 +33,16 @@
         {
           "value_id": "expv.def1",
           "role": "source",
-          "dtype": "fp32",
           "memory_access": null
         },
         {
           "value_id": "1.0f.def2",
           "role": "scalar",
-          "dtype": "fp32",
           "memory_access": null
         },
         {
           "value_id": "predicate_inline_0.def0",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -54,7 +50,6 @@
         {
           "value_id": "cvt.def3",
           "role": "destination",
-          "dtype": "fp16",
           "memory_access": null
         }
       ],

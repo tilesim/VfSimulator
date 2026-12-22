@@ -7,6 +7,7 @@ from .instruction_catalog import (
     DEFAULT_INSTRUCTION_CATALOG,
     InstructionSpec,
 )
+from .symbols import dtype_element_bytes
 from .schema import CanonicalInstruction, CanonicalVfInfo, OperandRole, StorageKind
 
 
@@ -201,7 +202,14 @@ def validate_instruction_operands(
                 if (
                     catalog_spec.memory_span is not None
                     and value.storage == StorageKind.REGISTER
-                    and value.dtype not in catalog_spec.forms
+                    and (
+                        value.dtype not in catalog_spec.forms
+                        # Store inputs can use a different explicit vector view.
+                        or (
+                            direction == "outputs"
+                            and dtype_element_bytes(value.dtype) != dtype_element_bytes(node.form)
+                        )
+                    )
                 ):
                     error(
                         "catalog_operand_dtype_mismatch",

@@ -105,7 +105,6 @@ class CanonicalValue:
 class CanonicalOperand:
     value_id: str
     role: OperandRole
-    dtype: str | None = None
     memory_access: MemoryAccess | None = None
 
 

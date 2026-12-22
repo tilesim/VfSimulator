@@ -66,7 +66,6 @@
             {
               "value_id": "memA.def7",
               "role": "memory",
-              "dtype": "fp32",
               "memory_access": {
                 "base_object_id": "ub.memA",
                 "offset": {
@@ -83,7 +82,6 @@
             {
               "value_id": "V0.def8",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -100,13 +98,11 @@
             {
               "value_id": "V0.def8",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             },
             {
               "value_id": "legacy_omitted_scalar_0.def9",
               "role": "scalar",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -114,7 +110,6 @@
             {
               "value_id": "V1.def10",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -131,13 +126,11 @@
             {
               "value_id": "V0.def8",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             },
             {
               "value_id": "legacy_omitted_scalar_1.def11",
               "role": "scalar",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -145,7 +138,6 @@
             {
               "value_id": "V2.def12",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -162,13 +154,11 @@
             {
               "value_id": "V2.def12",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             },
             {
               "value_id": "legacy_omitted_scalar_2.def13",
               "role": "scalar",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -176,7 +166,6 @@
             {
               "value_id": "V2.def14",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -193,13 +182,11 @@
             {
               "value_id": "V2.def14",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             },
             {
               "value_id": "legacy_omitted_scalar_3.def15",
               "role": "scalar",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -207,7 +194,6 @@
             {
               "value_id": "V2.def16",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -224,13 +210,11 @@
             {
               "value_id": "V2.def16",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             },
             {
               "value_id": "V2.def16",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -238,7 +222,6 @@
             {
               "value_id": "V3.def17",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -255,13 +238,11 @@
             {
               "value_id": "V3.def17",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             },
             {
               "value_id": "legacy_omitted_scalar_4.def18",
               "role": "scalar",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -269,7 +250,6 @@
             {
               "value_id": "V4.def19",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -286,13 +266,11 @@
             {
               "value_id": "V4.def19",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             },
             {
               "value_id": "legacy_omitted_scalar_5.def20",
               "role": "scalar",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -300,7 +278,6 @@
             {
               "value_id": "V4.def21",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -317,13 +294,11 @@
             {
               "value_id": "V4.def21",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             },
             {
               "value_id": "V3.def17",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -331,7 +306,6 @@
             {
               "value_id": "V4.def22",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -348,13 +322,11 @@
             {
               "value_id": "V4.def22",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             },
             {
               "value_id": "legacy_omitted_scalar_6.def23",
               "role": "scalar",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -362,7 +334,6 @@
             {
               "value_id": "V4.def24",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -379,13 +350,11 @@
             {
               "value_id": "V4.def24",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             },
             {
               "value_id": "V3.def17",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -393,7 +362,6 @@
             {
               "value_id": "V4.def25",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -410,13 +378,11 @@
             {
               "value_id": "V4.def25",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             },
             {
               "value_id": "legacy_omitted_scalar_7.def26",
               "role": "scalar",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -424,7 +390,6 @@
             {
               "value_id": "V4.def27",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -441,13 +406,11 @@
             {
               "value_id": "V4.def27",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             },
             {
               "value_id": "V3.def17",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -455,7 +418,6 @@
             {
               "value_id": "V4.def28",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -472,13 +434,11 @@
             {
               "value_id": "V4.def28",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             },
             {
               "value_id": "legacy_omitted_scalar_8.def29",
               "role": "scalar",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -486,7 +446,6 @@
             {
               "value_id": "V4.def30",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -503,13 +462,11 @@
             {
               "value_id": "V4.def30",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             },
             {
               "value_id": "V3.def17",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -517,7 +474,6 @@
             {
               "value_id": "V4.def31",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -534,13 +490,11 @@
             {
               "value_id": "V4.def31",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             },
             {
               "value_id": "legacy_omitted_scalar_9.def32",
               "role": "scalar",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -548,7 +502,6 @@
             {
               "value_id": "V4.def33",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -565,13 +518,11 @@
             {
               "value_id": "V4.def33",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             },
             {
               "value_id": "V2.def16",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -579,7 +530,6 @@
             {
               "value_id": "V4.def34",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -596,13 +546,11 @@
             {
               "value_id": "V3.def17",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             },
             {
               "value_id": "legacy_omitted_scalar_10.def35",
               "role": "scalar",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -610,7 +558,6 @@
             {
               "value_id": "V5.def36",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -627,13 +574,11 @@
             {
               "value_id": "V5.def36",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             },
             {
               "value_id": "V3.def17",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -641,7 +586,6 @@
             {
               "value_id": "V5.def37",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -658,13 +602,11 @@
             {
               "value_id": "V5.def37",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             },
             {
               "value_id": "legacy_omitted_scalar_11.def38",
               "role": "scalar",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -672,7 +614,6 @@
             {
               "value_id": "V5.def39",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -689,13 +630,11 @@
             {
               "value_id": "V5.def39",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             },
             {
               "value_id": "V3.def17",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -703,7 +642,6 @@
             {
               "value_id": "V5.def40",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -720,13 +658,11 @@
             {
               "value_id": "V5.def40",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             },
             {
               "value_id": "legacy_omitted_scalar_12.def41",
               "role": "scalar",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -734,7 +670,6 @@
             {
               "value_id": "V5.def42",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -751,13 +686,11 @@
             {
               "value_id": "V5.def42",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             },
             {
               "value_id": "V3.def17",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -765,7 +698,6 @@
             {
               "value_id": "V5.def43",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -782,13 +714,11 @@
             {
               "value_id": "V5.def43",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             },
             {
               "value_id": "legacy_omitted_scalar_13.def44",
               "role": "scalar",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -796,7 +726,6 @@
             {
               "value_id": "V5.def45",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -813,13 +742,11 @@
             {
               "value_id": "V5.def45",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             },
             {
               "value_id": "V3.def17",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -827,7 +754,6 @@
             {
               "value_id": "V5.def46",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -844,13 +770,11 @@
             {
               "value_id": "V5.def46",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             },
             {
               "value_id": "legacy_omitted_scalar_14.def47",
               "role": "scalar",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -858,7 +782,6 @@
             {
               "value_id": "V5.def48",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -875,13 +798,11 @@
             {
               "value_id": "V4.def34",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             },
             {
               "value_id": "V5.def48",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -889,7 +810,6 @@
             {
               "value_id": "V5.def49",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -906,13 +826,11 @@
             {
               "value_id": "V5.def49",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             },
             {
               "value_id": "legacy_omitted_scalar_15.def50",
               "role": "scalar",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -920,7 +838,6 @@
             {
               "value_id": "V5.def51",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -937,13 +854,11 @@
             {
               "value_id": "V5.def51",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             },
             {
               "value_id": "V1.def10",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -951,7 +866,6 @@
             {
               "value_id": "V6.def52",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -968,7 +882,6 @@
             {
               "value_id": "V6.def52",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -976,7 +889,6 @@
             {
               "value_id": "memB.def53",
               "role": "memory",
-              "dtype": "fp32",
               "memory_access": {
                 "base_object_id": "ub.memB",
                 "offset": {

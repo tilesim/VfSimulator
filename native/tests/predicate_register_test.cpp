@@ -46,17 +46,17 @@ static void testPredicateSpill(ParamDB &db) {
   load.opcode = "PLDS";
   load.form = "b8";
   load.instructionClass = CanonicalInstructionClass::Load;
-  load.inputs = {{"memory.in", CanonicalOperandRole::Memory, "uint32", access}};
-  load.outputs = {{"predicate", CanonicalOperandRole::Destination, "bool"}};
+  load.inputs = {{"memory.in", CanonicalOperandRole::Memory, access}};
+  load.outputs = {{"predicate", CanonicalOperandRole::Destination}};
   CanonicalInstruction store;
   store.instructionId = "store";
   store.opcode = "PSTS";
   store.form = "b8";
   store.instructionClass = CanonicalInstructionClass::Store;
-  store.inputs = {{"predicate", CanonicalOperandRole::Predicate, "bool"}};
+  store.inputs = {{"predicate", CanonicalOperandRole::Predicate}};
   access.accessKind = CanonicalAccessKind::Write;
   store.outputs = {
-      {"memory.out", CanonicalOperandRole::Memory, "uint32", access}};
+      {"memory.out", CanonicalOperandRole::Memory, access}};
   vf.context = {CanonicalNode::makeInstruction(load),
                 CanonicalNode::makeInstruction(store)};
   require(validateCanonicalVfInfo(vf).ok(), "predicate memory contract");
@@ -116,7 +116,7 @@ int main() {
   pset.form = "b32";
   pset.instructionClass = CanonicalInstructionClass::Compute;
   pset.outputs = {
-      {"mask", CanonicalOperandRole::Destination, "bool", std::nullopt}};
+      {"mask", CanonicalOperandRole::Destination, std::nullopt}};
   vf.context.push_back(CanonicalNode::makeInstruction(pset));
   for (int i = 0; i < 80; ++i) {
     const auto suffix = std::to_string(i);
@@ -130,17 +130,17 @@ int main() {
     c.form = "fp32";
     c.instructionClass = CanonicalInstructionClass::Compute;
     c.inputs = {
-        {"x", CanonicalOperandRole::Source, "fp32", std::nullopt},
-        {"x", CanonicalOperandRole::Source, "fp32", std::nullopt},
-        {"mask", CanonicalOperandRole::Predicate, "bool", std::nullopt}};
+        {"x", CanonicalOperandRole::Source, std::nullopt},
+        {"x", CanonicalOperandRole::Source, std::nullopt},
+        {"mask", CanonicalOperandRole::Predicate, std::nullopt}};
     c.outputs = {
-        {pred, CanonicalOperandRole::Destination, "bool", std::nullopt}};
+        {pred, CanonicalOperandRole::Destination, std::nullopt}};
     vf.context.push_back(CanonicalNode::makeInstruction(c));
     c.instructionId = sel;
     c.opcode = "VSEL";
     c.inputs.back().valueId = pred;
     c.outputs = {
-        {dst, CanonicalOperandRole::Destination, "fp32", std::nullopt}};
+        {dst, CanonicalOperandRole::Destination, std::nullopt}};
     vf.context.push_back(CanonicalNode::makeInstruction(c));
   }
   require(validateCanonicalVfInfo(vf).ok(), "predicate canonical validation");

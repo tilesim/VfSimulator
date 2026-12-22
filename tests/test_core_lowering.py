@@ -28,6 +28,8 @@ class CanonicalCoreLoweringTest(unittest.TestCase):
         payload = CoreLoweringPass().lower(vf_info)
         self.assertEqual(payload['fallback_dtype'], 'fp32')
         self.assertNotIn('dtype', payload)
+        for value in payload['values'].values():
+            self.assertNotIn('dtype', value)
         loop = payload['program'][0]
         load = loop['body'][0]
         self.assertEqual(loop['name'], 'loop.row')
@@ -87,13 +89,13 @@ class CanonicalCoreLoweringTest(unittest.TestCase):
             builder.register_value(definition_id, logical_id=logical_id, storage=storage, dtype='fp32', shape=(64,), producer_node_id=producer, storage_object_id=storage_object)
 
         def memory_operand(value_id, object_id, access_kind):
-            return CanonicalOperand(value_id, OperandRole.MEMORY, 'fp32', MemoryAccess(object_id, AffineExpression(constant=0), access_kind, span=64))
+            return CanonicalOperand(value_id, OperandRole.MEMORY, MemoryAccess(object_id, AffineExpression(constant=0), access_kind, span=64))
         with builder.loop('loop.main', induction=InductionVariable('i'), count=1):
-            builder.add_instruction('inst.load', opcode='VLDS', instruction_class=InstructionClass.LOAD, form='fp32', inputs=(memory_operand('input.0', 'ub.input', AccessKind.READ),), outputs=(CanonicalOperand('loaded.0', OperandRole.DESTINATION, 'fp32'),))
-            builder.add_instruction('inst.add', opcode='VADD', instruction_class=InstructionClass.COMPUTE, form='fp32', inputs=(CanonicalOperand('loaded.0', OperandRole.SOURCE, 'fp32'), CanonicalOperand('rhs.0', OperandRole.SOURCE, 'fp32')), outputs=(CanonicalOperand('sum.0', OperandRole.DESTINATION, 'fp32'),))
-            builder.add_instruction('inst.store', opcode='VSTS', instruction_class=InstructionClass.STORE, form='fp32', inputs=(CanonicalOperand('sum.0', OperandRole.SOURCE, 'fp32'),), outputs=(memory_operand('output.1', 'ub.output', AccessKind.WRITE),))
+            builder.add_instruction('inst.load', opcode='VLDS', instruction_class=InstructionClass.LOAD, form='fp32', inputs=(memory_operand('input.0', 'ub.input', AccessKind.READ),), outputs=(CanonicalOperand('loaded.0', OperandRole.DESTINATION),))
+            builder.add_instruction('inst.add', opcode='VADD', instruction_class=InstructionClass.COMPUTE, form='fp32', inputs=(CanonicalOperand('loaded.0', OperandRole.SOURCE), CanonicalOperand('rhs.0', OperandRole.SOURCE)), outputs=(CanonicalOperand('sum.0', OperandRole.DESTINATION),))
+            builder.add_instruction('inst.store', opcode='VSTS', instruction_class=InstructionClass.STORE, form='fp32', inputs=(CanonicalOperand('sum.0', OperandRole.SOURCE),), outputs=(memory_operand('output.1', 'ub.output', AccessKind.WRITE),))
             builder.add_membar('membar.store_load', barrier='VST_VLD')
-            builder.add_instruction('inst.reload', opcode='VLDS', instruction_class=InstructionClass.LOAD, form='fp32', inputs=(memory_operand('after.0', 'ub.after', AccessKind.READ),), outputs=(CanonicalOperand('reloaded.0', OperandRole.DESTINATION, 'fp32'),))
+            builder.add_instruction('inst.reload', opcode='VLDS', instruction_class=InstructionClass.LOAD, form='fp32', inputs=(memory_operand('after.0', 'ub.after', AccessKind.READ),), outputs=(CanonicalOperand('reloaded.0', OperandRole.DESTINATION),))
         vf_info = builder.build()
         lowered = CoreLoweringPass().lower(vf_info)
         self.assertEqual(lowered['program'][0]['body'][3]['static_instruction_id'], 'membar.store_load')
@@ -113,7 +115,7 @@ class CanonicalCoreLoweringTest(unittest.TestCase):
         payload = json.loads((self.fixtures / 'v1_valid_loop_carried.json').read_text(encoding='utf-8'))
         payload['context'][0]['count'] = count
         payload['values']['out.0'] = {'definition_id': 'out.0', 'logical_id': 'out', 'storage': 'Register', 'dtype': 'fp32', 'producer_node_id': 'inst.after'}
-        payload['context'].append({'kind': 'instruction', 'instruction_id': 'inst.after', 'opcode': 'VEXP', 'instruction_class': 'compute', 'form': 'fp32', 'inputs': [{'value_id': 'acc.exit', 'role': 'source', 'dtype': 'fp32'}], 'outputs': [{'value_id': 'out.0', 'role': 'destination', 'dtype': 'fp32'}]})
+        payload['context'].append({'kind': 'instruction', 'instruction_id': 'inst.after', 'opcode': 'VEXP', 'instruction_class': 'compute', 'form': 'fp32', 'inputs': [{'value_id': 'acc.exit', 'role': 'source'}], 'outputs': [{'value_id': 'out.0', 'role': 'destination'}]})
         return InputAPI.from_canonical(canonical_vf_info_from_dict(payload))
 
     def _lower_and_expand(self, vf_info, count):
@@ -201,7 +203,7 @@ class CanonicalCoreLoweringTest(unittest.TestCase):
 
     @staticmethod
     def _accumulator_loop(loop_id, instruction_id, induction, entry_value_id, back_edge_value_id, exit_value_id, *, count=2):
-        return {'kind': 'loop', 'loop_id': loop_id, 'induction': {'variable_id': induction, 'start': 0, 'step': 1}, 'count': count, 'unroll': 1, 'carried_values': [{'logical_id': 'acc', 'entry_value_id': entry_value_id, 'back_edge_value_id': back_edge_value_id, 'exit_value_id': exit_value_id}], 'body': [{'kind': 'instruction', 'instruction_id': instruction_id, 'opcode': 'VADD', 'instruction_class': 'compute', 'form': 'fp32', 'inputs': [{'value_id': entry_value_id, 'role': 'source', 'dtype': 'fp32'}, {'value_id': 'rhs.entry', 'role': 'source', 'dtype': 'fp32'}], 'outputs': [{'value_id': back_edge_value_id, 'role': 'destination', 'dtype': 'fp32'}]}]}
+        return {'kind': 'loop', 'loop_id': loop_id, 'induction': {'variable_id': induction, 'start': 0, 'step': 1}, 'count': count, 'unroll': 1, 'carried_values': [{'logical_id': 'acc', 'entry_value_id': entry_value_id, 'back_edge_value_id': back_edge_value_id, 'exit_value_id': exit_value_id}], 'body': [{'kind': 'instruction', 'instruction_id': instruction_id, 'opcode': 'VADD', 'instruction_class': 'compute', 'form': 'fp32', 'inputs': [{'value_id': entry_value_id, 'role': 'source'}, {'value_id': 'rhs.entry', 'role': 'source'}], 'outputs': [{'value_id': back_edge_value_id, 'role': 'destination'}]}]}
 
     def test_invalid_direct_canonical_input_is_rejected_by_api(self):
         invalid = CanonicalVfInfo(context=(object(),), values={})

@@ -95,11 +95,10 @@ class CanonicalVfInfoValidatorTest(unittest.TestCase):
                 CanonicalOperand(
                     "input.0",
                     OperandRole.MEMORY,
-                    "fp32",
                     self._memory("ub.input", AccessKind.READ),
                 ),
             ),
-            outputs=(CanonicalOperand("acc.0", OperandRole.DESTINATION, "fp32"),),
+            outputs=(CanonicalOperand("acc.0", OperandRole.DESTINATION),),
             source_location=SourceLocation("fixture.cce", 12, 3),
         )
         store = CanonicalInstruction(
@@ -107,12 +106,11 @@ class CanonicalVfInfoValidatorTest(unittest.TestCase):
             "VSTS",
             InstructionClass.STORE,
             "fp32",
-            inputs=(CanonicalOperand("acc.0", OperandRole.SOURCE, "fp32"),),
+            inputs=(CanonicalOperand("acc.0", OperandRole.SOURCE),),
             outputs=(
                 CanonicalOperand(
                     "output.0",
                     OperandRole.MEMORY,
-                    "fp32",
                     self._memory("ub.output", AccessKind.WRITE),
                 ),
             ),
@@ -237,7 +235,7 @@ class CanonicalVfInfoValidatorTest(unittest.TestCase):
             "VADD",
             InstructionClass.COMPUTE,
             "fp32",
-            (CanonicalOperand("ghost.0", OperandRole.SOURCE, "fp32"),),
+            (CanonicalOperand("ghost.0", OperandRole.SOURCE),),
         )
         barrier = CanonicalMembar("membar.0", "VST_VLD")
         barrier_consumer = CanonicalInstruction(
@@ -245,7 +243,7 @@ class CanonicalVfInfoValidatorTest(unittest.TestCase):
             "VADD",
             InstructionClass.COMPUTE,
             "fp32",
-            (CanonicalOperand("barrier.0", OperandRole.SOURCE, "fp32"),),
+            (CanonicalOperand("barrier.0", OperandRole.SOURCE),),
         )
         duplicate_producer = CanonicalInstruction(
             "inst.duplicate",
@@ -254,8 +252,8 @@ class CanonicalVfInfoValidatorTest(unittest.TestCase):
             "fp32",
             (),
             (
-                CanonicalOperand("duplicate.0", OperandRole.DESTINATION, "fp32"),
-                CanonicalOperand("duplicate.0", OperandRole.DESTINATION, "fp32"),
+                CanonicalOperand("duplicate.0", OperandRole.DESTINATION),
+                CanonicalOperand("duplicate.0", OperandRole.DESTINATION),
             ),
         )
         values = {
@@ -365,8 +363,8 @@ class CanonicalVfInfoValidatorTest(unittest.TestCase):
             "VUNKNOWN",
             InstructionClass.COMPUTE,
             "fp32",
-            (CanonicalOperand("acc.0", OperandRole.SOURCE, "fp32"),),
-            (CanonicalOperand("acc.1", OperandRole.DESTINATION, "fp32"),),
+            (CanonicalOperand("acc.0", OperandRole.SOURCE),),
+            (CanonicalOperand("acc.1", OperandRole.DESTINATION),),
         )
         values = {
             "acc.0": CanonicalValue("acc.0", "acc", StorageKind.REGISTER, "fp32"),
@@ -390,8 +388,7 @@ class CanonicalVfInfoValidatorTest(unittest.TestCase):
             (
                 CanonicalOperand(
                     "input.0",
-                    "anything",
-                    "fp16",  # type: ignore[arg-type]
+                    "anything",  # type: ignore[arg-type]
                     self._memory("ub.output", AccessKind.READ),
                 ),
             ),
@@ -404,7 +401,6 @@ class CanonicalVfInfoValidatorTest(unittest.TestCase):
         }
         self.assertIn("duplicate_node_id", codes)
         self.assertIn("unsupported_operand_role", codes)
-        self.assertIn("operand_dtype_mismatch", codes)
         self.assertIn("memory_base_object_mismatch", codes)
 
     def test_affine_variables_must_be_declared(self):
@@ -419,7 +415,7 @@ class CanonicalVfInfoValidatorTest(unittest.TestCase):
             "VLDS",
             InstructionClass.LOAD,
             "fp32",
-            (CanonicalOperand("input.0", OperandRole.MEMORY, "fp32", memory),),
+            (CanonicalOperand("input.0", OperandRole.MEMORY, memory),),
             (CanonicalOperand("acc.0", OperandRole.DESTINATION),),
         )
         codes = {
@@ -434,8 +430,8 @@ class CanonicalVfInfoValidatorTest(unittest.TestCase):
             "VADD",
             InstructionClass.COMPUTE,
             "fp32",
-            (CanonicalOperand("acc.entry", OperandRole.SOURCE, "fp32"),),
-            (CanonicalOperand("acc.back", OperandRole.DESTINATION, "fp32"),),
+            (CanonicalOperand("acc.entry", OperandRole.SOURCE),),
+            (CanonicalOperand("acc.back", OperandRole.DESTINATION),),
         )
         loop = CanonicalLoop(
             "loop.acc",
@@ -470,7 +466,7 @@ class CanonicalVfInfoValidatorTest(unittest.TestCase):
             InstructionClass.COMPUTE,
             "fp32",
             (),
-            (CanonicalOperand("acc.back", OperandRole.DESTINATION, "fp32"),),
+            (CanonicalOperand("acc.back", OperandRole.DESTINATION),),
         )
         codes = {
             item.code
@@ -494,7 +490,7 @@ class CanonicalVfInfoValidatorTest(unittest.TestCase):
             "VLDS",
             InstructionClass.LOAD,
             "fp32",
-            (CanonicalOperand("input.0", OperandRole.MEMORY, "fp32", invalid_memory),),
+            (CanonicalOperand("input.0", OperandRole.MEMORY, invalid_memory),),
             (CanonicalOperand("acc.0", OperandRole.DESTINATION),),
             attributes={"huge": 2**100, "infinite": math.inf},
         )

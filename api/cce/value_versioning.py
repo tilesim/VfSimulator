@@ -345,7 +345,6 @@ class ValueVersioningPass:
         access: AdapterMemoryAccess | None,
         induction_variables: frozenset[str],
     ) -> CanonicalOperand:
-        value = self._values[definition_id]
         if storage == StorageKind.UB:
             access_kind = AccessKind.WRITE if is_output else AccessKind.READ
             if access is not None:
@@ -353,9 +352,8 @@ class ValueVersioningPass:
             return CanonicalOperand(
                 value_id=definition_id,
                 role=catalog_role or OperandRole.MEMORY,
-                dtype=value.dtype,
                 memory_access=MemoryAccess(
-                    base_object_id=str(value.storage_object_id),
+                    base_object_id=str(self._values[definition_id].storage_object_id),
                     offset=parse_affine_expression(
                         access.offset if access is not None else 0,
                         params=self._params,
@@ -386,7 +384,7 @@ class ValueVersioningPass:
                 else OperandRole.SOURCE
             )
         )
-        return CanonicalOperand(definition_id, role, value.dtype)
+        return CanonicalOperand(definition_id, role)
 
     def _version_loop(
         self,

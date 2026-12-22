@@ -131,7 +131,6 @@ class Versioner {
     const auto &value = vf_.values.at(id);
     CanonicalOperand o;
     o.valueId = id;
-    o.dtype = value.dtype;
     o.role = role(catalogRole);
     if (value.storage == CanonicalStorageKind::UB) {
       if (o.role == CanonicalOperandRole::Unknown)

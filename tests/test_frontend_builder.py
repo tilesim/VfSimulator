@@ -36,7 +36,6 @@ class VfInfoBuilderTest(unittest.TestCase):
                 CanonicalOperand(
                     "input.0",
                     OperandRole.MEMORY,
-                    "fp32",
                     MemoryAccess(
                         "ub.input",
                         AffineExpression(constant=0),
@@ -47,7 +46,7 @@ class VfInfoBuilderTest(unittest.TestCase):
             ),
             outputs=(
                 CanonicalOperand(
-                    "value.0", OperandRole.DESTINATION, "fp32"
+                    "value.0", OperandRole.DESTINATION
                 ),
             ),
             source_location=SourceLocation("builder_test.cce", 7, 3),
@@ -114,9 +113,9 @@ class VfInfoBuilderTest(unittest.TestCase):
             opcode="VADD",
             instruction_class=InstructionClass.COMPUTE,
             form="fp32",
-            inputs=(CanonicalOperand("src.0", OperandRole.SOURCE, "fp32"),),
+            inputs=(CanonicalOperand("src.0", OperandRole.SOURCE),),
             outputs=(
-                CanonicalOperand("dst.0", OperandRole.DESTINATION, "fp32"),
+                CanonicalOperand("dst.0", OperandRole.DESTINATION),
             ),
         )
 

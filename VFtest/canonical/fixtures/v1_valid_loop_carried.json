@@ -51,11 +51,11 @@
           "instruction_class": "compute",
           "form": "fp32",
           "inputs": [
-            {"value_id": "acc.entry", "role": "source", "dtype": "fp32"},
-            {"value_id": "rhs.entry", "role": "source", "dtype": "fp32"}
+            {"value_id": "acc.entry", "role": "source"},
+            {"value_id": "rhs.entry", "role": "source"}
           ],
           "outputs": [
-            {"value_id": "acc.back", "role": "destination", "dtype": "fp32"}
+            {"value_id": "acc.back", "role": "destination"}
           ]
         }
       ]

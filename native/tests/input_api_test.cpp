@@ -124,6 +124,12 @@ int main() {
         instructionCatalog.lookupMemoryMode(op, "DS_B16")->usesSpecialLoadSlot)
       throw std::runtime_error("Unexpected shared load slot in catalog");
   }
+  auto badWidth = packed;
+  const auto &load = std::get<CanonicalInstruction>(badWidth.context.at(1).payload);
+  badWidth.values.at(load.outputs.front().valueId).dtype = "fp32";
+  if (!hasDiagnostic(validateCanonicalVfInfo(badWidth),
+                     "catalog_operand_dtype_mismatch"))
+    throw std::runtime_error("Packed fp16 load accepted a 32-bit register value");
   packed.values.at("count.0").dtype = "fp32";
   if (validateCanonicalVfInfo(packed).ok())
     throw std::runtime_error("PLT accepted floating-point element count");

@@ -940,7 +940,6 @@ public:
       ValueInfo value;
       value.valueId = identity;
       value.storage = source->second.storage;
-      value.dtype = source->second.dtype;
       value.shape = source->second.shape;
       value.streamLoop =
           frames_.empty() ? -1 : static_cast<int32_t>(frames_.front().topBlockId);

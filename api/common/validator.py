@@ -310,10 +310,6 @@ def validate_canonical_vf_info(vf_info: CanonicalVfInfo) -> ValidationResult:
                     path=path,
                     role=operand.role.value,
                 )
-        if operand.dtype is not None and operand.dtype != value.dtype:
-            error(
-                "operand_dtype_mismatch", "Operand dtype differs from value", path=path
-            )
         if direction == "input" and (
             (operand.role == OperandRole.PREDICATE)
             != (value.storage == StorageKind.PREDICATE_REGISTER)

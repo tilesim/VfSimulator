@@ -108,9 +108,9 @@ class InputApiTest(unittest.TestCase):
                                        dtype="fp32", producer_node_id=producer)
             builder.add_instruction(
                 "inst.add", opcode="VADD", instruction_class=InstructionClass.COMPUTE, form="fp32",
-                inputs=(CanonicalOperand("lhs", OperandRole.SOURCE, "fp32"),
-                        CanonicalOperand("rhs", OperandRole.SOURCE, "fp32")),
-                outputs=(CanonicalOperand("out", OperandRole.DESTINATION, "fp32"),),
+                inputs=(CanonicalOperand("lhs", OperandRole.SOURCE),
+                        CanonicalOperand("rhs", OperandRole.SOURCE)),
+                outputs=(CanonicalOperand("out", OperandRole.DESTINATION),),
             )
             loaders = {
                 "cce": lambda: InputAPI.load_cce(cce),

@@ -35,13 +35,13 @@ def carried_chain(stages=3, trips=20, unroll=1, registers=8):
         carried.append(LoopCarriedValue(logical, entry,
                        'v.load.0' if stage == 0 else f'entry.{stage-1}', exit_id))
     load = CanonicalInstruction('vload.0', 'VLDS', InstructionClass.LOAD, 'fp32',
-        inputs=(CanonicalOperand('mem.in', OperandRole.MEMORY, 'fp32', MemoryAccess(
+        inputs=(CanonicalOperand('mem.in', OperandRole.MEMORY, MemoryAccess(
             'ub.mem', AffineExpression(terms=(AffineTerm('i0', 64),)), AccessKind.READ, 64)),),
-        outputs=(CanonicalOperand('v.load.0', OperandRole.DESTINATION, 'fp32'),))
+        outputs=(CanonicalOperand('v.load.0', OperandRole.DESTINATION),))
     add = CanonicalInstruction('vadd.0', 'VADD', InstructionClass.COMPUTE, 'fp32',
-        inputs=(CanonicalOperand(f'entry.{stages-1}', OperandRole.SOURCE, 'fp32'),
-                CanonicalOperand('v.load.0', OperandRole.SOURCE, 'fp32')),
-        outputs=(CanonicalOperand('o.add.0', OperandRole.DESTINATION, 'fp32'),))
+        inputs=(CanonicalOperand(f'entry.{stages-1}', OperandRole.SOURCE),
+                CanonicalOperand('v.load.0', OperandRole.SOURCE)),
+        outputs=(CanonicalOperand('o.add.0', OperandRole.DESTINATION),))
     loop = CanonicalLoop('loop.0', InductionVariable('i0'), trips, unroll,
                          tuple(carried), (load, add))
     return InputAPI.from_canonical(CanonicalVfInfo((loop,), values,
@@ -129,9 +129,9 @@ class CarriedLifetimeTests(unittest.TestCase):
             if storage == StorageKind.PREDICATE_REGISTER:
                 values['nested.entry'] = replace(entry, producer_node_id='pset.entry')
                 pset = CanonicalInstruction('pset.entry', 'PSET_B32', InstructionClass.COMPUTE, 'b32',
-                    outputs=(CanonicalOperand('nested.entry', OperandRole.DESTINATION, 'bool'),))
+                    outputs=(CanonicalOperand('nested.entry', OperandRole.DESTINATION),))
                 load, add, inner = outer.body
-                add = replace(add, inputs=(*add.inputs, CanonicalOperand('nested.entry', OperandRole.PREDICATE, 'bool')))
+                add = replace(add, inputs=(*add.inputs, CanonicalOperand('nested.entry', OperandRole.PREDICATE)))
                 context = (pset, replace(outer, body=(load, add, inner)))
             with self.subTest(storage=storage):
                 self.compare(InputAPI.from_canonical(replace(vf, values=values, context=context,

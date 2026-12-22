@@ -12,7 +12,6 @@
         {
           "value_id": "p.def0",
           "role": "destination",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -34,7 +33,6 @@
         {
           "value_id": "input.def1",
           "role": "memory",
-          "dtype": "fp32",
           "memory_access": {
             "base_object_id": "ub.input",
             "offset": {
@@ -55,7 +53,6 @@
         {
           "value_id": "f.def2",
           "role": "destination",
-          "dtype": "fp32",
           "memory_access": null
         }
       ],
@@ -77,13 +74,11 @@
         {
           "value_id": "f.def2",
           "role": "source",
-          "dtype": "fp32",
           "memory_access": null
         },
         {
           "value_id": "p.def0",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -91,7 +86,6 @@
         {
           "value_id": "i.def3",
           "role": "destination",
-          "dtype": "int32",
           "memory_access": null
         }
       ],
@@ -113,13 +107,11 @@
         {
           "value_id": "i.def3",
           "role": "source",
-          "dtype": "int32",
           "memory_access": null
         },
         {
           "value_id": "p.def0",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -127,7 +119,6 @@
         {
           "value_id": "j.def4",
           "role": "destination",
-          "dtype": "int32",
           "memory_access": null
         }
       ],
@@ -149,13 +140,11 @@
         {
           "value_id": "f.def2",
           "role": "source",
-          "dtype": "fp32",
           "memory_access": null
         },
         {
           "value_id": "p.def0",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -163,7 +152,6 @@
         {
           "value_id": "wide.def5",
           "role": "destination",
-          "dtype": "int64",
           "memory_access": null
         }
       ],
@@ -185,13 +173,11 @@
         {
           "value_id": "j.def4",
           "role": "source",
-          "dtype": "int32",
           "memory_access": null
         },
         {
           "value_id": "p.def0",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -199,7 +185,6 @@
         {
           "value_id": "wide_integer.def6",
           "role": "destination",
-          "dtype": "int64",
           "memory_access": null
         }
       ],
@@ -221,13 +206,11 @@
         {
           "value_id": "wide_integer.def6",
           "role": "source",
-          "dtype": "int64",
           "memory_access": null
         },
         {
           "value_id": "p.def0",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -235,7 +218,6 @@
         {
           "value_id": "out.def7",
           "role": "destination",
-          "dtype": "fp32",
           "memory_access": null
         }
       ],
@@ -257,13 +239,11 @@
         {
           "value_id": "wide.def5",
           "role": "source",
-          "dtype": "int64",
           "memory_access": null
         },
         {
           "value_id": "p.def0",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -271,7 +251,6 @@
         {
           "value_id": "narrow.def8",
           "role": "destination",
-          "dtype": "int32",
           "memory_access": null
         }
       ],
@@ -293,7 +272,6 @@
         {
           "value_id": "j.def4",
           "role": "source",
-          "dtype": "int32",
           "memory_access": null
         }
       ],
@@ -301,7 +279,6 @@
         {
           "value_id": "j.def9",
           "role": "destination",
-          "dtype": "int32",
           "memory_access": null
         }
       ],
@@ -323,7 +300,6 @@
         {
           "value_id": "j.def9",
           "role": "source",
-          "dtype": "int32",
           "memory_access": null
         }
       ],
@@ -331,7 +307,6 @@
         {
           "value_id": "j.def10",
           "role": "destination",
-          "dtype": "int32",
           "memory_access": null
         }
       ],

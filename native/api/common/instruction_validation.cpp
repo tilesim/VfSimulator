@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: CANN-1.0
 
 #include "native/api/common/instruction_validation.h"
+#include "native/api/common/dtype.h"
+
 namespace vfsim {
 namespace {
 std::optional<CatalogInstructionClass>
@@ -228,7 +230,10 @@ void validateInstructionOperands(const CanonicalVfInfo &vfInfo,
                 inst.sourceLocation);
         if (catalogSpec->memorySpan &&
             value->second.storage == CanonicalStorageKind::Register &&
-            !catalogSpec->forms.count(value->second.dtype))
+            (!catalogSpec->forms.count(value->second.dtype) ||
+             // Store inputs can use a different explicit vector view.
+             (!input && canonicalDtypeElementBytes(value->second.dtype) !=
+                            canonicalDtypeElementBytes(inst.form))))
           error("catalog_operand_dtype_mismatch",
                 "Operand dtype conflicts with Catalog memory mode",
                 operandPath(), inst.sourceLocation);

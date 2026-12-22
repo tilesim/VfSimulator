@@ -25,6 +25,18 @@ class CanonicalJsonVfInfoAdapterTest(unittest.TestCase):
         self.assertEqual(vf_info.schema_version, 1)
         self.assertEqual(vf_info.context[0].loop_id, "loop.row")
 
+    def test_operand_type_is_resolved_from_value_table(self):
+        payload = json.loads((self.fixtures / "v1_valid_loop.json").read_text())
+        load = payload["context"][0]["body"][0]
+        load["inputs"][0]["dtype"] = "fp32"
+        vf = CanonicalJsonVfInfoAdapter.from_payload(payload)
+        encoded = canonical_vf_info_to_dict(vf)
+        load = encoded["context"][0]["body"][0]
+        self.assertEqual(load["form"], "fp32")
+        for operand in load["inputs"] + load["outputs"]:
+            self.assertNotIn("dtype", operand)
+            self.assertEqual(encoded["values"][operand["value_id"]]["dtype"], "fp32")
+
     def test_canonical_serialization_round_trip(self):
         vf_info = InputAPI.load_json(self.fixtures / "v1_valid_loop.json")
         restored = CanonicalJsonVfInfoAdapter.from_payload(

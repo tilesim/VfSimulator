@@ -12,7 +12,6 @@
         {
           "value_id": "p.def0",
           "role": "destination",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -34,7 +33,6 @@
         {
           "value_id": "p.def0",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -42,7 +40,6 @@
         {
           "value_id": "spill.def1",
           "role": "memory",
-          "dtype": "uint32",
           "memory_access": {
             "base_object_id": "ub.spill",
             "offset": {
@@ -88,7 +85,6 @@
         {
           "value_id": "spill.def2",
           "role": "memory",
-          "dtype": "uint32",
           "memory_access": {
             "base_object_id": "ub.spill",
             "offset": {
@@ -109,7 +105,6 @@
         {
           "value_id": "q.def3",
           "role": "destination",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -131,7 +126,6 @@
         {
           "value_id": "q.def3",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -139,7 +133,6 @@
         {
           "value_id": "spill.def4",
           "role": "memory",
-          "dtype": "uint32",
           "memory_access": {
             "base_object_id": "ub.spill",
             "offset": {
@@ -174,13 +167,11 @@
         {
           "value_id": "1.0f.def5",
           "role": "source",
-          "dtype": "fp32",
           "memory_access": null
         },
         {
           "value_id": "q.def3",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -188,7 +179,6 @@
         {
           "value_id": "x.def6",
           "role": "destination",
-          "dtype": "fp32",
           "memory_access": null
         }
       ],
@@ -210,13 +200,11 @@
         {
           "value_id": "x.def6",
           "role": "source",
-          "dtype": "fp32",
           "memory_access": null
         },
         {
           "value_id": "p.def0",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -224,7 +212,6 @@
         {
           "value_id": "out.def7",
           "role": "memory",
-          "dtype": "fp32",
           "memory_access": {
             "base_object_id": "ub.out",
             "offset": {

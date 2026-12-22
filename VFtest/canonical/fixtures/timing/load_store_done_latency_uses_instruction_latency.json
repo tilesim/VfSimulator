@@ -30,7 +30,6 @@
             {
               "value_id": "memA.def1",
               "role": "memory",
-              "dtype": "fp32",
               "memory_access": {
                 "base_object_id": "ub.memA",
                 "offset": {
@@ -50,7 +49,6 @@
             {
               "value_id": "v0.def2",
               "role": "destination",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -67,7 +65,6 @@
             {
               "value_id": "v0.def2",
               "role": "source",
-              "dtype": "fp32",
               "memory_access": null
             }
           ],
@@ -75,7 +72,6 @@
             {
               "value_id": "memB.def3",
               "role": "memory",
-              "dtype": "fp32",
               "memory_access": {
                 "base_object_id": "ub.memB",
                 "offset": {

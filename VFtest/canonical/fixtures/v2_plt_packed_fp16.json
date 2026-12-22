@@ -11,7 +11,6 @@
         {
           "value_id": "count.0",
           "role": "scalar",
-          "dtype": null,
           "memory_access": null
         }
       ],
@@ -19,13 +18,11 @@
         {
           "value_id": "mask.def0",
           "role": "destination",
-          "dtype": "bool",
           "memory_access": null
         },
         {
           "value_id": "count.1",
           "role": "destination",
-          "dtype": null,
           "memory_access": null
         }
       ],
@@ -44,7 +41,6 @@
         {
           "value_id": "input.def1",
           "role": "memory",
-          "dtype": "fp16",
           "memory_access": {
             "base_object_id": "ub.input",
             "offset": {
@@ -65,7 +61,6 @@
         {
           "value_id": "x.def2",
           "role": "destination",
-          "dtype": "fp16",
           "memory_access": null
         }
       ],
@@ -84,13 +79,11 @@
         {
           "value_id": "x.def2",
           "role": "source",
-          "dtype": "fp16",
           "memory_access": null
         },
         {
           "value_id": "mask.def0",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -98,7 +91,6 @@
         {
           "value_id": "out.def3",
           "role": "memory",
-          "dtype": "fp16",
           "memory_access": {
             "base_object_id": "ub.out",
             "offset": {

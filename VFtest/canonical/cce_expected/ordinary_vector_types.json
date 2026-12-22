@@ -12,7 +12,6 @@
         {
           "value_id": "p.def0",
           "role": "destination",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -35,7 +34,6 @@
         {
           "value_id": "q.def1",
           "role": "destination",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -57,7 +55,6 @@
         {
           "value_id": "input.def2",
           "role": "memory",
-          "dtype": "int16",
           "memory_access": {
             "base_object_id": "ub.input",
             "offset": {
@@ -78,7 +75,6 @@
         {
           "value_id": "a.def3",
           "role": "destination",
-          "dtype": "int16",
           "memory_access": null
         }
       ],
@@ -100,13 +96,11 @@
         {
           "value_id": "a.def3",
           "role": "source",
-          "dtype": "int16",
           "memory_access": null
         },
         {
           "value_id": "p.def0",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -114,7 +108,6 @@
         {
           "value_id": "b.def4",
           "role": "destination",
-          "dtype": "int16",
           "memory_access": null
         }
       ],
@@ -136,19 +129,16 @@
         {
           "value_id": "u.def5",
           "role": "source",
-          "dtype": "uint16",
           "memory_access": null
         },
         {
           "value_id": "b.def4",
           "role": "source",
-          "dtype": "int16",
           "memory_access": null
         },
         {
           "value_id": "p.def0",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -156,7 +146,6 @@
         {
           "value_id": "u.def6",
           "role": "destination",
-          "dtype": "uint16",
           "memory_access": null
         }
       ],
@@ -178,25 +167,21 @@
         {
           "value_id": "a.def3",
           "role": "source",
-          "dtype": "int16",
           "memory_access": null
         },
         {
           "value_id": "a.def3",
           "role": "source",
-          "dtype": "int16",
           "memory_access": null
         },
         {
           "value_id": "b.def4",
           "role": "source",
-          "dtype": "int16",
           "memory_access": null
         },
         {
           "value_id": "p.def0",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -204,7 +189,6 @@
         {
           "value_id": "a.def7",
           "role": "destination",
-          "dtype": "int16",
           "memory_access": null
         }
       ],
@@ -226,19 +210,16 @@
         {
           "value_id": "c0.def8",
           "role": "source",
-          "dtype": "uint32",
           "memory_access": null
         },
         {
           "value_id": "c1.def9",
           "role": "source",
-          "dtype": "uint32",
           "memory_access": null
         },
         {
           "value_id": "q.def1",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -246,13 +227,11 @@
         {
           "value_id": "carry.def10",
           "role": "destination",
-          "dtype": "bool",
           "memory_access": null
         },
         {
           "value_id": "c0.def11",
           "role": "destination",
-          "dtype": "uint32",
           "memory_access": null
         }
       ],
@@ -274,25 +253,21 @@
         {
           "value_id": "c0.def11",
           "role": "source",
-          "dtype": "uint32",
           "memory_access": null
         },
         {
           "value_id": "c1.def9",
           "role": "source",
-          "dtype": "uint32",
           "memory_access": null
         },
         {
           "value_id": "carry.def10",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         },
         {
           "value_id": "q.def1",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -300,13 +275,11 @@
         {
           "value_id": "carry.def12",
           "role": "destination",
-          "dtype": "bool",
           "memory_access": null
         },
         {
           "value_id": "c1.def13",
           "role": "destination",
-          "dtype": "uint32",
           "memory_access": null
         }
       ],
@@ -328,19 +301,16 @@
         {
           "value_id": "c0.def11",
           "role": "source",
-          "dtype": "uint32",
           "memory_access": null
         },
         {
           "value_id": "c1.def13",
           "role": "source",
-          "dtype": "uint32",
           "memory_access": null
         },
         {
           "value_id": "q.def1",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -348,13 +318,11 @@
         {
           "value_id": "lo.def14",
           "role": "destination",
-          "dtype": "uint32",
           "memory_access": null
         },
         {
           "value_id": "hi.def15",
           "role": "destination",
-          "dtype": "uint32",
           "memory_access": null
         }
       ],
@@ -376,13 +344,11 @@
         {
           "value_id": "factor.def16",
           "role": "source",
-          "dtype": "fp32",
           "memory_access": null
         },
         {
           "value_id": "p.def0",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -390,7 +356,6 @@
         {
           "value_id": "vfsim_vector_0.def17",
           "role": "destination",
-          "dtype": "bf16",
           "memory_access": null
         }
       ],
@@ -412,19 +377,16 @@
         {
           "value_id": "x.def18",
           "role": "source",
-          "dtype": "bf16",
           "memory_access": null
         },
         {
           "value_id": "vfsim_vector_0.def17",
           "role": "source",
-          "dtype": "bf16",
           "memory_access": null
         },
         {
           "value_id": "p.def0",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -432,7 +394,6 @@
         {
           "value_id": "y.def19",
           "role": "destination",
-          "dtype": "bf16",
           "memory_access": null
         }
       ],
@@ -454,13 +415,11 @@
         {
           "value_id": "u.def6",
           "role": "source",
-          "dtype": "uint16",
           "memory_access": null
         },
         {
           "value_id": "p.def0",
           "role": "predicate",
-          "dtype": "bool",
           "memory_access": null
         }
       ],
@@ -468,7 +427,6 @@
         {
           "value_id": "output.def20",
           "role": "memory",
-          "dtype": "uint16",
           "memory_access": {
             "base_object_id": "ub.output",
             "offset": {
