@@ -1298,13 +1298,6 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "uint32",
-            "uint32"
-          ],
-          "dst_dtypes": [
-            "uint32"
-          ],
           "dtype": "uint32"
         },
         "bf16": {
@@ -1388,12 +1381,6 @@
           "latency": 7,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "int32"
-          ],
-          "dst_dtypes": [
-            "int32"
-          ],
           "dtype": "int32",
           "execution_resource": "ADD_DUAL"
         },
@@ -1434,12 +1421,6 @@
           "latency": 17,
           "EXU": "SFU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32",
           "execution_resource": "LNEXP"
         },
@@ -1459,12 +1440,6 @@
           "latency": 18,
           "EXU": "SFU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32",
           "execution_resource": "LNEXP"
         },
@@ -1481,38 +1456,16 @@
       "op_class": "COMPUTE",
       "forms": {
         "fp32": {
-          "pipeline_startup_cost": 6,
           "latency": 7,
-          "throughput": 1,
-          "pipeline_drain_cost": 5,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32",
           "execution_resource": "ADD_DUAL"
         },
         "fp16": {
-          "pipeline_startup_cost": 6,
           "latency": 7,
-          "throughput": 1,
-          "pipeline_drain_cost": 5,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp16"
-          ],
-          "dst_dtypes": [
-            "fp16"
-          ],
           "dtype": "fp16",
           "execution_resource": "ADD_DUAL"
         },
@@ -1571,38 +1524,16 @@
       "op_class": "COMPUTE",
       "forms": {
         "fp32": {
-          "pipeline_startup_cost": 6,
           "latency": 16,
-          "throughput": 4,
-          "pipeline_drain_cost": 14,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "SFU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32",
           "execution_resource": "LNEXP"
         },
         "fp16": {
-          "pipeline_startup_cost": 6,
           "latency": 21,
-          "throughput": 4,
-          "pipeline_drain_cost": 19,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "SFU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp16"
-          ],
-          "dst_dtypes": [
-            "fp16"
-          ],
           "dtype": "fp16",
           "execution_resource": "LNEXP"
         }
@@ -1612,38 +1543,16 @@
       "op_class": "COMPUTE",
       "forms": {
         "fp32": {
-          "pipeline_startup_cost": 6,
           "latency": 7,
-          "throughput": 2,
-          "pipeline_drain_cost": 5,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32",
           "execution_resource": "ADD_DUAL"
         },
         "fp16": {
-          "pipeline_startup_cost": 6,
           "latency": 7,
-          "throughput": 2,
-          "pipeline_drain_cost": 5,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp16"
-          ],
-          "dst_dtypes": [
-            "fp16"
-          ],
           "dtype": "fp16",
           "execution_resource": "ADD_DUAL"
         },
@@ -1702,38 +1611,16 @@
       "op_class": "COMPUTE",
       "forms": {
         "fp32": {
-          "pipeline_startup_cost": 6,
           "latency": 8,
-          "throughput": 1,
-          "pipeline_drain_cost": 6,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32",
           "execution_resource": "MUL"
         },
         "fp16": {
-          "pipeline_startup_cost": 6,
           "latency": 8,
-          "throughput": 1,
-          "pipeline_drain_cost": 6,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp16"
-          ],
-          "dst_dtypes": [
-            "fp16"
-          ],
           "dtype": "fp16",
           "execution_resource": "MUL"
         },
@@ -1771,38 +1658,16 @@
       "op_class": "COMPUTE",
       "forms": {
         "fp32": {
-          "pipeline_startup_cost": 6,
           "latency": 17,
-          "throughput": 4,
-          "pipeline_drain_cost": 15,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "SFU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32",
           "execution_resource": "LNEXP"
         },
         "fp16": {
-          "pipeline_startup_cost": 6,
           "latency": 22,
-          "throughput": 4,
-          "pipeline_drain_cost": 20,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "SFU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp16"
-          ],
-          "dst_dtypes": [
-            "fp16"
-          ],
           "dtype": "fp16",
           "execution_resource": "LNEXP"
         }
@@ -1812,38 +1677,16 @@
       "op_class": "COMPUTE",
       "forms": {
         "fp32": {
-          "pipeline_startup_cost": 6,
           "latency": 5,
-          "throughput": 1,
-          "pipeline_drain_cost": 3,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32",
           "execution_resource": "ADD_DUAL"
         },
         "fp16": {
-          "pipeline_startup_cost": 6,
           "latency": 5,
-          "throughput": 1,
-          "pipeline_drain_cost": 3,
-          "data_load_cost": 9,
-          "data_store_cost": 10,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp16"
-          ],
-          "dst_dtypes": [
-            "fp16"
-          ],
           "dtype": "fp16",
           "execution_resource": "ADD_DUAL"
         },
@@ -1874,38 +1717,16 @@
       "op_class": "COMPUTE",
       "forms": {
         "fp32": {
-          "pipeline_startup_cost": 6,
           "latency": 7,
-          "throughput": 2,
-          "pipeline_drain_cost": 5,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32",
           "execution_resource": "ADD_DUAL"
         },
         "fp16": {
-          "pipeline_startup_cost": 6,
           "latency": 7,
-          "throughput": 2,
-          "pipeline_drain_cost": 5,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp16"
-          ],
-          "dst_dtypes": [
-            "fp16"
-          ],
           "dtype": "fp16",
           "execution_resource": "ADD_DUAL"
         },
@@ -1964,38 +1785,16 @@
       "op_class": "COMPUTE",
       "forms": {
         "fp32": {
-          "pipeline_startup_cost": 6,
           "latency": 8,
-          "throughput": 2,
-          "pipeline_drain_cost": 6,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32",
           "execution_resource": "MUL"
         },
         "fp16": {
-          "pipeline_startup_cost": 6,
           "latency": 8,
-          "throughput": 2,
-          "pipeline_drain_cost": 6,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp16"
-          ],
-          "dst_dtypes": [
-            "fp16"
-          ],
           "dtype": "fp16",
           "execution_resource": "MUL"
         },
@@ -2040,37 +1839,15 @@
       "op_class": "COMPUTE",
       "forms": {
         "fp32": {
-          "pipeline_startup_cost": 6,
           "latency": 6,
-          "throughput": 1,
-          "pipeline_drain_cost": 4,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32"
         },
         "fp16": {
-          "pipeline_startup_cost": 6,
           "latency": 6,
-          "throughput": 1,
-          "pipeline_drain_cost": 4,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp16"
-          ],
-          "dst_dtypes": [
-            "fp16"
-          ],
           "dtype": "fp16"
         },
         "bf16": {
@@ -2121,37 +1898,15 @@
       "op_class": "COMPUTE",
       "forms": {
         "fp32": {
-          "pipeline_startup_cost": 6,
           "latency": 6,
-          "throughput": 1,
-          "pipeline_drain_cost": 4,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32"
         },
         "fp16": {
-          "pipeline_startup_cost": 6,
           "latency": 6,
-          "throughput": 1,
-          "pipeline_drain_cost": 4,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp16"
-          ],
-          "dst_dtypes": [
-            "fp16"
-          ],
           "dtype": "fp16"
         },
         "bf16": {
@@ -2202,37 +1957,15 @@
       "op_class": "COMPUTE",
       "forms": {
         "fp32": {
-          "pipeline_startup_cost": 6,
           "latency": 6,
-          "throughput": 2,
-          "pipeline_drain_cost": 4,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32"
         },
         "fp16": {
-          "pipeline_startup_cost": 6,
           "latency": 6,
-          "throughput": 2,
-          "pipeline_drain_cost": 4,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp16"
-          ],
-          "dst_dtypes": [
-            "fp16"
-          ],
           "dtype": "fp16"
         },
         "bf16": {
@@ -2283,37 +2016,15 @@
       "op_class": "COMPUTE",
       "forms": {
         "fp32": {
-          "pipeline_startup_cost": 6,
           "latency": 6,
-          "throughput": 2,
-          "pipeline_drain_cost": 4,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32"
         },
         "fp16": {
-          "pipeline_startup_cost": 6,
           "latency": 6,
-          "throughput": 2,
-          "pipeline_drain_cost": 4,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp16"
-          ],
-          "dst_dtypes": [
-            "fp16"
-          ],
           "dtype": "fp16"
         },
         "bf16": {
@@ -2364,37 +2075,15 @@
       "op_class": "COMPUTE",
       "forms": {
         "fp32": {
-          "pipeline_startup_cost": 6,
           "latency": 16,
-          "throughput": 1,
-          "pipeline_drain_cost": 14,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "SFU",
           "dispatch_exu": "EXU0_ONLY",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32"
         },
         "fp16": {
-          "pipeline_startup_cost": 6,
           "latency": 17,
-          "throughput": 1,
-          "pipeline_drain_cost": 15,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "SFU",
           "dispatch_exu": "EXU0_ONLY",
-          "src_dtypes": [
-            "fp16"
-          ],
-          "dst_dtypes": [
-            "fp16"
-          ],
           "dtype": "fp16"
         },
         "int16": {
@@ -2427,37 +2116,15 @@
       "op_class": "COMPUTE",
       "forms": {
         "fp32": {
-          "pipeline_startup_cost": 6,
           "latency": 16,
-          "throughput": 1,
-          "pipeline_drain_cost": 14,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "SFU",
           "dispatch_exu": "EXU0_ONLY",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32"
         },
         "fp16": {
-          "pipeline_startup_cost": 6,
           "latency": 17,
-          "throughput": 1,
-          "pipeline_drain_cost": 15,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "SFU",
           "dispatch_exu": "EXU0_ONLY",
-          "src_dtypes": [
-            "fp16"
-          ],
-          "dst_dtypes": [
-            "fp16"
-          ],
           "dtype": "fp16"
         },
         "int16": {
@@ -2490,37 +2157,15 @@
       "op_class": "COMPUTE",
       "forms": {
         "fp32": {
-          "pipeline_startup_cost": 6,
           "latency": 22,
-          "throughput": 1,
-          "pipeline_drain_cost": 20,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "SFU",
           "dispatch_exu": "EXU0_ONLY",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32"
         },
         "fp16": {
-          "pipeline_startup_cost": 6,
           "latency": 24,
-          "throughput": 1,
-          "pipeline_drain_cost": 22,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "SFU",
           "dispatch_exu": "EXU0_ONLY",
-          "src_dtypes": [
-            "fp16"
-          ],
-          "dst_dtypes": [
-            "fp16"
-          ],
           "dtype": "fp16"
         },
         "int16": {
@@ -2552,42 +2197,34 @@
     "VLDS": {
       "op_class": "LOAD",
       "implicit_offset_modes": [
-        "NORM", "BRC_B8", "BRC_B16", "BRC_B32", "BLK",
-        "US_B8", "US_B16", "DS_B8", "DS_B16",
-        "UNPK_B8", "UNPK_B16", "UNPK_B32", "UNPK4_B8",
-        "E2B_B16", "E2B_B32", "DINTLV_B8", "DINTLV_B16", "DINTLV_B32"
+        "NORM",
+        "BRC_B8",
+        "BRC_B16",
+        "BRC_B32",
+        "BLK",
+        "US_B8",
+        "US_B16",
+        "DS_B8",
+        "DS_B16",
+        "UNPK_B8",
+        "UNPK_B16",
+        "UNPK_B32",
+        "UNPK4_B8",
+        "E2B_B16",
+        "E2B_B32",
+        "DINTLV_B8",
+        "DINTLV_B16",
+        "DINTLV_B32"
       ],
       "forms": {
         "fp32": {
           "op_class": "LOAD",
-          "pipeline_startup_cost": 0,
           "latency": 9,
-          "throughput": 1,
-          "pipeline_drain_cost": 0,
-          "data_load_cost": 9,
-          "data_store_cost": 0,
-          "src_dtypes": [
-            "ub"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32"
         },
         "fp16": {
           "op_class": "LOAD",
-          "pipeline_startup_cost": 0,
           "latency": 9,
-          "throughput": 1,
-          "pipeline_drain_cost": 0,
-          "data_load_cost": 9,
-          "data_store_cost": 0,
-          "src_dtypes": [
-            "ub"
-          ],
-          "dst_dtypes": [
-            "fp16"
-          ],
           "dtype": "fp16"
         },
         "bf16": {
@@ -2689,60 +2326,45 @@
       "op_class": "STORE",
       "lsu_resource": "STU_VECTOR",
       "store_mode_timing": {
-        "ONEPT_B8": {"lsu_issue_interval": 5},
-        "ONEPT_B16": {"lsu_issue_interval": 5},
-        "PK4_B32": {"lsu_issue_interval": 5},
-        "INTLV_B8": {"lsu_issue_interval": 2, "ub_write_beats": 2, "setup_cycles": 1},
-        "INTLV_B16": {"lsu_issue_interval": 2, "ub_write_beats": 2, "setup_cycles": 1},
-        "INTLV_B32": {"lsu_issue_interval": 2, "ub_write_beats": 2, "setup_cycles": 1}
+        "ONEPT_B8": {
+          "lsu_issue_interval": 5
+        },
+        "ONEPT_B16": {
+          "lsu_issue_interval": 5
+        },
+        "PK4_B32": {
+          "lsu_issue_interval": 5
+        },
+        "INTLV_B8": {
+          "lsu_issue_interval": 2,
+          "ub_write_beats": 2,
+          "setup_cycles": 1
+        },
+        "INTLV_B16": {
+          "lsu_issue_interval": 2,
+          "ub_write_beats": 2,
+          "setup_cycles": 1
+        },
+        "INTLV_B32": {
+          "lsu_issue_interval": 2,
+          "ub_write_beats": 2,
+          "setup_cycles": 1
+        }
       },
       "forms": {
         "fp32": {
           "op_class": "STORE",
-          "pipeline_startup_cost": 0,
           "latency": 9,
-          "throughput": 1,
-          "pipeline_drain_cost": 0,
-          "data_load_cost": 0,
-          "data_store_cost": 9,
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "ub"
-          ],
           "dtype": "fp32"
         },
         "fp16": {
           "op_class": "STORE",
-          "pipeline_startup_cost": 0,
           "latency": 9,
-          "throughput": 1,
-          "pipeline_drain_cost": 0,
-          "data_load_cost": 0,
-          "data_store_cost": 9,
-          "src_dtypes": [
-            "fp16"
-          ],
-          "dst_dtypes": [
-            "ub"
-          ],
           "dtype": "fp16"
         },
         "bf16": {
           "op_class": "STORE",
-          "pipeline_startup_cost": 8,
           "latency": 9,
-          "throughput": 1,
-          "pipeline_drain_cost": 0,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
-          "src_dtypes": [
-            "bf16"
-          ],
-          "dst_dtypes": [
-            "ub"
-          ],
           "dtype": "bf16"
         },
         "f8e4m3": {
@@ -2832,44 +2454,17 @@
       "forms": {
         "fp32": {
           "op_class": "STORE",
-          "pipeline_startup_cost": 0,
           "latency": 9,
-          "throughput": 1,
-          "pipeline_drain_cost": 0,
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "ub"
-          ],
           "dtype": "fp32"
         },
         "fp16": {
           "op_class": "STORE",
-          "pipeline_startup_cost": 0,
           "latency": 9,
-          "throughput": 1,
-          "pipeline_drain_cost": 0,
-          "src_dtypes": [
-            "fp16"
-          ],
-          "dst_dtypes": [
-            "ub"
-          ],
           "dtype": "fp16"
         },
         "bf16": {
           "op_class": "STORE",
-          "pipeline_startup_cost": 0,
           "latency": 9,
-          "throughput": 1,
-          "pipeline_drain_cost": 0,
-          "src_dtypes": [
-            "bf16"
-          ],
-          "dst_dtypes": [
-            "ub"
-          ],
           "dtype": "bf16"
         },
         "f4e1m2x2": {
@@ -2949,38 +2544,17 @@
         },
         "fp32": {
           "op_class": "STORE",
-          "pipeline_startup_cost": 0,
           "latency": 8,
-          "throughput": 1,
-          "pipeline_drain_cost": 0,
-          "src_dtypes": [],
-          "dst_dtypes": [
-            "ub"
-          ],
           "dtype": "fp32"
         },
         "fp16": {
           "op_class": "STORE",
-          "pipeline_startup_cost": 0,
           "latency": 8,
-          "throughput": 1,
-          "pipeline_drain_cost": 0,
-          "src_dtypes": [],
-          "dst_dtypes": [
-            "ub"
-          ],
           "dtype": "fp16"
         },
         "bf16": {
           "op_class": "STORE",
-          "pipeline_startup_cost": 0,
           "latency": 8,
-          "throughput": 1,
-          "pipeline_drain_cost": 0,
-          "src_dtypes": [],
-          "dst_dtypes": [
-            "ub"
-          ],
           "dtype": "bf16"
         },
         "f4e1m2x2": {
@@ -3039,49 +2613,21 @@
       "op_class": "COMPUTE",
       "forms": {
         "fp32": {
-          "pipeline_startup_cost": 2,
           "latency": 11,
-          "throughput": 1,
-          "pipeline_drain_cost": 4,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "ALU",
           "dispatch_exu": "EXU0_ONLY",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32"
         },
         "fp16": {
-          "pipeline_startup_cost": 2,
           "latency": 11,
-          "throughput": 1,
-          "pipeline_drain_cost": 4,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "ALU",
           "dispatch_exu": "EXU0_ONLY",
-          "src_dtypes": [
-            "fp16"
-          ],
-          "dst_dtypes": [
-            "fp16"
-          ],
           "dtype": "fp16"
         },
         "int8": {
           "latency": 11,
           "EXU": "ALU",
           "dispatch_exu": "EXU0_ONLY",
-          "src_dtypes": [
-            "int8"
-          ],
-          "dst_dtypes": [
-            "int8"
-          ],
           "dtype": "int8"
         },
         "bf16": {
@@ -3150,37 +2696,15 @@
       "op_class": "COMPUTE",
       "forms": {
         "fp32": {
-          "pipeline_startup_cost": 6,
           "latency": 6,
-          "pipeline_drain_cost": 4,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
-          "throughput": 1,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32"
         },
         "fp16": {
-          "pipeline_startup_cost": 6,
           "latency": 6,
-          "pipeline_drain_cost": 4,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
-          "throughput": 1,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp16"
-          ],
-          "dst_dtypes": [
-            "fp16"
-          ],
           "dtype": "fp16"
         },
         "bf16": {
@@ -3249,37 +2773,15 @@
       "op_class": "COMPUTE",
       "forms": {
         "fp32": {
-          "pipeline_startup_cost": 6,
           "latency": 13,
-          "pipeline_drain_cost": 11,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
-          "throughput": 1,
           "EXU": "ALU",
           "dispatch_exu": "EXU0_ONLY",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32"
         },
         "fp16": {
-          "pipeline_startup_cost": 6,
           "latency": 14,
-          "pipeline_drain_cost": 12,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
-          "throughput": 1,
           "EXU": "ALU",
           "dispatch_exu": "EXU0_ONLY",
-          "src_dtypes": [
-            "fp16"
-          ],
-          "dst_dtypes": [
-            "fp16"
-          ],
           "dtype": "fp16"
         },
         "int16": {
@@ -3312,37 +2814,15 @@
       "op_class": "COMPUTE",
       "forms": {
         "fp32": {
-          "pipeline_startup_cost": 6,
           "latency": 6,
-          "pipeline_drain_cost": 6,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
-          "throughput": 1,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32"
         },
         "fp16": {
-          "pipeline_startup_cost": 6,
           "latency": 6,
-          "pipeline_drain_cost": 6,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
-          "throughput": 1,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp16"
-          ],
-          "dst_dtypes": [
-            "fp16"
-          ],
           "dtype": "fp16"
         },
         "bf16": {
@@ -3393,20 +2873,9 @@
       "op_class": "COMPUTE",
       "forms": {
         "f16_to_f32": {
-          "pipeline_startup_cost": 6,
           "latency": 7,
-          "pipeline_drain_cost": 5,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
-          "throughput": 1,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp16"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32",
           "execution_resource": "ADD_CONV"
         }
@@ -3416,20 +2885,9 @@
       "op_class": "COMPUTE",
       "forms": {
         "f32_to_f16": {
-          "pipeline_startup_cost": 6,
           "latency": 7,
-          "pipeline_drain_cost": 5,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
-          "throughput": 1,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "fp16"
-          ],
           "dtype": "fp16",
           "execution_resource": "ADD_CONV"
         }
@@ -3439,20 +2897,9 @@
       "op_class": "COMPUTE",
       "forms": {
         "f32_to_bf16": {
-          "pipeline_startup_cost": 6,
           "latency": 7,
-          "pipeline_drain_cost": 5,
-          "data_load_cost": 9,
-          "data_store_cost": 10,
-          "throughput": 1,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "bf16"
-          ],
           "dtype": "bf16",
           "execution_resource": "ADD_CONV"
         }
@@ -3465,12 +2912,6 @@
           "latency": 7,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "bf16"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32",
           "execution_resource": "ADD_CONV"
         }
@@ -3483,12 +2924,6 @@
           "latency": 7,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "int32"
-          ],
-          "dst_dtypes": [
-            "uint8"
-          ],
           "dtype": "uint8",
           "execution_resource": "ADD_CONV"
         }
@@ -3498,20 +2933,9 @@
       "op_class": "COMPUTE",
       "forms": {
         "f32_to_s32": {
-          "pipeline_startup_cost": 6,
           "latency": 8,
-          "pipeline_drain_cost": 6,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
-          "throughput": 1,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "int32"
-          ],
           "dtype": "int32",
           "execution_resource": "ADD_CONV"
         }
@@ -3521,20 +2945,9 @@
       "op_class": "COMPUTE",
       "forms": {
         "s32_to_f32": {
-          "pipeline_startup_cost": 6,
           "latency": 8,
-          "pipeline_drain_cost": 6,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
-          "throughput": 1,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "int32"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32",
           "execution_resource": "ADD_CONV"
         }
@@ -3544,37 +2957,15 @@
       "op_class": "COMPUTE",
       "forms": {
         "fp32": {
-          "pipeline_startup_cost": 8,
           "latency": 6,
-          "pipeline_drain_cost": 4,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
-          "throughput": 1,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32"
         },
         "fp16": {
-          "pipeline_startup_cost": 8,
           "latency": 6,
-          "pipeline_drain_cost": 4,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
-          "throughput": 1,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp16"
-          ],
-          "dst_dtypes": [
-            "fp16"
-          ],
           "dtype": "fp16"
         },
         "bf16": {
@@ -3643,37 +3034,15 @@
       "op_class": "COMPUTE",
       "forms": {
         "fp32": {
-          "pipeline_startup_cost": 6,
           "latency": 6,
-          "pipeline_drain_cost": 4,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
-          "throughput": 1,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32"
         },
         "fp16": {
-          "pipeline_startup_cost": 6,
           "latency": 6,
-          "pipeline_drain_cost": 4,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
-          "throughput": 1,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp16"
-          ],
-          "dst_dtypes": [
-            "fp16"
-          ],
           "dtype": "fp16"
         },
         "int16": {
@@ -3718,37 +3087,15 @@
       "op_class": "COMPUTE",
       "forms": {
         "fp32": {
-          "pipeline_startup_cost": 6,
           "latency": 6,
-          "pipeline_drain_cost": 4,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
-          "throughput": 1,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32"
         },
         "fp16": {
-          "pipeline_startup_cost": 6,
           "latency": 6,
-          "pipeline_drain_cost": 4,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
-          "throughput": 1,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp16"
-          ],
-          "dst_dtypes": [
-            "fp16"
-          ],
           "dtype": "fp16"
         },
         "int16": {
@@ -3793,49 +3140,21 @@
       "op_class": "COMPUTE",
       "forms": {
         "fp32": {
-          "pipeline_startup_cost": 0,
           "latency": 6,
-          "throughput": 1,
-          "pipeline_drain_cost": 4,
-          "data_load_cost": 0,
-          "data_store_cost": 9,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32"
         },
         "fp16": {
-          "pipeline_startup_cost": 0,
           "latency": 6,
-          "throughput": 1,
-          "pipeline_drain_cost": 4,
-          "data_load_cost": 0,
-          "data_store_cost": 9,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp16"
-          ],
-          "dst_dtypes": [
-            "fp16"
-          ],
           "dtype": "fp16"
         },
         "int8": {
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "int8"
-          ],
-          "dst_dtypes": [
-            "int8"
-          ],
           "dtype": "int8"
         },
         "bf16": {
@@ -3898,20 +3217,9 @@
       "op_class": "COMPUTE",
       "forms": {
         "b32": {
-          "pipeline_startup_cost": 6,
           "latency": 11,
-          "throughput": 1,
-          "pipeline_drain_cost": 5,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "ALU",
           "dispatch_exu": "EXU0_ONLY",
-          "src_dtypes": [
-            "bf16"
-          ],
-          "dst_dtypes": [
-            "bf16"
-          ],
           "dtype": "bf16"
         },
         "s16_to_u8": {
@@ -3945,18 +3253,7 @@
       "forms": {
         "b16": {
           "op_class": "STORE",
-          "pipeline_startup_cost": 0,
           "latency": 9,
-          "throughput": 1,
-          "pipeline_drain_cost": 0,
-          "data_load_cost": 0,
-          "data_store_cost": 9,
-          "src_dtypes": [
-            "bf16"
-          ],
-          "dst_dtypes": [
-            "ub"
-          ],
           "dtype": "bf16"
         },
         "bf16": {
@@ -4049,20 +3346,9 @@
       "op_class": "COMPUTE",
       "forms": {
         "fp32": {
-          "pipeline_startup_cost": 7,
           "latency": 18,
-          "throughput": 1,
-          "pipeline_drain_cost": 16,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "SFU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "fp32"
-          ],
           "dtype": "fp32"
         },
         "fp16": {
@@ -4077,20 +3363,9 @@
       "op_class": "COMPUTE",
       "forms": {
         "f32_to_f16": {
-          "pipeline_startup_cost": 6,
           "latency": 8,
-          "throughput": 1,
-          "pipeline_drain_cost": 6,
-          "data_load_cost": 9,
-          "data_store_cost": 9,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "src_dtypes": [
-            "fp32"
-          ],
-          "dst_dtypes": [
-            "fp16"
-          ],
           "dtype": "fp16"
         }
       }
@@ -6854,12 +6129,30 @@
       "op_class": "STORE",
       "lsu_resource": "STU_VECTOR",
       "store_mode_timing": {
-        "ONEPT_B8": {"lsu_issue_interval": 5},
-        "ONEPT_B16": {"lsu_issue_interval": 5},
-        "PK4_B32": {"lsu_issue_interval": 5},
-        "INTLV_B8": {"lsu_issue_interval": 2, "ub_write_beats": 2, "setup_cycles": 1},
-        "INTLV_B16": {"lsu_issue_interval": 2, "ub_write_beats": 2, "setup_cycles": 1},
-        "INTLV_B32": {"lsu_issue_interval": 2, "ub_write_beats": 2, "setup_cycles": 1}
+        "ONEPT_B8": {
+          "lsu_issue_interval": 5
+        },
+        "ONEPT_B16": {
+          "lsu_issue_interval": 5
+        },
+        "PK4_B32": {
+          "lsu_issue_interval": 5
+        },
+        "INTLV_B8": {
+          "lsu_issue_interval": 2,
+          "ub_write_beats": 2,
+          "setup_cycles": 1
+        },
+        "INTLV_B16": {
+          "lsu_issue_interval": 2,
+          "ub_write_beats": 2,
+          "setup_cycles": 1
+        },
+        "INTLV_B32": {
+          "lsu_issue_interval": 2,
+          "ub_write_beats": 2,
+          "setup_cycles": 1
+        }
       },
       "forms": {
         "uint16": {

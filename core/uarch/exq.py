@@ -17,16 +17,12 @@ class EXQ:
         self.exq_wait = [{name: deque() for name in (*db.execution_resources, 'ALU', 'SFU')}
                          for _ in range(self.issue_ports)]
 
-    @staticmethod
-    def queue_name(profile):
-        return profile.execution_resource or profile.fu_type
-
     def enqueue(self, uop, port, recv_cycle, predicted_issue):
         uop.exu_port = port
         uop.exq_recv_cycle = recv_cycle
         uop.exq_pred_issue = predicted_issue
         uop.state = 'exq_wait'
-        self.exq_wait[port][self.queue_name(uop.profile)].append(uop)
+        self.exq_wait[port][uop.profile.queue_name].append(uop)
 
     def pop(self, port, fu_type):
         return self.exq_wait[port][fu_type].popleft()
@@ -45,7 +41,7 @@ class EXQ:
 
     def predict_issue_cycle(self, port: int, uop: Uop, recv_cycle: int) -> int:
         profile = uop.profile
-        queue = self.exq_wait[port][self.queue_name(profile)]
+        queue = self.exq_wait[port][profile.queue_name]
         history_fu = None if profile.execution_resource else profile.fu_type
         predicted = max(int(recv_cycle), self.exu.next_issue_cycle(uop, port, fu_type=history_fu))
         if queue:

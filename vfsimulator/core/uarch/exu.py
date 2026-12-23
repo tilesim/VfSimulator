@@ -32,12 +32,8 @@ class EXU:
             return True
         return self.exq_inflight[port] < self.exq_issue_inflight_cap_per_port
 
-    @staticmethod
-    def resource_key(profile: InstructionProfile) -> str:
-        return profile.execution_resource or f'op:{profile.op}.{profile.resolved_form}'
-
     def next_resource_issue_cycle(self, profile: InstructionProfile, port: int) -> int:
-        unit = self.sub_exus[port].get(self.resource_key(profile))
+        unit = self.sub_exus[port].get(profile.resource_key)
         return unit.ready_cycle if unit is not None else -10**9
 
     def next_completion_issue_cycle(self, uop: Uop, port: int, cycle: int) -> int:
@@ -138,7 +134,7 @@ class EXU:
             self._completion_cycles[port][bank].add(done_cycle)
         self.exq_inflight[port] += 1
         profile = uop.profile
-        unit = self.sub_exus[port].setdefault(self.resource_key(profile), SubEXU())
+        unit = self.sub_exus[port].setdefault(profile.resource_key, SubEXU())
         unit.start(cycle, self.db.get_ii_for_profiles(profile, profile))
         self._entry_cycle[port] = cycle
         for target, gap in self.db.issue_overrides_for_profile(profile).items():

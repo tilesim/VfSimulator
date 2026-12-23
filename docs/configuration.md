@@ -183,3 +183,16 @@ forwarding 查询先检查例外；明确的 opcode alias、显式指令对和�
 VDUP 表达向量源广播，VDUPS 表达标量源广播；两者使用各自的时序键。
 A5 类型与实测覆盖见 [指令清单](a5_instruction_coverage.md) 和
 [覆盖进度](instruction_coverage/a5/progress.md)。
+
+## ISA 字段与资源回退
+
+指令 form 保留 `dtype` 和时序属性；操作数类型由前端和 Canonical 值描述，
+不在 ISA 中重复维护 `src_dtypes`、`dst_dtypes`。旧的指令级
+`pipeline_startup_cost`、`pipeline_drain_cost`、`throughput`、
+`data_load_cost`、`data_store_cost` 不再生成。VF 级 `vf_startup_cost`
+和 `vf_drain_cost` 仍参与仿真。
+
+A5 的 631 个计算 form 中有 153 个已确认细分 FU。其余 478 个保留回退：
+`InstructionProfile.queue_name` 使用 ALU/SFU 大类，
+`resource_key` 按 opcode/form 独立跟踪 self-II，不把整个大类视作同一 FU。
+后续按[资源竞争实验](execution_resources.md)补齐分组并单独验证预测精度。

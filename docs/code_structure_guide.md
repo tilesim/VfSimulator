@@ -63,7 +63,7 @@ configs/           指令语义与微架构时序参数
 | [simulator.py](../core/simulator.py) | `run_vf_info/predict_vf_cycles` | 检查输入类型、合并参数、组装模型并返回结果 |
 | [instruction.py](../core/execution/instruction.py) | `DynamicInstruction`、`Uop` | 保存动态指令身份与运行期指令状态 |
 | [optimization.py](../core/execution/optimization.py) | `hoist_loop_invariants` | 在 Canonical 层按纯度、标量与反馈依赖进行循环外提 |
-| [prepare.py](../core/execution/prepare.py) | `CoreLoweringPass.lower`、`prepare_program`、`ValueStorageLookup` | 检查执行能力、转换表示、分析静态布局和查询声明的存储类型 |
+| [prepare.py](../core/execution/prepare.py) | `CoreLoweringPass.lower`、`prepare_layout`、`expand_program`、`ValueStorageLookup` | 检查执行能力、转换表示、分析静态布局和查询声明的存储类型 |
 | [expansion.py](../core/execution/expansion.py) | `DynamicExpander.prepare_structured_stream` | 展开循环和 unroll、绑定动态值身份及最后使用 |
 | [engine.py](../core/execution/engine.py) | `Engine.run/backend_step/admit/reservation` | 协调周期阶段、传输、资源预留、重命名入队和排空 |
 | [loop_control.py](../core/execution/loop_control.py) | `LoopControl.can_dispatch/notify_dispatch` | 控制 block、VLOOP 和迭代开放时间 |
@@ -117,3 +117,12 @@ configs/           指令语义与微架构时序参数
 
 `core/uarch/sub_exu.py` 按 self-II 维护子单元接收周期；
 `core/params/resources.py` 定义时序公式及参数校验。两份实现使用相同的共享配置。
+
+## 预测入口与程序预处理
+
+TileSim 直接调用 `CoreVfCostModel.run_vf_info()`。已公开的 `predict_vf_cycles()`
+只提取周期数，保留用于兼容调用方，不是 TileSim 必经步骤。
+
+`prepare_layout()` 统一完成循环外提、静态指令布局和动态展开器初始化。
+普通模式用 `expand_program()` 生成完整指令流，流式模式用 `build_scoring_stream()`
+按需生成。流式准备不支持输入时复用同一布局回退。两条路径共用引擎初始化和结果汇总。

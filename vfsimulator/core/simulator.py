@@ -2,14 +2,14 @@
 from dataclasses import dataclass, field
 from pathlib import Path
 from vfsimulator.api.common.schema import CanonicalVfInfo
-from vfsimulator.core.execution.prepare import prepare_program
+from vfsimulator.core.execution.prepare import prepare_layout, expand_program
 from vfsimulator.core.execution.engine import Engine
 from vfsimulator.core.params.database import ParamDB
 from vfsimulator.core.params.loader import load_parameters
 from vfsimulator.core.params.types import LoadedParameters
 from vfsimulator.core.params.uarch import resolve_uarch
 from vfsimulator.core.execution.scoring_stream import (
-    prepare_scoring_stream, run_scoring_stream, scoring_stream_enabled,
+    build_scoring_stream, run_scoring_stream, scoring_stream_enabled,
     UnsupportedStream,
 )
 
@@ -40,27 +40,25 @@ class CoreVfCostModel:
         output = Path(self.out_dir) if self.out_dir is not None else None
         if output is not None and (not output.is_absolute()):
             output = Path(self.base_dir) / output
+        vf_info, layout, program = prepare_layout(vf_info, db, uarch)
+        plan = None
         decline = None
         if scoring_stream_enabled() and output is None:
             try:
-                plan = prepare_scoring_stream(vf_info, db, uarch)
+                plan = build_scoring_stream(vf_info, layout, program)
             except UnsupportedStream as error:
                 decline = str(error)
-            else:
-                engine = Engine(plan.program, uarch, db, fallback_dtype=self.fallback_dtype)
-                engine.trace.enabled = False
-                result = run_scoring_stream(plan, engine)
-                result['instruction_fallback_warnings'] = db.get_warnings()
-                result['linear_inst_count'] = plan.program.linear_inst_count
-                result['compiler_optimization_stats'] = plan.program.compiler_optimization_stats
-                return result
-        program = prepare_program(vf_info, db, uarch)
+        program = plan.program if plan is not None else expand_program(layout, program)
+        del layout
         engine = Engine(program, uarch, db, fallback_dtype=self.fallback_dtype)
         engine.trace.enabled = output is not None
-        result = engine.run(output).to_dict()
+        if plan is not None:
+            result = run_scoring_stream(plan, engine)
+        else:
+            result = engine.run(output).to_dict()
+            result['scoring_mode'] = 'eager' if decline is None else f'eager-fallback:{decline}'
+            result['scoring_event_count'] = -1
         result['instruction_fallback_warnings'] = db.get_warnings()
         result['linear_inst_count'] = program.linear_inst_count
         result['compiler_optimization_stats'] = program.compiler_optimization_stats
-        result['scoring_mode'] = 'eager' if decline is None else f'eager-fallback:{decline}'
-        result['scoring_event_count'] = -1
         return result

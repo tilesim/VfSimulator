@@ -418,8 +418,8 @@ class ValueVersioningPassTest(unittest.TestCase):
     def test_zero_iteration_loop_exit_resolves_to_entry(self):
         canonical = self._version(self._accumulator_vf_info(count=0))
         lowered = CoreLoweringPass().lower(canonical)
-        loop = lowered["program"][0]
-        after = lowered["program"][2]
+        loop = lowered.linear[0]
+        after = lowered.linear[-1]
         carried = {item["logical_id"]: item for item in loop["carried_values"]}
         self.assertEqual(after["src"], [carried["acc"]["exit_value_id"]])
         with tempfile.TemporaryDirectory() as out_dir:

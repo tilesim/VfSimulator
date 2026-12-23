@@ -53,6 +53,14 @@ class OrdinaryVorVciOnboardingTest(unittest.TestCase):
             [("VCI", "int32"), ("VCI", "int32")],
         )
 
+    def test_isa_forms_exclude_legacy_costs_and_operand_types(self):
+        isa = json.loads((ROOT / "configs/isa.json").read_text())
+        obsolete = {"pipeline_startup_cost", "pipeline_drain_cost", "throughput",
+                    "data_load_cost", "data_store_cost", "src_dtypes", "dst_dtypes"}
+        for op, spec in isa["instructions"].items():
+            for form, fields in spec["forms"].items():
+                self.assertFalse(obsolete.intersection(fields), (op, form))
+
     def test_measured_params_and_unmeasured_warnings(self):
         db = ParamDB(base_dir=str(ROOT))
         isa = json.loads((ROOT / "configs/isa.json").read_text())["instructions"]
@@ -63,7 +71,7 @@ class OrdinaryVorVciOnboardingTest(unittest.TestCase):
             fields = isa[op]["forms"][form]
             self.assertEqual(
                 set(fields),
-                {"latency", "EXU", "dispatch_exu", "src_dtypes", "dst_dtypes", "dtype"}
+                {"latency", "EXU", "dispatch_exu", "dtype"}
                 | ({"execution_resource"} if op == "VCI" else set()),
             )
             self.assertEqual(fields["dtype"], dtype)

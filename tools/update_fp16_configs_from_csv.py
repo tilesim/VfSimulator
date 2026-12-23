@@ -65,69 +65,28 @@ def main() -> None:
 
     fallback_rows: list[dict[str, str]] = []
 
-    # isa.json: add instructions.*.fp16
+    # Preserve existing v2 form metadata and sparse timing rules on missing samples.
     for op in OPS:
-        ins = isa_db["instructions"][op]
-        fp32 = ins["fp32"]
+        form = isa_db["instructions"][op]["forms"]["fp16"]
         if op in isa_map:
-            r = isa_map[op]
-            ins["fp16"] = {
-                "pipeline_startup_cost": int(r["pipeline_startup_cost"]),
-                "latency": int(r["latency"]),
-                "throughput": int(fp32["throughput"]),
-                "pipeline_drain_cost": int(r["pipeline_drain_cost"]),
-                "data_load_cost": int(r["data_load_cost"]),
-                "data_store_cost": int(r["data_store_cost"]),
-                "EXU": fp32["EXU"],
-                "dispatch_exu": r.get("dispatch_exu") or fp32.get("dispatch_exu", "EXU01"),
-            }
+            row = isa_map[op]
+            form["latency"] = int(row["latency"])
+            if row.get("dispatch_exu"):
+                form["dispatch_exu"] = row["dispatch_exu"]
         else:
-            ins["fp16"] = {
-                "pipeline_startup_cost": int(fp32["pipeline_startup_cost"]),
-                "latency": int(fp32["latency"]),
-                "throughput": int(fp32["throughput"]),
-                "pipeline_drain_cost": int(fp32["pipeline_drain_cost"]),
-                "data_load_cost": int(fp32["data_load_cost"]),
-                "data_store_cost": int(fp32["data_store_cost"]),
-                "EXU": fp32["EXU"],
-                "dispatch_exu": fp32.get("dispatch_exu", "EXU01"),
-            }
-            fallback_rows.append({"section": "isa", "key": op, "source": "fp32", "reason": "missing_dump"})
+            fallback_rows.append({"section": "isa", "key": op, "source": "existing", "reason": "missing_dump"})
 
-    # forwarding.json: add forwarding.fp16
-    fp32_fwd = fwd_db.get("forwarding", {}).get("fp32", {})
-    fp16_fwd: dict[str, dict[str, int]] = {}
-    for prod in OPS:
-        row: dict[str, int] = {}
-        for cons in OPS:
-            k = (prod, cons)
-            if k in fwd_map:
-                row[cons] = int(fwd_map[k])
-            else:
-                row[cons] = int(fp32_fwd.get(prod, {}).get(cons, fwd_db.get("defaults", 3)))
-                fallback_rows.append(
-                    {"section": "forwarding", "key": f"{prod}->{cons}", "source": "fp32", "reason": "missing_dump"}
-                )
-        fp16_fwd[prod] = row
-    fwd_db.setdefault("forwarding", {})["fp16"] = fp16_fwd
-
-    # InitiationInterval.json: add InitiationInterval.fp16
-    fp32_ii = ii_db.get("InitiationInterval", {}).get("fp32", {})
-    fp16_ii: dict[str, dict[str, int]] = {}
-    default_ii = int(ii_db.get("defaults", 1))
-    for prev in OPS:
-        row = {}
-        for cur in OPS:
-            k = (prev, cur)
-            if k in ii_map:
-                row[cur] = int(ii_map[k])
-            else:
-                row[cur] = int(fp32_ii.get(prev, {}).get(cur, default_ii))
-                fallback_rows.append(
-                    {"section": "ii", "key": f"{prev}->{cur}", "source": "fp32", "reason": "missing_dump"}
-                )
-        fp16_ii[prev] = row
-    ii_db.setdefault("InitiationInterval", {})["fp16"] = fp16_ii
+    for section, table, measured in (
+        ("forwarding", fwd_db["forwarding"], fwd_map),
+        ("ii", ii_db["InitiationInterval"], ii_map),
+    ):
+        for prev in OPS:
+            for cur in OPS:
+                if (prev, cur) in measured:
+                    table.setdefault(f"{prev}.fp16", {})[f"{cur}.fp16"] = measured[prev, cur]
+                else:
+                    fallback_rows.append({"section": section, "key": f"{prev}->{cur}",
+                                          "source": "existing", "reason": "missing_dump"})
 
     isa_json_path.write_text(json.dumps(isa_db, indent=2) + "\n", encoding="utf-8")
     fwd_json_path.write_text(json.dumps(fwd_db, indent=2) + "\n", encoding="utf-8")

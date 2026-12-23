@@ -26,6 +26,15 @@ class InstructionProfile:
     self_ii: int | None = None
     writeback_banks: frozenset[str] = frozenset()
 
+    @property
+    def queue_name(self) -> str:
+        return self.execution_resource or self.fu_type
+
+    @property
+    def resource_key(self) -> str:
+        # Unclassified ops share the ALU/SFU queue, not a single self-II timer.
+        return self.execution_resource or f'op:{self.op}.{self.resolved_form}'
+
 
 @dataclass(frozen=True, slots=True)
 class VfTiming:
