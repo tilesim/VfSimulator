@@ -1,0 +1,4 @@
+interface:
+  display_name: "VFSim 向量算子优化"
+  short_description: "用 VFSim 批量筛选 VF 候选，经 CAModel 和 NPU 图回放验证收益"
+  default_prompt: "使用 $vfsim-vf-tuning 优化这个 Ascend 算子的热点 VF，按常用 shape 筛选候选并验证输出、资源和完整算子收益。"
