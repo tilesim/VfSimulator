@@ -1,6 +1,7 @@
 from __future__ import annotations
 from core.execution.instruction import Uop
 from core.params.types import UarchParameters
+from core.params.resources import stage_interval
 from collections import deque
 
 class EXQ:
@@ -60,6 +61,8 @@ class EXQ:
         for pending_queue in self.exq_wait[port].values():
             for pending in pending_queue:
                 gap = self.db.issue_overrides_for_profile(pending.profile).get(target)
+                if gap is None and (pending.profile.stages or profile.stages):
+                    gap = stage_interval(pending.profile, profile, 0) or None
                 if gap is not None:
                     predicted = max(predicted, int(pending.exq_pred_issue)+gap)
         if self.predict_issue_with_cross_fu:

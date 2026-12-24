@@ -11,25 +11,7 @@
       "PSEL.b8": 3
     },
     "PAND.b8": {
-      "PAND.b8": 3,
-      "VABS.fp32": 4,
-      "VADD.fp32": 3,
-      "VADDS.fp32": 3,
-      "VCMPS_NE.fp32": 3,
-      "VDIV.fp32": 4,
-      "VEXP.fp32": 4,
-      "VMUL.fp32": 3,
-      "VMULS.fp32": 3,
-      "VSEL.fp32": 3,
-      "VSUB.fp32": 3
-    },
-    "MOVP_B16.b16": {
-      "VSEL.fp16": 2,
-      "VDUPS.fp16": 2
-    },
-    "MOVP_B32.b32": {
-      "VSEL.fp32": 2,
-      "VDUPS.fp32": 2
+      "PAND.b8": 3
     },
     "PLDS.b8": {
       "VSEL.fp32": 6,
@@ -58,23 +40,6 @@
       "VMULS.fp32": 6,
       "VSTS.fp16": 8,
       "VSUB.fp32": 6
-    },
-    "VMOV.fp32": {
-      "VCADD.fp32": 2,
-      "VMAX.fp32": 2
-    },
-    "VDUP.b32": {
-      "VCMP_GE.fp32": 8,
-      "VCMP_LE.fp32": 8,
-      "VCMP_LT.fp32": 8,
-      "VMOV.fp32": 8,
-      "VSEL.fp32": 8,
-      "VDIV.fp32": 8,
-      "VSUB.fp32": 8,
-      "VADDS.fp32": 8,
-      "VADD.fp32": 8,
-      "VMAX.fp32": 8,
-      "VMIN.fp32": 8
     },
     "VINTLV.fp32": {
       "VINTLV.fp32": 9
@@ -129,259 +94,26 @@
       "VGATHER2.int32": 5,
       "VGATHER2.uint32": 5
     },
-    "VLN.fp32": {
-      "VMAXS.fp32": 15,
-      "VSEL.fp32": 15
-    },
-    "VADDS.fp32": {
-      "VMAXS.fp32": 3,
-      "VMINS.fp32": 3,
-      "VMAX.fp32": 3,
-      "VMIN.fp32": 3,
-      "VCMAX.fp32": 3,
-      "VCMIN.fp32": 3,
-      "VDUP.fp32": 4,
-      "VAND.fp32": 3,
-      "VCGMAX.fp32": 3,
-      "VCMP_EQ.fp32": 3,
-      "VSEL.fp32": 5,
-      "VSHLS.fp32": 3,
-      "VSHRS.fp32": 3,
-      "VCMPS_GT.fp32": 3,
-      "VCMPS_NE.fp32": 3
-    },
-    "VMULS.fp32": {
-      "VEXPDIF.fp32": 5,
-      "VMAXS.fp32": 4,
-      "VMINS.fp32": 4,
-      "VMAX.fp32": 4,
-      "VMIN.fp32": 4,
-      "VCMAX.fp32": 4,
-      "VCMIN.fp32": 4,
-      "VDUP.fp32": 5,
-      "VCMPS_LT.fp32": 4,
-      "VCMP_LE.fp32": 4,
-      "VSEL.fp32": 4
-    },
-    "VADD.fp32": {
-      "VMAXS.fp32": 3,
-      "VMINS.fp32": 3,
-      "VMAX.fp32": 3,
-      "VMIN.fp32": 3,
-      "VCMAX.fp32": 3,
-      "VCMIN.fp32": 3,
-      "VDUP.fp32": 4,
-      "VAND.fp32": 3,
-      "VCGMAX.fp32": 3,
-      "VCMP_EQ.fp32": 3,
-      "VSEL.fp32": 5,
-      "VSHLS.fp32": 3,
-      "VSHRS.fp32": 3,
-      "VRELU.fp32": 4,
-      "VCADD.fp32": 3
-    },
-    "VEXP.fp32": {
-      "VMAXS.fp32": 13,
-      "VMINS.fp32": 13,
-      "VMAX.fp32": 13,
-      "VMIN.fp32": 13,
-      "VCMAX.fp32": 13,
-      "VCMIN.fp32": 13,
-      "VDUP.fp32": 13,
-      "VCADD.fp32": 13,
-      "VMULSCVT.f32_to_f16": 13,
-      "VCMPS_LT.fp32": 13,
-      "VSEL.fp32": 13
-    },
-    "VDIV.fp32": {
-      "VMAXS.fp32": 14,
-      "VMINS.fp32": 14,
-      "VMAX.fp32": 14,
-      "VMIN.fp32": 14,
-      "VCMAX.fp32": 14,
-      "VCMIN.fp32": 14,
-      "VDUP.fp32": 14,
-      "VSEL.fp32": 14
-    },
-    "VABS.fp32": {
-      "VMAXS.fp32": 2,
-      "VMINS.fp32": 2,
-      "VMAX.fp32": 2,
-      "VMIN.fp32": 2,
-      "VCMAX.fp32": 2,
-      "VCMIN.fp32": 2,
-      "VDUP.fp32": 2,
-      "VCMP_LE.fp32": 2
-    },
-    "VSUB.fp32": {
-      "VMAXS.fp32": 3,
-      "VMINS.fp32": 3,
-      "VMAX.fp32": 3,
-      "VMIN.fp32": 3,
-      "VCMAX.fp32": 3,
-      "VCMIN.fp32": 3,
-      "VDUP.fp32": 4,
-      "VAND.fp32": 3,
-      "VCGMAX.fp32": 3,
-      "VCMP_EQ.fp32": 3,
-      "VSEL.fp32": 5,
-      "VSHLS.fp32": 3,
-      "VSHRS.fp32": 3
-    },
-    "VMUL.fp32": {
-      "VMAXS.fp32": 4,
-      "VMINS.fp32": 4,
-      "VMAX.fp32": 4,
-      "VMIN.fp32": 4,
-      "VCMAX.fp32": 4,
-      "VCMIN.fp32": 4,
-      "VDUP.fp32": 5,
-      "VAND.fp32": 4,
-      "VCGMAX.fp32": 4,
-      "VCMP_EQ.fp32": 4,
-      "VSEL.fp32": 6,
-      "VSHLS.fp32": 4,
-      "VSHRS.fp32": 4,
-      "VRELU.fp32": 6,
-      "VCMPS_LE.fp32": 4,
-      "VCMPS_LT.fp32": 4
-    },
     "VMAXS.fp32": {
-      "VADDS.fp32": 2,
-      "VMULS.fp32": 2,
-      "VADD.fp32": 2,
-      "VEXP.fp32": 3,
-      "VDIV.fp32": 3,
-      "VABS.fp32": 3,
-      "VSUB.fp32": 2,
-      "VMUL.fp32": 2,
-      "VMAXS.fp32": 2,
-      "VMINS.fp32": 2,
-      "VMAX.fp32": 2,
-      "VMIN.fp32": 2,
-      "VCMAX.fp32": 2,
-      "VCMIN.fp32": 2,
-      "VDUP.fp32": 3,
-      "VCVT_F32_TO_F16.f32_to_f16": 2,
-      "VCVT_F32_TO_S32.f32_to_s32": 2
+      "VMAXS.fp32": 2
     },
     "VMINS.fp32": {
-      "VADDS.fp32": 2,
-      "VMULS.fp32": 2,
-      "VADD.fp32": 2,
-      "VEXP.fp32": 3,
-      "VDIV.fp32": 3,
-      "VABS.fp32": 3,
-      "VSUB.fp32": 2,
-      "VMUL.fp32": 2,
-      "VMAXS.fp32": 2,
-      "VMINS.fp32": 2,
-      "VMAX.fp32": 2,
-      "VMIN.fp32": 2,
-      "VCMAX.fp32": 2,
-      "VCMIN.fp32": 2,
-      "VDUP.fp32": 3,
-      "VCVT_F32_TO_F16.f32_to_f16": 2,
-      "VCVT_F32_TO_S32.f32_to_s32": 2,
-      "VCMPS_EQ.fp32": 2
+      "VMINS.fp32": 2
     },
     "VMAX.fp32": {
-      "VADDS.fp32": 2,
-      "VMULS.fp32": 2,
-      "VADD.fp32": 2,
-      "VEXP.fp32": 3,
-      "VDIV.fp32": 3,
-      "VABS.fp32": 3,
-      "VSUB.fp32": 2,
-      "VMUL.fp32": 2,
-      "VMAXS.fp32": 2,
-      "VMINS.fp32": 2,
-      "VMAX.fp32": 2,
-      "VMIN.fp32": 2,
-      "VCMAX.fp32": 2,
-      "VCMIN.fp32": 2,
-      "VDUP.fp32": 3,
-      "VAND.fp32": 2,
-      "VCGMAX.fp32": 2,
-      "VCMP_EQ.fp32": 2,
-      "VSEL.fp32": 4,
-      "VSHLS.fp32": 2,
-      "VSHRS.fp32": 2,
-      "VCVT_F32_TO_F16.f32_to_f16": 2,
-      "VCVT_F32_TO_S32.f32_to_s32": 2,
-      "VCMPS_GT.fp32": 2
+      "VMAX.fp32": 2
     },
     "VMIN.fp32": {
-      "VADDS.fp32": 2,
-      "VMULS.fp32": 2,
-      "VADD.fp32": 2,
-      "VEXP.fp32": 3,
-      "VDIV.fp32": 3,
-      "VABS.fp32": 3,
-      "VSUB.fp32": 2,
-      "VMUL.fp32": 2,
-      "VMAXS.fp32": 2,
-      "VMINS.fp32": 2,
-      "VMAX.fp32": 2,
-      "VMIN.fp32": 2,
-      "VCMAX.fp32": 2,
-      "VCMIN.fp32": 2,
-      "VDUP.fp32": 3,
-      "VCVT_F32_TO_F16.f32_to_f16": 2,
-      "VCVT_F32_TO_S32.f32_to_s32": 2
+      "VMIN.fp32": 2
     },
     "VCMAX.fp32": {
-      "VABS.fp32": 13,
-      "VADD.fp32": 13,
-      "VADDS.fp32": 13,
-      "VCMAX.fp32": 13,
-      "VDIV.fp32": 13,
-      "VEXP.fp32": 13,
-      "VMAX.fp32": 13,
-      "VMAXS.fp32": 13,
-      "VMIN.fp32": 13,
-      "VMINS.fp32": 13,
-      "VMUL.fp32": 13,
-      "VMULS.fp32": 13,
-      "VSUB.fp32": 13,
-      "VCMIN.fp32": 13,
-      "VDUP.fp32": 13,
-      "VDUP.b32": 13
+      "VCMAX.fp32": 13
     },
     "VCMIN.fp32": {
-      "VABS.fp32": 13,
-      "VADD.fp32": 13,
-      "VADDS.fp32": 13,
-      "VCMAX.fp32": 13,
-      "VDIV.fp32": 13,
-      "VEXP.fp32": 13,
-      "VMAX.fp32": 13,
-      "VMAXS.fp32": 13,
-      "VMIN.fp32": 13,
-      "VMINS.fp32": 13,
-      "VMUL.fp32": 13,
-      "VMULS.fp32": 13,
-      "VSUB.fp32": 13,
-      "VCMIN.fp32": 13,
-      "VDUP.fp32": 13
+      "VCMIN.fp32": 13
     },
     "VDUP.fp32": {
-      "VADDS.fp32": 8,
-      "VMULS.fp32": 8,
-      "VADD.fp32": 8,
-      "VEXP.fp32": 8,
-      "VDIV.fp32": 8,
-      "VABS.fp32": 8,
-      "VSUB.fp32": 8,
-      "VMUL.fp32": 8,
-      "VMAXS.fp32": 8,
-      "VMINS.fp32": 8,
-      "VMAX.fp32": 8,
-      "VMIN.fp32": 8,
-      "VCMAX.fp32": 8,
-      "VCMIN.fp32": 8,
-      "VDUP.fp32": 8,
-      "VEXPDIF.fp32": 8
+      "VDUP.fp32": 8
     },
     "VLDS.fp32": {
       "VMOV.fp32": 6,
@@ -428,269 +160,30 @@
       "VSCATTER.uint32": 8
     },
     "VCADD.fp32": {
-      "VCADD.fp32": 19,
-      "VDUP.fp32": 19,
-      "VDIV.fp32": 19,
-      "VDUP.b32": 19
-    },
-    "VADDS.fp16": {
-      "VCMAX.fp16": 3,
-      "VCMIN.fp16": 3,
-      "VCADD.fp16": 3,
-      "VMAXS.fp16": 3,
-      "VMINS.fp16": 3,
-      "VMAX.fp16": 3,
-      "VMIN.fp16": 3,
-      "VDUP.fp16": 4,
-      "VAND.fp16": 3,
-      "VCGMAX.fp16": 3,
-      "VCMP_EQ.fp16": 3,
-      "VSEL.fp16": 5,
-      "VSHLS.fp16": 3,
-      "VSHRS.fp16": 3
-    },
-    "VMULS.fp16": {
-      "VCMAX.fp16": 4,
-      "VCMIN.fp16": 4,
-      "VCADD.fp16": 4,
-      "VMAXS.fp16": 4,
-      "VMINS.fp16": 4,
-      "VMAX.fp16": 4,
-      "VMIN.fp16": 4,
-      "VDUP.fp16": 5
-    },
-    "VADD.fp16": {
-      "VCMAX.fp16": 3,
-      "VCMIN.fp16": 3,
-      "VCADD.fp16": 3,
-      "VMAXS.fp16": 3,
-      "VMINS.fp16": 3,
-      "VMAX.fp16": 3,
-      "VMIN.fp16": 3,
-      "VDUP.fp16": 4,
-      "VAND.fp16": 3,
-      "VCGMAX.fp16": 3,
-      "VCMP_EQ.fp16": 3,
-      "VSEL.fp16": 5,
-      "VSHLS.fp16": 3,
-      "VSHRS.fp16": 3,
-      "VRELU.fp16": 4
-    },
-    "VEXP.fp16": {
-      "VCMAX.fp16": 18,
-      "VCMIN.fp16": 18,
-      "VCADD.fp16": 18,
-      "VMAXS.fp16": 18,
-      "VMINS.fp16": 18,
-      "VMAX.fp16": 18,
-      "VMIN.fp16": 18,
-      "VDUP.fp16": 13
+      "VCADD.fp32": 19
     },
     "VCMAX.fp16": {
-      "VADDS.fp16": 14,
-      "VMULS.fp16": 14,
-      "VADD.fp16": 14,
-      "VEXP.fp16": 14,
-      "VCMAX.fp16": 14,
-      "VCMIN.fp16": 14,
-      "VCADD.fp16": 14,
-      "VDIV.fp16": 14,
-      "VABS.fp16": 14,
-      "VSUB.fp16": 14,
-      "VMUL.fp16": 14,
-      "VMAXS.fp16": 14,
-      "VMINS.fp16": 14,
-      "VMAX.fp16": 14,
-      "VMIN.fp16": 14,
-      "VDUP.fp16": 13
+      "VCMAX.fp16": 14
     },
     "VCMIN.fp16": {
-      "VADDS.fp16": 14,
-      "VMULS.fp16": 13,
-      "VADD.fp16": 14,
-      "VEXP.fp16": 14,
-      "VCMAX.fp16": 14,
-      "VCMIN.fp16": 14,
-      "VCADD.fp16": 14,
-      "VDIV.fp16": 14,
-      "VABS.fp16": 14,
-      "VSUB.fp16": 14,
-      "VMUL.fp16": 14,
-      "VMAXS.fp16": 14,
-      "VMINS.fp16": 14,
-      "VMAX.fp16": 14,
-      "VMIN.fp16": 14,
-      "VDUP.fp16": 13
+      "VCMIN.fp16": 14
     },
     "VCADD.fp16": {
-      "VADDS.fp16": 21,
-      "VMULS.fp16": 21,
-      "VADD.fp16": 21,
-      "VEXP.fp16": 21,
-      "VCMAX.fp16": 21,
-      "VCMIN.fp16": 21,
-      "VCADD.fp16": 21,
-      "VDIV.fp16": 21,
-      "VABS.fp16": 21,
-      "VSUB.fp16": 21,
-      "VMUL.fp16": 21,
-      "VMAXS.fp16": 21,
-      "VMINS.fp16": 21,
-      "VMAX.fp16": 21,
-      "VMIN.fp16": 21,
-      "VDUP.fp16": 19
-    },
-    "VDIV.fp16": {
-      "VCMAX.fp16": 19,
-      "VCMIN.fp16": 19,
-      "VCADD.fp16": 19,
-      "VMAXS.fp16": 19,
-      "VMINS.fp16": 19,
-      "VMAX.fp16": 19,
-      "VMIN.fp16": 19,
-      "VDUP.fp16": 14
-    },
-    "VABS.fp16": {
-      "VCMAX.fp16": 2,
-      "VCMIN.fp16": 2,
-      "VCADD.fp16": 2,
-      "VMAXS.fp16": 2,
-      "VMINS.fp16": 2,
-      "VMAX.fp16": 2,
-      "VMIN.fp16": 2,
-      "VDUP.fp16": 2
-    },
-    "VSUB.fp16": {
-      "VCMAX.fp16": 3,
-      "VCMIN.fp16": 3,
-      "VCADD.fp16": 3,
-      "VMAXS.fp16": 3,
-      "VMINS.fp16": 3,
-      "VMAX.fp16": 3,
-      "VMIN.fp16": 3,
-      "VDUP.fp16": 4,
-      "VAND.fp16": 3,
-      "VCGMAX.fp16": 3,
-      "VCMP_EQ.fp16": 3,
-      "VSEL.fp16": 5,
-      "VSHLS.fp16": 3,
-      "VSHRS.fp16": 3
-    },
-    "VMUL.fp16": {
-      "VCMAX.fp16": 4,
-      "VCMIN.fp16": 4,
-      "VCADD.fp16": 4,
-      "VMAXS.fp16": 4,
-      "VMINS.fp16": 4,
-      "VMAX.fp16": 4,
-      "VMIN.fp16": 4,
-      "VDUP.fp16": 5,
-      "VAND.fp16": 4,
-      "VCGMAX.fp16": 4,
-      "VCMP_EQ.fp16": 4,
-      "VSEL.fp16": 6,
-      "VSHLS.fp16": 4,
-      "VSHRS.fp16": 4,
-      "VRELU.fp16": 6
+      "VCADD.fp16": 21
     },
     "VMAXS.fp16": {
-      "VADDS.fp16": 2,
-      "VMULS.fp16": 2,
-      "VADD.fp16": 2,
-      "VEXP.fp16": 3,
-      "VCMAX.fp16": 2,
-      "VCMIN.fp16": 2,
-      "VCADD.fp16": 2,
-      "VDIV.fp16": 3,
-      "VABS.fp16": 3,
-      "VSUB.fp16": 2,
-      "VMUL.fp16": 2,
-      "VMAXS.fp16": 2,
-      "VMINS.fp16": 2,
-      "VMAX.fp16": 2,
-      "VMIN.fp16": 2,
-      "VDUP.fp16": 3,
-      "VCVT_F16_TO_F32.f16_to_f32": 2
+      "VMAXS.fp16": 2
     },
     "VMINS.fp16": {
-      "VADDS.fp16": 2,
-      "VMULS.fp16": 2,
-      "VADD.fp16": 2,
-      "VEXP.fp16": 3,
-      "VCMAX.fp16": 2,
-      "VCMIN.fp16": 2,
-      "VCADD.fp16": 3,
-      "VDIV.fp16": 3,
-      "VABS.fp16": 3,
-      "VSUB.fp16": 2,
-      "VMUL.fp16": 2,
-      "VMAXS.fp16": 2,
-      "VMINS.fp16": 2,
-      "VMAX.fp16": 2,
-      "VMIN.fp16": 2,
-      "VDUP.fp16": 3,
-      "VCVT_F16_TO_F32.f16_to_f32": 2
+      "VMINS.fp16": 2
     },
     "VMAX.fp16": {
-      "VADDS.fp16": 2,
-      "VMULS.fp16": 2,
-      "VADD.fp16": 2,
-      "VEXP.fp16": 3,
-      "VCMAX.fp16": 2,
-      "VCMIN.fp16": 2,
-      "VCADD.fp16": 2,
-      "VDIV.fp16": 3,
-      "VABS.fp16": 3,
-      "VSUB.fp16": 2,
-      "VMUL.fp16": 2,
-      "VMAXS.fp16": 2,
-      "VMINS.fp16": 2,
-      "VMAX.fp16": 2,
-      "VMIN.fp16": 2,
-      "VDUP.fp16": 3,
-      "VAND.fp16": 2,
-      "VCGMAX.fp16": 2,
-      "VCMP_EQ.fp16": 2,
-      "VSEL.fp16": 4,
-      "VSHLS.fp16": 2,
-      "VSHRS.fp16": 2,
-      "VCVT_F16_TO_F32.f16_to_f32": 2
+      "VMAX.fp16": 2
     },
     "VMIN.fp16": {
-      "VADDS.fp16": 2,
-      "VMULS.fp16": 2,
-      "VADD.fp16": 2,
-      "VEXP.fp16": 3,
-      "VCMAX.fp16": 2,
-      "VCMIN.fp16": 2,
-      "VCADD.fp16": 2,
-      "VDIV.fp16": 3,
-      "VABS.fp16": 3,
-      "VSUB.fp16": 2,
-      "VMUL.fp16": 2,
-      "VMAXS.fp16": 2,
-      "VMINS.fp16": 2,
-      "VMAX.fp16": 2,
-      "VMIN.fp16": 2,
-      "VDUP.fp16": 3,
-      "VCVT_F16_TO_F32.f16_to_f32": 2
+      "VMIN.fp16": 2
     },
     "VDUP.fp16": {
-      "VADDS.fp16": 8,
-      "VMULS.fp16": 8,
-      "VADD.fp16": 8,
-      "VEXP.fp16": 8,
-      "VCMAX.fp16": 8,
-      "VCMIN.fp16": 8,
-      "VCADD.fp16": 8,
-      "VDIV.fp16": 8,
-      "VABS.fp16": 8,
-      "VSUB.fp16": 8,
-      "VMUL.fp16": 8,
-      "VMAXS.fp16": 8,
-      "VMINS.fp16": 8,
-      "VMAX.fp16": 8,
-      "VMIN.fp16": 8,
       "VDUP.fp16": 8
     },
     "VLDS.fp16": {
@@ -715,236 +208,43 @@
       "VCVT_F16_TO_F32.f16_to_f32": 6
     },
     "VAND.fp32": {
-      "VADD.fp32": 2,
-      "VADDS.fp32": 2,
-      "VMAX.fp32": 2,
-      "VMUL.fp32": 2,
-      "VSUB.fp32": 2,
-      "VAND.fp32": 2,
-      "VCGMAX.fp32": 2,
-      "VCMP_EQ.fp32": 2,
-      "VSEL.fp32": 4,
-      "VSHRS.fp32": 2,
-      "VSHLS.fp32": 2
+      "VAND.fp32": 2
     },
     "VCGMAX.fp32": {
-      "VADD.fp32": 10,
-      "VADDS.fp32": 10,
-      "VMAX.fp32": 10,
-      "VMUL.fp32": 10,
-      "VSUB.fp32": 10,
-      "VAND.fp32": 10,
-      "VCGMAX.fp32": 10,
-      "VCMP_EQ.fp32": 10,
-      "VSEL.fp32": 12,
-      "VSHRS.fp32": 10,
-      "VSHLS.fp32": 10
+      "VCGMAX.fp32": 10
     },
     "VSEL.fp32": {
-      "VADD.fp32": 2,
-      "VADDS.fp32": 2,
-      "VMAX.fp32": 2,
-      "VMUL.fp32": 2,
-      "VSUB.fp32": 2,
-      "VAND.fp32": 2,
-      "VCGMAX.fp32": 2,
-      "VCMP_EQ.fp32": 2,
-      "VSEL.fp32": 2,
-      "VSHRS.fp32": 2,
-      "VSHLS.fp32": 2,
-      "VCMPS_EQ.fp32": 2,
-      "VCVT_F32_TO_F16.f32_to_f16": 2,
-      "VDIV.fp32": 3
+      "VSEL.fp32": 2
     },
     "VSHLS.fp32": {
-      "VADD.fp32": 2,
-      "VADDS.fp32": 2,
-      "VMAX.fp32": 2,
-      "VMUL.fp32": 2,
-      "VSUB.fp32": 2,
-      "VAND.fp32": 2,
-      "VCGMAX.fp32": 2,
-      "VCMP_EQ.fp32": 2,
-      "VSEL.fp32": 4,
-      "VSHRS.fp32": 2,
       "VSHLS.fp32": 2
     },
     "VSHRS.fp32": {
-      "VADD.fp32": 2,
-      "VADDS.fp32": 2,
-      "VMAX.fp32": 2,
-      "VMUL.fp32": 2,
-      "VSUB.fp32": 2,
-      "VAND.fp32": 2,
-      "VCGMAX.fp32": 2,
-      "VCMP_EQ.fp32": 2,
-      "VSEL.fp32": 4,
-      "VSHRS.fp32": 2,
-      "VSHLS.fp32": 2
+      "VSHRS.fp32": 2
     },
     "VCMP_EQ.fp32": {
-      "VMAX.fp32": 4,
-      "VSUB.fp32": 4,
-      "VADD.fp32": 4,
-      "VADDS.fp32": 4,
-      "VMUL.fp32": 4,
-      "VAND.fp32": 4,
-      "VCGMAX.fp32": 4,
-      "VCMP_EQ.fp32": 2,
-      "VSEL.fp32": 2,
-      "VSHRS.fp32": 4,
-      "VSHLS.fp32": 4
-    },
-    "VCVT_F16_TO_F32.f16_to_f32": {
-      "VMAX.fp32": 3,
-      "VMAXS.fp32": 3,
-      "VMIN.fp32": 3,
-      "VMINS.fp32": 3,
-      "VCMP_GE.fp32": 3,
-      "VCMP_LE.fp32": 3
-    },
-    "VCVT_S32_TO_F32.s32_to_f32": {
-      "VMAX.fp32": 4,
-      "VMAXS.fp32": 4,
-      "VMIN.fp32": 4,
-      "VMINS.fp32": 4
+      "VCMP_EQ.fp32": 2
     },
     "VAND.fp16": {
-      "VADD.fp16": 2,
-      "VADDS.fp16": 2,
-      "VMAX.fp16": 2,
-      "VMUL.fp16": 2,
-      "VSUB.fp16": 2,
-      "VAND.fp16": 2,
-      "VCGMAX.fp16": 2,
-      "VCMP_EQ.fp16": 2,
-      "VSEL.fp16": 4,
-      "VSHRS.fp16": 2,
-      "VSHLS.fp16": 2
+      "VAND.fp16": 2
     },
     "VCGMAX.fp16": {
-      "VADD.fp16": 11,
-      "VADDS.fp16": 11,
-      "VMAX.fp16": 11,
-      "VMUL.fp16": 11,
-      "VSUB.fp16": 11,
-      "VAND.fp16": 11,
-      "VCGMAX.fp16": 11,
-      "VCMP_EQ.fp16": 11,
-      "VSEL.fp16": 13,
-      "VSHRS.fp16": 11,
-      "VSHLS.fp16": 11
+      "VCGMAX.fp16": 11
     },
     "VSEL.fp16": {
-      "VADD.fp16": 2,
-      "VADDS.fp16": 2,
-      "VMAX.fp16": 2,
-      "VMUL.fp16": 2,
-      "VSUB.fp16": 2,
-      "VAND.fp16": 2,
-      "VCGMAX.fp16": 2,
-      "VCMP_EQ.fp16": 2,
-      "VSEL.fp16": 2,
-      "VSHRS.fp16": 2,
-      "VSHLS.fp16": 2
+      "VSEL.fp16": 2
     },
     "VSHLS.fp16": {
-      "VADD.fp16": 2,
-      "VADDS.fp16": 2,
-      "VMAX.fp16": 2,
-      "VMUL.fp16": 2,
-      "VSUB.fp16": 2,
-      "VAND.fp16": 2,
-      "VCGMAX.fp16": 2,
-      "VCMP_EQ.fp16": 2,
-      "VSEL.fp16": 4,
-      "VSHRS.fp16": 2,
       "VSHLS.fp16": 2
     },
     "VSHRS.fp16": {
-      "VADD.fp16": 2,
-      "VADDS.fp16": 2,
-      "VMAX.fp16": 2,
-      "VMUL.fp16": 2,
-      "VSUB.fp16": 2,
-      "VAND.fp16": 2,
-      "VCGMAX.fp16": 2,
-      "VCMP_EQ.fp16": 2,
-      "VSEL.fp16": 4,
-      "VSHRS.fp16": 2,
-      "VSHLS.fp16": 2
+      "VSHRS.fp16": 2
     },
     "VCMP_EQ.fp16": {
-      "VMAX.fp16": 4,
-      "VSUB.fp16": 4,
-      "VADD.fp16": 4,
-      "VADDS.fp16": 4,
-      "VMUL.fp16": 4,
-      "VAND.fp16": 4,
-      "VCGMAX.fp16": 4,
-      "VCMP_EQ.fp16": 2,
-      "VSEL.fp16": 2,
-      "VSHRS.fp16": 4,
-      "VSHLS.fp16": 4
-    },
-    "VCVT_F32_TO_F16.f32_to_f16": {
-      "VMAX.fp16": 3,
-      "VMAXS.fp16": 3,
-      "VMIN.fp16": 3,
-      "VMINS.fp16": 3,
-      "VPACK.b32": 4,
-      "VPACK.s32_to_u16": 4,
-      "VPACK.u32_to_u16": 4
-    },
-    "VCVT_F32_TO_BF16.f32_to_bf16": {
-      "VPACK.b32": 4,
-      "VPACK.s32_to_u16": 4,
-      "VPACK.u32_to_u16": 4
-    },
-    "VBR.fp32": {
-      "VABS.fp32": 3,
-      "VADD.fp32": 2,
-      "VADDS.fp32": 2,
-      "VCVT_F32_TO_F16.f32_to_f16": 2,
-      "VCVT_F32_TO_S32.f32_to_s32": 2,
-      "VDIV.fp32": 3,
-      "VEXP.fp32": 3,
-      "VMAX.fp32": 2,
-      "VMAXS.fp32": 2,
-      "VMIN.fp32": 2,
-      "VMINS.fp32": 2,
-      "VMUL.fp32": 2,
-      "VMULS.fp32": 2,
-      "VSUB.fp32": 2
-    },
-    "VBR.fp16": {
-      "VABS.fp16": 3,
-      "VADD.fp16": 2,
-      "VADDS.fp16": 2,
-      "VCVT_F16_TO_F32.f16_to_f32": 2,
-      "VDIV.fp16": 3,
-      "VEXP.fp16": 3,
-      "VMAX.fp16": 2,
-      "VMAXS.fp16": 2,
-      "VMIN.fp16": 2,
-      "VMINS.fp16": 2,
-      "VMUL.fp16": 2,
-      "VMULS.fp16": 2,
-      "VSUB.fp16": 2
-    },
-    "VPACK.b32": {
-      "VADD.fp16": 8
+      "VCMP_EQ.fp16": 2
     },
     "VEXPDIF.fp32": {
-      "VMULSCVT.f32_to_f16": 15,
-      "VADD.fp32": 15,
-      "VEXPDIF.fp32": 15,
-      "VCVT_F32_TO_F16.f32_to_f16": 15
-    },
-    "VMULSCVT.f32_to_f16": {
-      "VPACK.b32": 5,
-      "VPACK.s32_to_u16": 5,
-      "VPACK.u32_to_u16": 5
+      "VEXPDIF.fp32": 15
     },
     "VSTUS.fp32": {
       "VSTAS.fp32": 1
@@ -992,8 +292,7 @@
       "VAND.uint8": 2
     },
     "VCMP_EQ.bf16": {
-      "VCMP_EQ.bf16": 2,
-      "VSEL.bf16": 2
+      "VCMP_EQ.bf16": 2
     },
     "VCMP_EQ.int16": {
       "VCMP_EQ.int16": 2
@@ -1020,9 +319,7 @@
       "VCMP_GE.fp16": 2
     },
     "VCMP_GE.fp32": {
-      "VCMP_GE.fp32": 2,
-      "PAND.b8": 2,
-      "VSEL.fp32": 2
+      "VCMP_GE.fp32": 2
     },
     "VCMP_GE.int16": {
       "VCMP_GE.int16": 2
@@ -1043,16 +340,13 @@
       "VCMP_GE.uint8": 2
     },
     "VCMP_GT.bf16": {
-      "VCMP_GT.bf16": 2,
-      "VSEL.bf16": 2
+      "VCMP_GT.bf16": 2
     },
     "VCMP_GT.fp16": {
-      "VCMP_GT.fp16": 2,
-      "VSEL.fp16": 2
+      "VCMP_GT.fp16": 2
     },
     "VCMP_GT.fp32": {
-      "VCMP_GT.fp32": 2,
-      "VSEL.fp32": 2
+      "VCMP_GT.fp32": 2
     },
     "VCMP_GT.int16": {
       "VCMP_GT.int16": 2
@@ -1079,9 +373,7 @@
       "VCMP_LE.fp16": 2
     },
     "VCMP_LE.fp32": {
-      "VCMP_LE.fp32": 2,
-      "PAND.b8": 2,
-      "VSEL.fp32": 2
+      "VCMP_LE.fp32": 2
     },
     "VCMP_LE.int16": {
       "VCMP_LE.int16": 2
@@ -1108,8 +400,7 @@
       "VCMP_LT.fp16": 2
     },
     "VCMP_LT.fp32": {
-      "VCMP_LT.fp32": 2,
-      "VSEL.fp32": 2
+      "VCMP_LT.fp32": 2
     },
     "VCMP_LT.int16": {
       "VCMP_LT.int16": 2
@@ -1163,8 +454,7 @@
       "VCMPS_EQ.fp16": 2
     },
     "VCMPS_EQ.fp32": {
-      "VCMPS_EQ.fp32": 2,
-      "VSEL.fp32": 2
+      "VCMPS_EQ.fp32": 2
     },
     "VCMPS_EQ.int16": {
       "VCMPS_EQ.int16": 2
@@ -1218,8 +508,7 @@
       "VCMPS_GT.fp16": 2
     },
     "VCMPS_GT.fp32": {
-      "VCMPS_GT.fp32": 2,
-      "VSEL.fp32": 2
+      "VCMPS_GT.fp32": 2
     },
     "VCMPS_GT.int16": {
       "VCMPS_GT.int16": 2
@@ -1246,8 +535,7 @@
       "VCMPS_LE.fp16": 2
     },
     "VCMPS_LE.fp32": {
-      "VCMPS_LE.fp32": 2,
-      "VSEL.fp32": 2
+      "VCMPS_LE.fp32": 2
     },
     "VCMPS_LE.int16": {
       "VCMPS_LE.int16": 2
@@ -1274,8 +562,7 @@
       "VCMPS_LT.fp16": 2
     },
     "VCMPS_LT.fp32": {
-      "VCMPS_LT.fp32": 2,
-      "VSEL.fp32": 2
+      "VCMPS_LT.fp32": 2
     },
     "VCMPS_LT.int16": {
       "VCMPS_LT.int16": 2
@@ -1302,8 +589,7 @@
       "VCMPS_NE.fp16": 2
     },
     "VCMPS_NE.fp32": {
-      "VCMPS_NE.fp32": 2,
-      "VSEL.fp32": 2
+      "VCMPS_NE.fp32": 2
     },
     "VCMPS_NE.int16": {
       "VCMPS_NE.int16": 2
@@ -1330,8 +616,7 @@
       "VLRELU.fp32": 4
     },
     "VMAX.bf16": {
-      "VMAX.bf16": 2,
-      "VSUB.bf16": 2
+      "VMAX.bf16": 2
     },
     "VMAX.int16": {
       "VMAX.int16": 2
@@ -1352,8 +637,7 @@
       "VMAX.uint8": 2
     },
     "VMAXS.bf16": {
-      "VMAXS.bf16": 2,
-      "VMUL.bf16": 2
+      "VMAXS.bf16": 2
     },
     "VMAXS.int16": {
       "VMAXS.int16": 2
@@ -1395,8 +679,7 @@
       "VMIN.uint8": 2
     },
     "VMINS.bf16": {
-      "VMINS.bf16": 2,
-      "VMAXS.bf16": 2
+      "VMINS.bf16": 2
     },
     "VMINS.int16": {
       "VMINS.int16": 2
@@ -1807,15 +1090,13 @@
       "VPACK.s16_to_u8": 8
     },
     "VPACK.s32_to_u16": {
-      "VPACK.s32_to_u16": 8,
-      "VADD.fp16": 8
+      "VPACK.s32_to_u16": 8
     },
     "VPACK.u16_to_u8": {
       "VPACK.u16_to_u8": 8
     },
     "VPACK.u32_to_u16": {
-      "VPACK.u32_to_u16": 8,
-      "VADD.fp16": 8
+      "VPACK.u32_to_u16": 8
     },
     "VUNPACK.s16_to_s32": {
       "VUNPACK.s16_to_s32": 8
@@ -1958,15 +1239,6 @@
     "VDUPS.b32": {
       "VMOV.fp32": 2,
       "VMOV.b32": 2
-    },
-    "VDUPS.fp32": {
-      "VMOV.fp32": 2,
-      "VMOV.b32": 2,
-      "VADD.fp32": 2,
-      "VMAX.fp32": 2,
-      "VDIV.fp32": 3,
-      "VMIN.fp32": 2,
-      "VSEL.fp32": 2
     },
     "VDUP.bf16": {
       "VDUP.bf16": 8
@@ -2139,12 +1411,6 @@
     "VDUP_MERGE.f8e8m0": {
       "VDUP_MERGE.f8e8m0": 8
     },
-    "VDUPI.int16": {
-      "VDUPI_HI.int16": 0
-    },
-    "VDUPI.uint16": {
-      "VDUPI_HI.uint16": 0
-    },
     "VEXPDIF.fp16": {
       "VEXPDIF.fp16": 16
     },
@@ -2162,36 +1428,7 @@
       "VST.uint16": 8
     },
     "PLT.b32": {
-      "PAND.b8": 2,
-      "VABS.fp32": 3,
-      "VADD.fp32": 2,
-      "VADDS.fp32": 2,
-      "VAXPY.fp32": 2,
-      "VCADD.fp32": 3,
-      "VCMAX.fp32": 2,
-      "VCMPS_GT.fp32": 2,
-      "VCMPS_LE.fp32": 3,
-      "VCMPS_LT.fp32": 2,
-      "VCMPS_NE.fp32": 3,
-      "VCMP_EQ.fp32": 2,
-      "VCMP_GE.fp32": 2,
-      "VCMP_LE.fp32": 3,
-      "VCMP_LT.fp32": 2,
-      "VCVT_F16_TO_F32.f16_to_f32": 3,
-      "VCVT_F32_TO_F16.f32_to_f16": 2,
-      "VDIV.fp32": 3,
-      "VDUP.b32": 3,
-      "VEXP.fp32": 3,
       "VGATHER2.b32": 4,
-      "VLN.fp32": 3,
-      "VMAX.fp32": 3,
-      "VMAXS.fp32": 3,
-      "VMIN.fp32": 2,
-      "VMINS.fp32": 2,
-      "VMUL.fp32": 2,
-      "VMULS.fp32": 3,
-      "VSQRT.fp32": 3,
-      "VSUB.fp32": 2,
       "VGATHER2.fp32": 4,
       "VGATHER2.int32": 4,
       "VGATHER2.uint32": 4

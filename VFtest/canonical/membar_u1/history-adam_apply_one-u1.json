@@ -1,0 +1,1742 @@
+{
+  "schema_version": 2,
+  "context": [
+    {
+      "kind": "instruction",
+      "instruction_id": "adam_apply_one.vf0.pc13b44204.0",
+      "opcode": "PSET_B32",
+      "instruction_class": "compute",
+      "form": "b32",
+      "inputs": [],
+      "outputs": [
+        {
+          "value_id": "p1.def0",
+          "role": "destination",
+          "dtype": null,
+          "memory_access": null
+        }
+      ],
+      "attributes": {
+        "rv_opcode": "RV_PSET",
+        "rv_pc": "0x13b44204",
+        "rv_detail": "Dtype: B32  Pd[1], #pattern=0, ",
+        "replay_dynamic_id": 119,
+        "rv_dtype": "B32",
+        "pattern": "PAT_ALL"
+      },
+      "source_location": {
+        "source": "CAModel decoded instruction",
+        "line": null,
+        "column": null,
+        "path": "adam_i48_u1.cce"
+      }
+    },
+    {
+      "kind": "instruction",
+      "instruction_id": "adam_apply_one.vf0.pc13b44208.1",
+      "opcode": "VLDS",
+      "instruction_class": "load",
+      "form": "fp32",
+      "inputs": [
+        {
+          "value_id": "memory.fp32.def1",
+          "role": "memory",
+          "dtype": null,
+          "memory_access": {
+            "base_object_id": "ub",
+            "offset": {
+              "constant": 21504,
+              "terms": []
+            },
+            "access_kind": "read",
+            "span": 1,
+            "address_unit_bytes": null,
+            "alias_group": null,
+            "address_state_id": null,
+            "update_mode": "none",
+            "post_update_delta_bytes": null
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "value_id": "v0.def2",
+          "role": "destination",
+          "dtype": null,
+          "memory_access": null
+        }
+      ],
+      "attributes": {
+        "rv_opcode": "RV_VLDI",
+        "rv_pc": "0x13b44208",
+        "rv_detail": "Vd[0], Sn[6]=0x5000, Sn2[7]=0x1, #offset=0, dist:BRC_B32, #p=0, ",
+        "replay_dynamic_id": 120
+      },
+      "source_location": {
+        "source": "CAModel decoded instruction",
+        "line": null,
+        "column": null,
+        "path": "adam_i48_u1.cce"
+      }
+    },
+    {
+      "kind": "instruction",
+      "instruction_id": "adam_apply_one.vf0.pc13b4420c.2",
+      "opcode": "VLDS",
+      "instruction_class": "load",
+      "form": "fp32",
+      "inputs": [
+        {
+          "value_id": "memory.fp32.def1",
+          "role": "memory",
+          "dtype": null,
+          "memory_access": {
+            "base_object_id": "ub",
+            "offset": {
+              "constant": 21512,
+              "terms": []
+            },
+            "access_kind": "read",
+            "span": 1,
+            "address_unit_bytes": null,
+            "alias_group": null,
+            "address_state_id": null,
+            "update_mode": "none",
+            "post_update_delta_bytes": null
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "value_id": "v1.def3",
+          "role": "destination",
+          "dtype": null,
+          "memory_access": null
+        }
+      ],
+      "attributes": {
+        "rv_opcode": "RV_VLDI",
+        "rv_pc": "0x13b4420c",
+        "rv_detail": "Vd[1], Sn[8]=0x5020, Sn2[9]=0x1, #offset=0, dist:BRC_B32, #p=0, ",
+        "replay_dynamic_id": 121
+      },
+      "source_location": {
+        "source": "CAModel decoded instruction",
+        "line": null,
+        "column": null,
+        "path": "adam_i48_u1.cce"
+      }
+    },
+    {
+      "kind": "instruction",
+      "instruction_id": "adam_apply_one.vf0.pc13b44210.3",
+      "opcode": "VLDS",
+      "instruction_class": "load",
+      "form": "fp32",
+      "inputs": [
+        {
+          "value_id": "memory.fp32.def1",
+          "role": "memory",
+          "dtype": null,
+          "memory_access": {
+            "base_object_id": "ub",
+            "offset": {
+              "constant": 21520,
+              "terms": []
+            },
+            "access_kind": "read",
+            "span": 1,
+            "address_unit_bytes": null,
+            "alias_group": null,
+            "address_state_id": null,
+            "update_mode": "none",
+            "post_update_delta_bytes": null
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "value_id": "v2.def4",
+          "role": "destination",
+          "dtype": null,
+          "memory_access": null
+        }
+      ],
+      "attributes": {
+        "rv_opcode": "RV_VLDI",
+        "rv_pc": "0x13b44210",
+        "rv_detail": "Vd[2], Sn[10]=0x5040, Sn2[11]=0x1, #offset=0, dist:BRC_B32, #p=0, ",
+        "replay_dynamic_id": 122
+      },
+      "source_location": {
+        "source": "CAModel decoded instruction",
+        "line": null,
+        "column": null,
+        "path": "adam_i48_u1.cce"
+      }
+    },
+    {
+      "kind": "instruction",
+      "instruction_id": "adam_apply_one.vf0.pc13b44214.4",
+      "opcode": "VLDS",
+      "instruction_class": "load",
+      "form": "fp32",
+      "inputs": [
+        {
+          "value_id": "memory.fp32.def1",
+          "role": "memory",
+          "dtype": null,
+          "memory_access": {
+            "base_object_id": "ub",
+            "offset": {
+              "constant": 21528,
+              "terms": []
+            },
+            "access_kind": "read",
+            "span": 1,
+            "address_unit_bytes": null,
+            "alias_group": null,
+            "address_state_id": null,
+            "update_mode": "none",
+            "post_update_delta_bytes": null
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "value_id": "v3.def5",
+          "role": "destination",
+          "dtype": null,
+          "memory_access": null
+        }
+      ],
+      "attributes": {
+        "rv_opcode": "RV_VLDI",
+        "rv_pc": "0x13b44214",
+        "rv_detail": "Vd[3], Sn[12]=0x5060, Sn2[13]=0x1, #offset=0, dist:BRC_B32, #p=0, ",
+        "replay_dynamic_id": 123
+      },
+      "source_location": {
+        "source": "CAModel decoded instruction",
+        "line": null,
+        "column": null,
+        "path": "adam_i48_u1.cce"
+      }
+    },
+    {
+      "kind": "instruction",
+      "instruction_id": "adam_apply_one.vf0.pc13b44218.5",
+      "opcode": "VLDS",
+      "instruction_class": "load",
+      "form": "fp32",
+      "inputs": [
+        {
+          "value_id": "memory.fp32.def1",
+          "role": "memory",
+          "dtype": null,
+          "memory_access": {
+            "base_object_id": "ub",
+            "offset": {
+              "constant": 21536,
+              "terms": []
+            },
+            "access_kind": "read",
+            "span": 1,
+            "address_unit_bytes": null,
+            "alias_group": null,
+            "address_state_id": null,
+            "update_mode": "none",
+            "post_update_delta_bytes": null
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "value_id": "v4.def6",
+          "role": "destination",
+          "dtype": null,
+          "memory_access": null
+        }
+      ],
+      "attributes": {
+        "rv_opcode": "RV_VLDI",
+        "rv_pc": "0x13b44218",
+        "rv_detail": "Vd[4], Sn[14]=0x5080, Sn2[15]=0x1, #offset=0, dist:BRC_B32, #p=0, ",
+        "replay_dynamic_id": 124
+      },
+      "source_location": {
+        "source": "CAModel decoded instruction",
+        "line": null,
+        "column": null,
+        "path": "adam_i48_u1.cce"
+      }
+    },
+    {
+      "kind": "instruction",
+      "instruction_id": "adam_apply_one.vf0.pc13b4421c.6",
+      "opcode": "VLDS",
+      "instruction_class": "load",
+      "form": "fp32",
+      "inputs": [
+        {
+          "value_id": "memory.fp32.def1",
+          "role": "memory",
+          "dtype": null,
+          "memory_access": {
+            "base_object_id": "ub",
+            "offset": {
+              "constant": 21544,
+              "terms": []
+            },
+            "access_kind": "read",
+            "span": 1,
+            "address_unit_bytes": null,
+            "alias_group": null,
+            "address_state_id": null,
+            "update_mode": "none",
+            "post_update_delta_bytes": null
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "value_id": "v5.def7",
+          "role": "destination",
+          "dtype": null,
+          "memory_access": null
+        }
+      ],
+      "attributes": {
+        "rv_opcode": "RV_VLDI",
+        "rv_pc": "0x13b4421c",
+        "rv_detail": "Vd[5], Sn[16]=0x50a0, Sn2[17]=0x1, #offset=0, dist:BRC_B32, #p=0, ",
+        "replay_dynamic_id": 125
+      },
+      "source_location": {
+        "source": "CAModel decoded instruction",
+        "line": null,
+        "column": null,
+        "path": "adam_i48_u1.cce"
+      }
+    },
+    {
+      "kind": "loop",
+      "loop_id": "adam_apply_one.vf0.pc13b44220.7",
+      "induction": {
+        "variable_id": "iter_13b44220",
+        "start": 0,
+        "step": 1
+      },
+      "count": 48,
+      "unroll": 1,
+      "carried_values": [
+        {
+          "logical_id": "memory.fp32",
+          "entry_value_id": "memory.fp32.def1",
+          "back_edge_value_id": "memory.fp32.def26",
+          "exit_value_id": "memory.fp32.def27"
+        },
+        {
+          "logical_id": "v6",
+          "entry_value_id": null,
+          "back_edge_value_id": "v6.def18",
+          "exit_value_id": "v6.def28"
+        },
+        {
+          "logical_id": "v7",
+          "entry_value_id": null,
+          "back_edge_value_id": "v7.def17",
+          "exit_value_id": "v7.def29"
+        },
+        {
+          "logical_id": "v8",
+          "entry_value_id": null,
+          "back_edge_value_id": "v8.def23",
+          "exit_value_id": "v8.def30"
+        },
+        {
+          "logical_id": "v9",
+          "entry_value_id": null,
+          "back_edge_value_id": "v9.def11",
+          "exit_value_id": "v9.def31"
+        },
+        {
+          "logical_id": "v10",
+          "entry_value_id": null,
+          "back_edge_value_id": "v10.def13",
+          "exit_value_id": "v10.def32"
+        }
+      ],
+      "body": [
+        {
+          "kind": "instruction",
+          "instruction_id": "adam_apply_one.vf0.pc13b44224.8",
+          "opcode": "VLDS",
+          "instruction_class": "load",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "memory.fp32.def1",
+              "role": "memory",
+              "dtype": null,
+              "memory_access": {
+                "base_object_id": "ub",
+                "offset": {
+                  "constant": 0,
+                  "terms": [
+                    {
+                      "variable_id": "iter_13b44220",
+                      "coefficient": 64
+                    }
+                  ]
+                },
+                "access_kind": "read",
+                "span": 64,
+                "address_unit_bytes": null,
+                "alias_group": null,
+                "address_state_id": null,
+                "update_mode": "none",
+                "post_update_delta_bytes": null
+              }
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v6.def8",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VLD",
+            "rv_pc": "0x13b44224",
+            "rv_detail": "Vd[6], Sn[18]=0x0, Sn2[19]=0x0, Am[0]=0x0, dist:NORAML, ",
+            "replay_dynamic_id": 127
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "adam_i48_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "adam_apply_one.vf0.pc13b44228.9",
+          "opcode": "VLDS",
+          "instruction_class": "load",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "memory.fp32.def1",
+              "role": "memory",
+              "dtype": null,
+              "memory_access": {
+                "base_object_id": "ub",
+                "offset": {
+                  "constant": 3072,
+                  "terms": [
+                    {
+                      "variable_id": "iter_13b44220",
+                      "coefficient": 64
+                    }
+                  ]
+                },
+                "access_kind": "read",
+                "span": 64,
+                "address_unit_bytes": null,
+                "alias_group": null,
+                "address_state_id": null,
+                "update_mode": "none",
+                "post_update_delta_bytes": null
+              }
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v7.def9",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VLD",
+            "rv_pc": "0x13b44228",
+            "rv_detail": "Vd[7], Sn[20]=0x3000, Sn2[21]=0x0, Am[0]=0x0, dist:NORAML, ",
+            "replay_dynamic_id": 128
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "adam_i48_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "adam_apply_one.vf0.pc13b4422c.10",
+          "opcode": "VLDS",
+          "instruction_class": "load",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "memory.fp32.def1",
+              "role": "memory",
+              "dtype": null,
+              "memory_access": {
+                "base_object_id": "ub",
+                "offset": {
+                  "constant": 6144,
+                  "terms": [
+                    {
+                      "variable_id": "iter_13b44220",
+                      "coefficient": 64
+                    }
+                  ]
+                },
+                "access_kind": "read",
+                "span": 64,
+                "address_unit_bytes": null,
+                "alias_group": null,
+                "address_state_id": null,
+                "update_mode": "none",
+                "post_update_delta_bytes": null
+              }
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v8.def10",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VLD",
+            "rv_pc": "0x13b4422c",
+            "rv_detail": "Vd[8], Sn[22]=0x6000, Sn2[23]=0x0, Am[0]=0x0, dist:NORAML, ",
+            "replay_dynamic_id": 129
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "adam_i48_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "adam_apply_one.vf0.pc13b44230.11",
+          "opcode": "VLDS",
+          "instruction_class": "load",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "memory.fp32.def1",
+              "role": "memory",
+              "dtype": null,
+              "memory_access": {
+                "base_object_id": "ub",
+                "offset": {
+                  "constant": 9216,
+                  "terms": [
+                    {
+                      "variable_id": "iter_13b44220",
+                      "coefficient": 64
+                    }
+                  ]
+                },
+                "access_kind": "read",
+                "span": 64,
+                "address_unit_bytes": null,
+                "alias_group": null,
+                "address_state_id": null,
+                "update_mode": "none",
+                "post_update_delta_bytes": null
+              }
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v9.def11",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VLD",
+            "rv_pc": "0x13b44230",
+            "rv_detail": "Vd[9], Sn[24]=0x9000, Sn2[25]=0x0, Am[0]=0x0, dist:NORAML, ",
+            "replay_dynamic_id": 130
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "adam_i48_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "adam_apply_one.vf0.pc13b44234.12",
+          "opcode": "VMUL",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v6.def8",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v6.def8",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v10.def12",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMUL",
+            "rv_pc": "0x13b44234",
+            "rv_detail": "Dtype: F32  Vd[10], Vn[6], Vm[6], Pg[1], ",
+            "replay_dynamic_id": 131,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "adam_i48_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "adam_apply_one.vf0.pc13b44238.13",
+          "opcode": "VMUL",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v10.def12",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v4.def6",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v10.def13",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMUL",
+            "rv_pc": "0x13b44238",
+            "rv_detail": "Dtype: F32  Vd[10], Vn[10], Vm[4], Pg[1], ",
+            "replay_dynamic_id": 132,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "adam_i48_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "adam_apply_one.vf0.pc13b4423c.14",
+          "opcode": "VMUL",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v7.def9",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v3.def5",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v7.def14",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMUL",
+            "rv_pc": "0x13b4423c",
+            "rv_detail": "Dtype: F32  Vd[7], Vn[7], Vm[3], Pg[1], ",
+            "replay_dynamic_id": 133,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "adam_i48_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "adam_apply_one.vf0.pc13b44240.15",
+          "opcode": "VMUL",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v8.def10",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v1.def3",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v8.def15",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMUL",
+            "rv_pc": "0x13b44240",
+            "rv_detail": "Dtype: F32  Vd[8], Vn[8], Vm[1], Pg[1], ",
+            "replay_dynamic_id": 134,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "adam_i48_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "adam_apply_one.vf0.pc13b44244.16",
+          "opcode": "VMUL",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v6.def8",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v2.def4",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v6.def16",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMUL",
+            "rv_pc": "0x13b44244",
+            "rv_detail": "Dtype: F32  Vd[6], Vn[6], Vm[2], Pg[1], ",
+            "replay_dynamic_id": 135,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "adam_i48_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "adam_apply_one.vf0.pc13b44248.17",
+          "opcode": "VADD",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v10.def13",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v7.def14",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v7.def17",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VADD",
+            "rv_pc": "0x13b44248",
+            "rv_detail": "Dtype: F32  Vd[7], Vn[10], Vm[7], Pg[1], ",
+            "replay_dynamic_id": 136,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "adam_i48_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "adam_apply_one.vf0.pc13b4424c.18",
+          "opcode": "VADD",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v8.def15",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v6.def16",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v6.def18",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VADD",
+            "rv_pc": "0x13b4424c",
+            "rv_detail": "Dtype: F32  Vd[6], Vn[8], Vm[6], Pg[1], ",
+            "replay_dynamic_id": 137,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "adam_i48_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "adam_apply_one.vf0.pc13b44250.19",
+          "opcode": "VSQRT",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v7.def17",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v8.def19",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VSQRT",
+            "rv_pc": "0x13b44250",
+            "rv_detail": "Dtype: F32  Vd[8], Vn[7], Pg[1], ",
+            "replay_dynamic_id": 138,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "adam_i48_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "adam_apply_one.vf0.pc13b44254.20",
+          "opcode": "VADD",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v8.def19",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v5.def7",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v8.def20",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VADD",
+            "rv_pc": "0x13b44254",
+            "rv_detail": "Dtype: F32  Vd[8], Vn[8], Vm[5], Pg[1], ",
+            "replay_dynamic_id": 139,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "adam_i48_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "adam_apply_one.vf0.pc13b44258.21",
+          "opcode": "VDIV",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v6.def18",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v8.def20",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v8.def21",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VDIV",
+            "rv_pc": "0x13b44258",
+            "rv_detail": "Dtype: F32  Vd[8], Vn[6], Vm[8], Pg[1], ",
+            "replay_dynamic_id": 140,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "adam_i48_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "adam_apply_one.vf0.pc13b4425c.22",
+          "opcode": "VMUL",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v8.def21",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v0.def2",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v8.def22",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMUL",
+            "rv_pc": "0x13b4425c",
+            "rv_detail": "Dtype: F32  Vd[8], Vn[8], Vm[0], Pg[1], ",
+            "replay_dynamic_id": 141,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "adam_i48_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "adam_apply_one.vf0.pc13b44260.23",
+          "opcode": "VSUB",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v9.def11",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v8.def22",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v8.def23",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VSUB",
+            "rv_pc": "0x13b44260",
+            "rv_detail": "Dtype: F32  Vd[8], Vn[9], Vm[8], Pg[1], ",
+            "replay_dynamic_id": 142,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "adam_i48_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "adam_apply_one.vf0.pc13b44264.24",
+          "opcode": "VSTS",
+          "instruction_class": "store",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v7.def17",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "memory.fp32.def24",
+              "role": "memory",
+              "dtype": null,
+              "memory_access": {
+                "base_object_id": "ub",
+                "offset": {
+                  "constant": 12288,
+                  "terms": [
+                    {
+                      "variable_id": "iter_13b44220",
+                      "coefficient": 64
+                    }
+                  ]
+                },
+                "access_kind": "write",
+                "span": 64,
+                "address_unit_bytes": null,
+                "alias_group": null,
+                "address_state_id": null,
+                "update_mode": "none",
+                "post_update_delta_bytes": null
+              }
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VST",
+            "rv_pc": "0x13b44264",
+            "rv_detail": "Vd[7], Sn[26]=0xc000, Sn2[27]=0x0, Am[0]=0x0, Pg[1], dist:NORM_B32, ",
+            "replay_dynamic_id": 143
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "adam_i48_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "adam_apply_one.vf0.pc13b44268.25",
+          "opcode": "VSTS",
+          "instruction_class": "store",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v6.def18",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "memory.fp32.def25",
+              "role": "memory",
+              "dtype": null,
+              "memory_access": {
+                "base_object_id": "ub",
+                "offset": {
+                  "constant": 15360,
+                  "terms": [
+                    {
+                      "variable_id": "iter_13b44220",
+                      "coefficient": 64
+                    }
+                  ]
+                },
+                "access_kind": "write",
+                "span": 64,
+                "address_unit_bytes": null,
+                "alias_group": null,
+                "address_state_id": null,
+                "update_mode": "none",
+                "post_update_delta_bytes": null
+              }
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VST",
+            "rv_pc": "0x13b44268",
+            "rv_detail": "Vd[6], Sn[28]=0xf000, Sn2[29]=0x0, Am[0]=0x0, Pg[1], dist:NORM_B32, ",
+            "replay_dynamic_id": 145
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "adam_i48_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "adam_apply_one.vf0.pc13b4426c.26",
+          "opcode": "VSTS",
+          "instruction_class": "store",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v8.def23",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "memory.fp32.def26",
+              "role": "memory",
+              "dtype": null,
+              "memory_access": {
+                "base_object_id": "ub",
+                "offset": {
+                  "constant": 18432,
+                  "terms": [
+                    {
+                      "variable_id": "iter_13b44220",
+                      "coefficient": 64
+                    }
+                  ]
+                },
+                "access_kind": "write",
+                "span": 64,
+                "address_unit_bytes": null,
+                "alias_group": null,
+                "address_state_id": null,
+                "update_mode": "none",
+                "post_update_delta_bytes": null
+              }
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VST",
+            "rv_pc": "0x13b4426c",
+            "rv_detail": "Vd[8], Sn[30]=0x2000, Sn2[31]=0x1, Am[0]=0x0, Pg[1], dist:NORM_B32, ",
+            "replay_dynamic_id": 146
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "adam_i48_u1.cce"
+          }
+        }
+      ],
+      "source_location": null
+    }
+  ],
+  "values": {
+    "p1.def0": {
+      "definition_id": "p1.def0",
+      "logical_id": "p1",
+      "storage": "PredicateRegister",
+      "dtype": "bool",
+      "shape": [],
+      "producer_node_id": "adam_apply_one.vf0.pc13b44204.0",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "memory.fp32.def1": {
+      "definition_id": "memory.fp32.def1",
+      "logical_id": "memory.fp32",
+      "storage": "UB",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": null,
+      "storage_object_id": "ub",
+      "source_location": null
+    },
+    "v0.def2": {
+      "definition_id": "v0.def2",
+      "logical_id": "v0",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "adam_apply_one.vf0.pc13b44208.1",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v1.def3": {
+      "definition_id": "v1.def3",
+      "logical_id": "v1",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "adam_apply_one.vf0.pc13b4420c.2",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v2.def4": {
+      "definition_id": "v2.def4",
+      "logical_id": "v2",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "adam_apply_one.vf0.pc13b44210.3",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v3.def5": {
+      "definition_id": "v3.def5",
+      "logical_id": "v3",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "adam_apply_one.vf0.pc13b44214.4",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v4.def6": {
+      "definition_id": "v4.def6",
+      "logical_id": "v4",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "adam_apply_one.vf0.pc13b44218.5",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v5.def7": {
+      "definition_id": "v5.def7",
+      "logical_id": "v5",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "adam_apply_one.vf0.pc13b4421c.6",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v6.def8": {
+      "definition_id": "v6.def8",
+      "logical_id": "v6",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "adam_apply_one.vf0.pc13b44224.8",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v7.def9": {
+      "definition_id": "v7.def9",
+      "logical_id": "v7",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "adam_apply_one.vf0.pc13b44228.9",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v8.def10": {
+      "definition_id": "v8.def10",
+      "logical_id": "v8",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "adam_apply_one.vf0.pc13b4422c.10",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v9.def11": {
+      "definition_id": "v9.def11",
+      "logical_id": "v9",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "adam_apply_one.vf0.pc13b44230.11",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v10.def12": {
+      "definition_id": "v10.def12",
+      "logical_id": "v10",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "adam_apply_one.vf0.pc13b44234.12",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v10.def13": {
+      "definition_id": "v10.def13",
+      "logical_id": "v10",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "adam_apply_one.vf0.pc13b44238.13",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v7.def14": {
+      "definition_id": "v7.def14",
+      "logical_id": "v7",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "adam_apply_one.vf0.pc13b4423c.14",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v8.def15": {
+      "definition_id": "v8.def15",
+      "logical_id": "v8",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "adam_apply_one.vf0.pc13b44240.15",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v6.def16": {
+      "definition_id": "v6.def16",
+      "logical_id": "v6",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "adam_apply_one.vf0.pc13b44244.16",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v7.def17": {
+      "definition_id": "v7.def17",
+      "logical_id": "v7",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "adam_apply_one.vf0.pc13b44248.17",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v6.def18": {
+      "definition_id": "v6.def18",
+      "logical_id": "v6",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "adam_apply_one.vf0.pc13b4424c.18",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v8.def19": {
+      "definition_id": "v8.def19",
+      "logical_id": "v8",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "adam_apply_one.vf0.pc13b44250.19",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v8.def20": {
+      "definition_id": "v8.def20",
+      "logical_id": "v8",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "adam_apply_one.vf0.pc13b44254.20",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v8.def21": {
+      "definition_id": "v8.def21",
+      "logical_id": "v8",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "adam_apply_one.vf0.pc13b44258.21",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v8.def22": {
+      "definition_id": "v8.def22",
+      "logical_id": "v8",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "adam_apply_one.vf0.pc13b4425c.22",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v8.def23": {
+      "definition_id": "v8.def23",
+      "logical_id": "v8",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "adam_apply_one.vf0.pc13b44260.23",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "memory.fp32.def24": {
+      "definition_id": "memory.fp32.def24",
+      "logical_id": "memory.fp32",
+      "storage": "UB",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": "adam_apply_one.vf0.pc13b44264.24",
+      "storage_object_id": "ub",
+      "source_location": null
+    },
+    "memory.fp32.def25": {
+      "definition_id": "memory.fp32.def25",
+      "logical_id": "memory.fp32",
+      "storage": "UB",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": "adam_apply_one.vf0.pc13b44268.25",
+      "storage_object_id": "ub",
+      "source_location": null
+    },
+    "memory.fp32.def26": {
+      "definition_id": "memory.fp32.def26",
+      "logical_id": "memory.fp32",
+      "storage": "UB",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": "adam_apply_one.vf0.pc13b4426c.26",
+      "storage_object_id": "ub",
+      "source_location": null
+    },
+    "memory.fp32.def27": {
+      "definition_id": "memory.fp32.def27",
+      "logical_id": "memory.fp32",
+      "storage": "UB",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": "adam_apply_one.vf0.pc13b44220.7",
+      "storage_object_id": "ub",
+      "source_location": null
+    },
+    "v6.def28": {
+      "definition_id": "v6.def28",
+      "logical_id": "v6",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "adam_apply_one.vf0.pc13b44220.7",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v7.def29": {
+      "definition_id": "v7.def29",
+      "logical_id": "v7",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "adam_apply_one.vf0.pc13b44220.7",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v8.def30": {
+      "definition_id": "v8.def30",
+      "logical_id": "v8",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "adam_apply_one.vf0.pc13b44220.7",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v9.def31": {
+      "definition_id": "v9.def31",
+      "logical_id": "v9",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "adam_apply_one.vf0.pc13b44220.7",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v10.def32": {
+      "definition_id": "v10.def32",
+      "logical_id": "v10",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "adam_apply_one.vf0.pc13b44220.7",
+      "storage_object_id": null,
+      "source_location": null
+    }
+  },
+  "storage_objects": {
+    "ub": {
+      "object_id": "ub",
+      "storage": "UB",
+      "shape": [
+        262144
+      ],
+      "source_location": null
+    }
+  },
+  "params": {
+    "max_cycles": 100000
+  },
+  "uarch": {
+    "canonical_dynamic_instruction_limit": 20000
+  },
+  "source": {
+    "adapter": "compiled_cce_replay",
+    "case": "adam_apply_one",
+    "vf_index": 0,
+    "scalar_timing_modeled": false
+  }
+}

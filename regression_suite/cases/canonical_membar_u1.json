@@ -1,0 +1,243 @@
+{
+  "input_type": "canonical",
+  "cases": [
+    {
+      "id": "membar_swiglu-u1",
+      "tier": "smoke",
+      "trace": "VFtest/canonical/membar_u1/swiglu-u1.json",
+      "cce_vf_end": 550,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/swiglu-u1"
+    },
+    {
+      "id": "membar_focal-u1",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/focal-u1.json",
+      "cce_vf_end": 391,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/focal-u1"
+    },
+    {
+      "id": "membar_swiglu_quant-u1",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/swiglu_quant-u1.json",
+      "cce_vf_end": 500,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/swiglu_quant-u1"
+    },
+    {
+      "id": "membar_bce-u1",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/bce-u1.json",
+      "cce_vf_end": 278,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/bce-u1"
+    },
+    {
+      "id": "membar_adam_decay-u1",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/adam_decay-u1.json",
+      "cce_vf_end": 261,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/adam_decay-u1"
+    },
+    {
+      "id": "membar_groupnorm-u1",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/groupnorm-u1.json",
+      "cce_vf_end": 189,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/groupnorm-u1"
+    },
+    {
+      "id": "membar_logit-u1",
+      "tier": "smoke",
+      "trace": "VFtest/canonical/membar_u1/logit-u1.json",
+      "cce_vf_end": 226,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/logit-u1"
+    },
+    {
+      "id": "membar_lstm-u1",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/lstm-u1.json",
+      "cce_vf_end": 184,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/lstm-u1"
+    },
+    {
+      "id": "membar_syncbn-u1",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/syncbn-u1.json",
+      "cce_vf_end": 164,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/syncbn-u1"
+    },
+    {
+      "id": "membar_deepnorm-u1",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/deepnorm-u1.json",
+      "cce_vf_end": 177,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/deepnorm-u1"
+    },
+    {
+      "id": "membar_history-gelu_poly-u1",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/history-gelu_poly-u1.json",
+      "cce_vf_end": 2245,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/history-gelu_poly-u1"
+    },
+    {
+      "id": "membar_history-swiglu_grad-u1",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/history-swiglu_grad-u1.json",
+      "cce_vf_end": 1299,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/history-swiglu_grad-u1"
+    },
+    {
+      "id": "membar_history-adam_apply_one-u1",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/history-adam_apply_one-u1.json",
+      "cce_vf_end": 516,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/history-adam_apply_one-u1"
+    },
+    {
+      "id": "membar_history-gelu_grad-u1",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/history-gelu_grad-u1.json",
+      "cce_vf_end": 996,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/history-gelu_grad-u1"
+    },
+    {
+      "id": "membar_history-gelu_grad_three_stage-single_u1",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/history-gelu_grad_three_stage-single_u1.json",
+      "cce_vf_end": 996,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/history-gelu_grad_three_stage-single_u1"
+    },
+    {
+      "id": "membar_history-flash_attention_grad_front-u1",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/history-flash_attention_grad_front-u1.json",
+      "cce_vf_end": 240,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/history-flash_attention_grad_front-u1"
+    },
+    {
+      "id": "membar_round2-mish-u1",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/round2-mish-u1.json",
+      "cce_vf_end": 729,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/round2-mish-u1"
+    },
+    {
+      "id": "membar_round2-logsigmoid_grad-u1",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/round2-logsigmoid_grad-u1.json",
+      "cce_vf_end": 365,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/round2-logsigmoid_grad-u1"
+    },
+    {
+      "id": "membar_round2-binary_cross_entropy-u1",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/round2-binary_cross_entropy-u1.json",
+      "cce_vf_end": 421,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/round2-binary_cross_entropy-u1"
+    },
+    {
+      "id": "membar_round3-groupnorm_swish_dx-u1",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/round3-groupnorm_swish_dx-u1.json",
+      "cce_vf_end": 1645,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/round3-groupnorm_swish_dx-u1"
+    },
+    {
+      "id": "membar_round3-logsigmoid-u1",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/round3-logsigmoid-u1.json",
+      "cce_vf_end": 567,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/round3-logsigmoid-u1"
+    },
+    {
+      "id": "membar_round3-layernorm_dx-u1",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/round3-layernorm_dx-u1.json",
+      "cce_vf_end": 319,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/round3-layernorm_dx-u1"
+    },
+    {
+      "id": "membar_round3-softplus-u1",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/round3-softplus-u1.json",
+      "cce_vf_end": 515,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/round3-softplus-u1"
+    },
+    {
+      "id": "membar_round3-moe_softplus-u1",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/round3-moe_softplus-u1.json",
+      "cce_vf_end": 771,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/round3-moe_softplus-u1"
+    },
+    {
+      "id": "membar_round3-causal_conv-u1",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/round3-causal_conv-u1.json",
+      "cce_vf_end": 1266,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/round3-causal_conv-u1"
+    },
+    {
+      "id": "membar_round3-rope_grad-u1",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/round3-rope_grad-u1.json",
+      "cce_vf_end": 439,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/round3-rope_grad-u1"
+    },
+    {
+      "id": "membar_round3-rmsnorm_dx-u1",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/round3-rmsnorm_dx-u1.json",
+      "cce_vf_end": 218,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/round3-rmsnorm_dx-u1"
+    },
+    {
+      "id": "membar_round3-softmax_ce-u1",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/round3-softmax_ce-u1.json",
+      "cce_vf_end": 356,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/round3-softmax_ce-u1"
+    },
+    {
+      "id": "membar_round3-mhc_partial-u1",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/round3-mhc_partial-u1.json",
+      "cce_vf_end": 1145,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/round3-mhc_partial-u1"
+    },
+    {
+      "id": "membar_round3-compressor_softmax-u1",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/round3-compressor_softmax-u1.json",
+      "cce_vf_end": 1183,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/round3-compressor_softmax-u1"
+    },
+    {
+      "id": "membar_history-softmax_three_loop-round56",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/history-softmax_three_loop-round56.json",
+      "cce_vf_end": 654,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/history-softmax_three_loop-round56"
+    },
+    {
+      "id": "membar_history-mhc_sinkhorn-m8_resident",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/history-mhc_sinkhorn-m8_resident.json",
+      "cce_vf_end": 11611,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/history-mhc_sinkhorn-m8_resident"
+    },
+    {
+      "id": "membar_history-mhc_sinkhorn-resident",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/history-mhc_sinkhorn-resident.json",
+      "cce_vf_end": 51539,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/history-mhc_sinkhorn-resident"
+    },
+    {
+      "id": "membar_history-mhc_sinkhorn-m64_resident",
+      "tier": "full",
+      "trace": "VFtest/canonical/membar_u1/history-mhc_sinkhorn-m64_resident.json",
+      "cce_vf_end": 91467,
+      "cce_vf_end_source": "membar_results/spill_candidate_alignment_multisoc.csv#A5/history-mhc_sinkhorn-m64_resident"
+    }
+  ]
+}

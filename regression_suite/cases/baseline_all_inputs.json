@@ -1,0 +1,663 @@
+{
+  "meta": {
+    "suite": "vf_cost_model_a5_all_inputs",
+    "tier": "full",
+    "input_type": "all",
+    "generated_at": "2026-12-24T14:51:49"
+  },
+  "cases": {
+    "cce_GeLU": {
+      "vf_end": 194,
+      "input_type": "cce"
+    },
+    "cce_GeLU_poly": {
+      "vf_end": 1990,
+      "input_type": "cce"
+    },
+    "cce_SiLU": {
+      "vf_end": 160,
+      "input_type": "cce"
+    },
+    "cce_SiLU_I64": {
+      "vf_end": 416,
+      "input_type": "cce"
+    },
+    "cce_SiLU_I96": {
+      "vf_end": 593,
+      "input_type": "cce"
+    },
+    "cce_SwiGLU": {
+      "vf_end": 175,
+      "input_type": "cce"
+    },
+    "cce_SwiGLU_I64": {
+      "vf_end": 471,
+      "input_type": "cce"
+    },
+    "cce_SwiGLU_I96": {
+      "vf_end": 680,
+      "input_type": "cce"
+    },
+    "cce_online_update": {
+      "vf_end": 164,
+      "input_type": "cce"
+    },
+    "cce_predicate_select_fp32": {
+      "vf_end": 60,
+      "input_type": "cce"
+    },
+    "cce_pset_vadd_i16": {
+      "vf_end": 75,
+      "input_type": "cce"
+    },
+    "cce_pset_vadd_single": {
+      "vf_end": 55,
+      "input_type": "cce"
+    },
+    "cce_pset_vdup_single": {
+      "vf_end": 51,
+      "input_type": "cce"
+    },
+    "cce_src_fanout_probe": {
+      "vf_end": 282,
+      "input_type": "cce"
+    },
+    "cce_store_capture_reuse_probe": {
+      "vf_end": 317,
+      "input_type": "cce"
+    },
+    "cce_tadd_tcvt_tadd": {
+      "vf_end": 84,
+      "input_type": "cce"
+    },
+    "cce_attention_softmax_M8_N1024_R0": {
+      "vf_end": 325,
+      "input_type": "cce"
+    },
+    "cce_attention_softmax_M8_N1024_pure_R0": {
+      "vf_end": 322,
+      "input_type": "cce"
+    },
+    "softmax_expdif_mulcvt_u1": {
+      "vf_end": 663,
+      "input_type": "cce",
+      "cce_vf_end": 713,
+      "error_to_cce_abs": 50.0,
+      "error_to_cce_rel": 0.07012622720897616
+    },
+    "softmax_expdif_mulcvt_u2": {
+      "vf_end": 624,
+      "input_type": "cce",
+      "cce_vf_end": 609,
+      "error_to_cce_abs": 15.0,
+      "error_to_cce_rel": 0.024630541871921183
+    },
+    "softmax_expdif_mulcvt_u4": {
+      "vf_end": 631,
+      "input_type": "cce",
+      "cce_vf_end": 594,
+      "error_to_cce_abs": 37.0,
+      "error_to_cce_rel": 0.06228956228956229
+    },
+    "softmax_expdif_vcvt_u1": {
+      "vf_end": 662,
+      "input_type": "cce",
+      "cce_vf_end": 615,
+      "error_to_cce_abs": 47.0,
+      "error_to_cce_rel": 0.07642276422764227
+    },
+    "softmax_expdif_vcvt_u2": {
+      "vf_end": 615,
+      "input_type": "cce",
+      "cce_vf_end": 622,
+      "error_to_cce_abs": 7.0,
+      "error_to_cce_rel": 0.011254019292604502
+    },
+    "softmax_expdif_vcvt_u4": {
+      "vf_end": 617,
+      "input_type": "cce",
+      "cce_vf_end": 618,
+      "error_to_cce_abs": 1.0,
+      "error_to_cce_rel": 0.0016181229773462784
+    },
+    "softmax_sub_exp_mulcvt_u1": {
+      "vf_end": 709,
+      "input_type": "cce",
+      "cce_vf_end": 701,
+      "error_to_cce_abs": 8.0,
+      "error_to_cce_rel": 0.011412268188302425
+    },
+    "softmax_sub_exp_mulcvt_u2": {
+      "vf_end": 677,
+      "input_type": "cce",
+      "cce_vf_end": 668,
+      "error_to_cce_abs": 9.0,
+      "error_to_cce_rel": 0.01347305389221557
+    },
+    "softmax_sub_exp_mulcvt_u4": {
+      "vf_end": 679,
+      "input_type": "cce",
+      "cce_vf_end": 660,
+      "error_to_cce_abs": 19.0,
+      "error_to_cce_rel": 0.02878787878787879
+    },
+    "softmax_sub_exp_vcvt_u1": {
+      "vf_end": 701,
+      "input_type": "cce",
+      "cce_vf_end": 686,
+      "error_to_cce_abs": 15.0,
+      "error_to_cce_rel": 0.021865889212827987
+    },
+    "softmax_sub_exp_vcvt_u2": {
+      "vf_end": 670,
+      "input_type": "cce",
+      "cce_vf_end": 681,
+      "error_to_cce_abs": 11.0,
+      "error_to_cce_rel": 0.016152716593245228
+    },
+    "softmax_sub_exp_vcvt_u4": {
+      "vf_end": 671,
+      "input_type": "cce",
+      "cce_vf_end": 682,
+      "error_to_cce_abs": 11.0,
+      "error_to_cce_rel": 0.016129032258064516
+    },
+    "cce_membar_single": {
+      "vf_end": 114,
+      "input_type": "cce",
+      "cce_vf_end": 110,
+      "error_to_cce_abs": 4.0,
+      "error_to_cce_rel": 0.03636363636363636
+    },
+    "cce_membar_clustered8": {
+      "vf_end": 338,
+      "input_type": "cce",
+      "cce_vf_end": 336,
+      "error_to_cce_abs": 2.0,
+      "error_to_cce_rel": 0.005952380952380952
+    },
+    "cce_membar_interleaved8": {
+      "vf_end": 348,
+      "input_type": "cce",
+      "cce_vf_end": 339,
+      "error_to_cce_abs": 9.0,
+      "error_to_cce_rel": 0.02654867256637168
+    },
+    "cce_membar_spill": {
+      "vf_end": 396,
+      "input_type": "cce",
+      "cce_vf_end": 391,
+      "error_to_cce_abs": 5.0,
+      "error_to_cce_rel": 0.01278772378516624
+    },
+    "json_GeLU": {
+      "vf_end": 200,
+      "input_type": "json"
+    },
+    "json_GeLU_poly": {
+      "vf_end": 1704,
+      "input_type": "json"
+    },
+    "json_SiLU": {
+      "vf_end": 163,
+      "input_type": "json"
+    },
+    "json_SwiGLU": {
+      "vf_end": 172,
+      "input_type": "json"
+    },
+    "json_VADD_oneloop": {
+      "vf_end": 135,
+      "input_type": "json"
+    },
+    "json_VADD_parallelloop": {
+      "vf_end": 2636,
+      "input_type": "json"
+    },
+    "json_VADD_twoloop": {
+      "vf_end": 105,
+      "input_type": "json"
+    },
+    "json_online_update": {
+      "vf_end": 439,
+      "input_type": "json"
+    },
+    "json_online_update_I64_tmp": {
+      "vf_end": 439,
+      "input_type": "json"
+    },
+    "json_branch_live_range_probe": {
+      "vf_end": 218,
+      "input_type": "json"
+    },
+    "json_src_fanout_probe": {
+      "vf_end": 282,
+      "input_type": "json"
+    },
+    "json_store_capture_reuse_probe": {
+      "vf_end": 317,
+      "input_type": "json"
+    },
+    "json_tadd_tcvt_tadd": {
+      "vf_end": 84,
+      "input_type": "json"
+    },
+    "json_two_loops_mem_bar_min": {
+      "vf_end": 92,
+      "input_type": "json"
+    },
+    "json_VADD_singleV1_fusion_128loops_4vadds": {
+      "vf_end": 32827,
+      "input_type": "json"
+    },
+    "json_VADD_singleV1_fusion_1loops_512vadds": {
+      "vf_end": 22153,
+      "input_type": "json"
+    },
+    "json_VADD_singleV1_fusion_8loops_64vadds": {
+      "vf_end": 39341,
+      "input_type": "json"
+    },
+    "gelu_poly_i16_u1": {
+      "vf_end": 409,
+      "input_type": "canonical",
+      "cce_vf_end": 446,
+      "error_to_cce_abs": 37.0,
+      "error_to_cce_rel": 0.08295964125560538
+    },
+    "gelu_poly_i64_u1": {
+      "vf_end": 1360,
+      "input_type": "canonical",
+      "cce_vf_end": 1502,
+      "error_to_cce_abs": 142.0,
+      "error_to_cce_rel": 0.09454061251664447
+    },
+    "gelu_poly_i96_u1": {
+      "vf_end": 1992,
+      "input_type": "canonical",
+      "cce_vf_end": 2245,
+      "error_to_cce_abs": 253.0,
+      "error_to_cce_rel": 0.11269487750556793
+    },
+    "gelu_i16_u1": {
+      "vf_end": 200,
+      "input_type": "canonical",
+      "cce_vf_end": 187,
+      "error_to_cce_abs": 13.0,
+      "error_to_cce_rel": 0.06951871657754011
+    },
+    "online_update_i64_u1": {
+      "vf_end": 439,
+      "input_type": "canonical",
+      "cce_vf_end": 443,
+      "error_to_cce_abs": 4.0,
+      "error_to_cce_rel": 0.009029345372460496
+    },
+    "probe_src_fanout": {
+      "vf_end": 282,
+      "input_type": "canonical",
+      "cce_vf_end": 285,
+      "error_to_cce_abs": 3.0,
+      "error_to_cce_rel": 0.010526315789473684
+    },
+    "probe_branch_live_range": {
+      "vf_end": 218,
+      "input_type": "canonical",
+      "cce_vf_end": 221,
+      "error_to_cce_abs": 3.0,
+      "error_to_cce_rel": 0.013574660633484163
+    },
+    "probe_store_capture_reuse": {
+      "vf_end": 317,
+      "input_type": "canonical",
+      "cce_vf_end": 319,
+      "error_to_cce_abs": 2.0,
+      "error_to_cce_rel": 0.006269592476489028
+    },
+    "vadds_longchain_i16_1x512": {
+      "vf_end": 22153,
+      "input_type": "canonical",
+      "cce_vf_end": 21823,
+      "error_to_cce_abs": 330.0,
+      "error_to_cce_rel": 0.015121660633276818
+    },
+    "vadds_longchain_i64_8x64": {
+      "vf_end": 39341,
+      "input_type": "canonical",
+      "cce_vf_end": 37281,
+      "error_to_cce_abs": 2060.0,
+      "error_to_cce_rel": 0.055256028540006975
+    },
+    "vadds_longchain_i128_128x4": {
+      "vf_end": 32827,
+      "input_type": "canonical",
+      "cce_vf_end": 36641,
+      "error_to_cce_abs": 3814.0,
+      "error_to_cce_rel": 0.10409104555006686
+    },
+    "vexp_longchain_i16_1x512": {
+      "vf_end": 95492,
+      "input_type": "canonical",
+      "cce_vf_end": 95492,
+      "error_to_cce_abs": 0.0,
+      "error_to_cce_rel": 0.0
+    },
+    "vexp_longchain_i64_8x64": {
+      "vf_end": 161198,
+      "input_type": "canonical"
+    },
+    "vexp_longchain_i128_128x4": {
+      "vf_end": 131137,
+      "input_type": "canonical"
+    },
+    "gelu_poly_i96_u2": {
+      "vf_end": 1949,
+      "input_type": "canonical",
+      "cce_vf_end": 2021,
+      "error_to_cce_abs": 72.0,
+      "error_to_cce_rel": 0.035625927758535375
+    },
+    "gelu_poly_i96_u3": {
+      "vf_end": 1805,
+      "input_type": "canonical"
+    },
+    "gelu_poly_i96_u4": {
+      "vf_end": 1704,
+      "input_type": "canonical",
+      "cce_vf_end": 1712,
+      "error_to_cce_abs": 8.0,
+      "error_to_cce_rel": 0.004672897196261682
+    },
+    "gelu_poly_i96_u6": {
+      "vf_end": 1730,
+      "input_type": "canonical"
+    },
+    "gelu_poly_i96_u8": {
+      "vf_end": 1713,
+      "input_type": "canonical",
+      "cce_vf_end": 1718,
+      "error_to_cce_abs": 5.0,
+      "error_to_cce_rel": 0.002910360884749709
+    },
+    "silu_i16_u1": {
+      "vf_end": 163,
+      "input_type": "canonical",
+      "cce_vf_end": 160,
+      "error_to_cce_abs": 3.0,
+      "error_to_cce_rel": 0.01875
+    },
+    "swiglu_i16_u1": {
+      "vf_end": 172,
+      "input_type": "canonical",
+      "cce_vf_end": 180,
+      "error_to_cce_abs": 8.0,
+      "error_to_cce_rel": 0.044444444444444446
+    },
+    "silu_i64_u1": {
+      "vf_end": 419,
+      "input_type": "canonical",
+      "cce_vf_end": 386,
+      "error_to_cce_abs": 33.0,
+      "error_to_cce_rel": 0.08549222797927461
+    },
+    "silu_i96_u1": {
+      "vf_end": 604,
+      "input_type": "canonical",
+      "cce_vf_end": 538,
+      "error_to_cce_abs": 66.0,
+      "error_to_cce_rel": 0.12267657992565056
+    },
+    "swiglu_i64_u1": {
+      "vf_end": 474,
+      "input_type": "canonical",
+      "cce_vf_end": 480,
+      "error_to_cce_abs": 6.0,
+      "error_to_cce_rel": 0.0125
+    },
+    "swiglu_i96_u1": {
+      "vf_end": 672,
+      "input_type": "canonical",
+      "cce_vf_end": 678,
+      "error_to_cce_abs": 6.0,
+      "error_to_cce_rel": 0.008849557522123894
+    },
+    "membar_swiglu-u1": {
+      "vf_end": 536,
+      "input_type": "canonical",
+      "cce_vf_end": 550,
+      "error_to_cce_abs": 14.0,
+      "error_to_cce_rel": 0.025454545454545455
+    },
+    "membar_focal-u1": {
+      "vf_end": 377,
+      "input_type": "canonical",
+      "cce_vf_end": 391,
+      "error_to_cce_abs": 14.0,
+      "error_to_cce_rel": 0.03580562659846547
+    },
+    "membar_swiglu_quant-u1": {
+      "vf_end": 497,
+      "input_type": "canonical",
+      "cce_vf_end": 500,
+      "error_to_cce_abs": 3.0,
+      "error_to_cce_rel": 0.006
+    },
+    "membar_bce-u1": {
+      "vf_end": 266,
+      "input_type": "canonical",
+      "cce_vf_end": 278,
+      "error_to_cce_abs": 12.0,
+      "error_to_cce_rel": 0.04316546762589928
+    },
+    "membar_adam_decay-u1": {
+      "vf_end": 252,
+      "input_type": "canonical",
+      "cce_vf_end": 261,
+      "error_to_cce_abs": 9.0,
+      "error_to_cce_rel": 0.034482758620689655
+    },
+    "membar_groupnorm-u1": {
+      "vf_end": 187,
+      "input_type": "canonical",
+      "cce_vf_end": 189,
+      "error_to_cce_abs": 2.0,
+      "error_to_cce_rel": 0.010582010582010581
+    },
+    "membar_logit-u1": {
+      "vf_end": 227,
+      "input_type": "canonical",
+      "cce_vf_end": 226,
+      "error_to_cce_abs": 1.0,
+      "error_to_cce_rel": 0.004424778761061947
+    },
+    "membar_lstm-u1": {
+      "vf_end": 179,
+      "input_type": "canonical",
+      "cce_vf_end": 184,
+      "error_to_cce_abs": 5.0,
+      "error_to_cce_rel": 0.02717391304347826
+    },
+    "membar_syncbn-u1": {
+      "vf_end": 146,
+      "input_type": "canonical",
+      "cce_vf_end": 164,
+      "error_to_cce_abs": 18.0,
+      "error_to_cce_rel": 0.10975609756097561
+    },
+    "membar_deepnorm-u1": {
+      "vf_end": 165,
+      "input_type": "canonical",
+      "cce_vf_end": 177,
+      "error_to_cce_abs": 12.0,
+      "error_to_cce_rel": 0.06779661016949153
+    },
+    "membar_history-gelu_poly-u1": {
+      "vf_end": 1990,
+      "input_type": "canonical",
+      "cce_vf_end": 2245,
+      "error_to_cce_abs": 255.0,
+      "error_to_cce_rel": 0.11358574610244988
+    },
+    "membar_history-swiglu_grad-u1": {
+      "vf_end": 1222,
+      "input_type": "canonical",
+      "cce_vf_end": 1299,
+      "error_to_cce_abs": 77.0,
+      "error_to_cce_rel": 0.059276366435719784
+    },
+    "membar_history-adam_apply_one-u1": {
+      "vf_end": 503,
+      "input_type": "canonical",
+      "cce_vf_end": 516,
+      "error_to_cce_abs": 13.0,
+      "error_to_cce_rel": 0.025193798449612403
+    },
+    "membar_history-gelu_grad-u1": {
+      "vf_end": 919,
+      "input_type": "canonical",
+      "cce_vf_end": 996,
+      "error_to_cce_abs": 77.0,
+      "error_to_cce_rel": 0.07730923694779117
+    },
+    "membar_history-gelu_grad_three_stage-single_u1": {
+      "vf_end": 919,
+      "input_type": "canonical",
+      "cce_vf_end": 996,
+      "error_to_cce_abs": 77.0,
+      "error_to_cce_rel": 0.07730923694779117
+    },
+    "membar_history-flash_attention_grad_front-u1": {
+      "vf_end": 216,
+      "input_type": "canonical",
+      "cce_vf_end": 240,
+      "error_to_cce_abs": 24.0,
+      "error_to_cce_rel": 0.1
+    },
+    "membar_round2-mish-u1": {
+      "vf_end": 802,
+      "input_type": "canonical",
+      "cce_vf_end": 729,
+      "error_to_cce_abs": 73.0,
+      "error_to_cce_rel": 0.10013717421124829
+    },
+    "membar_round2-logsigmoid_grad-u1": {
+      "vf_end": 363,
+      "input_type": "canonical",
+      "cce_vf_end": 365,
+      "error_to_cce_abs": 2.0,
+      "error_to_cce_rel": 0.005479452054794521
+    },
+    "membar_round2-binary_cross_entropy-u1": {
+      "vf_end": 444,
+      "input_type": "canonical",
+      "cce_vf_end": 421,
+      "error_to_cce_abs": 23.0,
+      "error_to_cce_rel": 0.05463182897862233
+    },
+    "membar_round3-groupnorm_swish_dx-u1": {
+      "vf_end": 1596,
+      "input_type": "canonical",
+      "cce_vf_end": 1645,
+      "error_to_cce_abs": 49.0,
+      "error_to_cce_rel": 0.029787234042553193
+    },
+    "membar_round3-logsigmoid-u1": {
+      "vf_end": 534,
+      "input_type": "canonical",
+      "cce_vf_end": 567,
+      "error_to_cce_abs": 33.0,
+      "error_to_cce_rel": 0.0582010582010582
+    },
+    "membar_round3-layernorm_dx-u1": {
+      "vf_end": 280,
+      "input_type": "canonical",
+      "cce_vf_end": 319,
+      "error_to_cce_abs": 39.0,
+      "error_to_cce_rel": 0.12225705329153605
+    },
+    "membar_round3-softplus-u1": {
+      "vf_end": 597,
+      "input_type": "canonical",
+      "cce_vf_end": 515,
+      "error_to_cce_abs": 82.0,
+      "error_to_cce_rel": 0.15922330097087378
+    },
+    "membar_round3-moe_softplus-u1": {
+      "vf_end": 758,
+      "input_type": "canonical",
+      "cce_vf_end": 771,
+      "error_to_cce_abs": 13.0,
+      "error_to_cce_rel": 0.016861219195849545
+    },
+    "membar_round3-causal_conv-u1": {
+      "vf_end": 1195,
+      "input_type": "canonical",
+      "cce_vf_end": 1266,
+      "error_to_cce_abs": 71.0,
+      "error_to_cce_rel": 0.05608214849921011
+    },
+    "membar_round3-rope_grad-u1": {
+      "vf_end": 486,
+      "input_type": "canonical",
+      "cce_vf_end": 439,
+      "error_to_cce_abs": 47.0,
+      "error_to_cce_rel": 0.1070615034168565
+    },
+    "membar_round3-rmsnorm_dx-u1": {
+      "vf_end": 219,
+      "input_type": "canonical",
+      "cce_vf_end": 218,
+      "error_to_cce_abs": 1.0,
+      "error_to_cce_rel": 0.0045871559633027525
+    },
+    "membar_round3-softmax_ce-u1": {
+      "vf_end": 341,
+      "input_type": "canonical",
+      "cce_vf_end": 356,
+      "error_to_cce_abs": 15.0,
+      "error_to_cce_rel": 0.042134831460674156
+    },
+    "membar_round3-mhc_partial-u1": {
+      "vf_end": 758,
+      "input_type": "canonical",
+      "cce_vf_end": 1145,
+      "error_to_cce_abs": 387.0,
+      "error_to_cce_rel": 0.33799126637554583
+    },
+    "membar_round3-compressor_softmax-u1": {
+      "vf_end": 1149,
+      "input_type": "canonical",
+      "cce_vf_end": 1183,
+      "error_to_cce_abs": 34.0,
+      "error_to_cce_rel": 0.028740490278951817
+    },
+    "membar_history-softmax_three_loop-round56": {
+      "vf_end": 693,
+      "input_type": "canonical",
+      "cce_vf_end": 654,
+      "error_to_cce_abs": 39.0,
+      "error_to_cce_rel": 0.05963302752293578
+    },
+    "membar_history-mhc_sinkhorn-m8_resident": {
+      "vf_end": 11646,
+      "input_type": "canonical",
+      "cce_vf_end": 11611,
+      "error_to_cce_abs": 35.0,
+      "error_to_cce_rel": 0.003014382912755146
+    },
+    "membar_history-mhc_sinkhorn-resident": {
+      "vf_end": 51658,
+      "input_type": "canonical",
+      "cce_vf_end": 51539,
+      "error_to_cce_abs": 119.0,
+      "error_to_cce_rel": 0.0023089311007198432
+    },
+    "membar_history-mhc_sinkhorn-m64_resident": {
+      "vf_end": 91670,
+      "input_type": "canonical",
+      "cce_vf_end": 91467,
+      "error_to_cce_abs": 203.0,
+      "error_to_cce_rel": 0.002219379666983721
+    }
+  }
+}

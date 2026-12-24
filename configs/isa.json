@@ -45,7 +45,8 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "bool"
+          "dtype": "bool",
+          "execution_resource": "PRED"
         }
       }
     },
@@ -56,7 +57,8 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "bool"
+          "dtype": "bool",
+          "execution_resource": "PRED"
         }
       }
     },
@@ -176,7 +178,8 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "bool"
+          "dtype": "bool",
+          "execution_resource": "PRED"
         },
         "b16": {
           "latency": 6,
@@ -218,79 +221,92 @@
           "latency": 11,
           "EXU": "ALU",
           "dispatch_exu": "EXU0_ONLY",
-          "dtype": "fp32"
+          "dtype": "fp32",
+          "execution_resource": "SLIDE"
         },
         "b32": {
           "latency": 11,
           "EXU": "ALU",
           "dispatch_exu": "EXU0_ONLY",
-          "dtype": "fp32"
+          "dtype": "fp32",
+          "execution_resource": "SLIDE"
         },
         "bf16": {
           "latency": 11,
           "dtype": "bf16",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "f8e4m3": {
           "latency": 11,
           "dtype": "f8e4m3",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "f8e5m2": {
           "latency": 11,
           "dtype": "f8e5m2",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "f8e8m0": {
           "latency": 11,
           "dtype": "f8e8m0",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "fp16": {
           "latency": 11,
           "dtype": "fp16",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "int16": {
           "latency": 11,
           "dtype": "int16",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "int32": {
           "latency": 11,
           "dtype": "int32",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "int8": {
           "latency": 11,
           "dtype": "int8",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "uint16": {
           "latency": 11,
           "dtype": "uint16",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "uint32": {
           "latency": 11,
           "dtype": "uint32",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "uint8": {
           "latency": 11,
           "dtype": "uint8",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         }
       }
     },
@@ -413,7 +429,14 @@
           "latency": 7,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "bool"
+          "dtype": "bool",
+          "execution_resource": "PRED",
+          "resource_stages": {
+            "MOV": {
+              "offset": 1,
+              "duration": 1
+            }
+          }
         }
       }
     },
@@ -494,19 +517,22 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp32"
+          "dtype": "fp32",
+          "execution_resource": "CMP"
         },
         "bf16": {
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "bf16"
+          "dtype": "bf16",
+          "execution_resource": "CMP"
         },
         "fp16": {
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp16"
+          "dtype": "fp16",
+          "execution_resource": "CMP"
         },
         "int16": {
           "latency": 6,
@@ -553,7 +579,8 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp32"
+          "dtype": "fp32",
+          "execution_resource": "CMP"
         },
         "bf16": {
           "latency": 6,
@@ -612,7 +639,8 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp32"
+          "dtype": "fp32",
+          "execution_resource": "CMP"
         },
         "bf16": {
           "latency": 6,
@@ -671,7 +699,8 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp32"
+          "dtype": "fp32",
+          "execution_resource": "CMP"
         },
         "bf16": {
           "latency": 6,
@@ -730,7 +759,8 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp32"
+          "dtype": "fp32",
+          "execution_resource": "CMP"
         },
         "bf16": {
           "latency": 6,
@@ -789,7 +819,8 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp32"
+          "dtype": "fp32",
+          "execution_resource": "CMP"
         },
         "bf16": {
           "latency": 6,
@@ -848,7 +879,8 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp32"
+          "dtype": "fp32",
+          "execution_resource": "CMP"
         },
         "bf16": {
           "latency": 6,
@@ -966,7 +998,8 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp32"
+          "dtype": "fp32",
+          "execution_resource": "CMP"
         },
         "bf16": {
           "latency": 6,
@@ -1025,7 +1058,8 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp32"
+          "dtype": "fp32",
+          "execution_resource": "CMP"
         },
         "bf16": {
           "latency": 6,
@@ -1265,7 +1299,8 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "bool"
+          "dtype": "bool",
+          "execution_resource": "PRED"
         }
       }
     },
@@ -1276,7 +1311,8 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "bool"
+          "dtype": "bool",
+          "execution_resource": "PRED"
         }
       }
     },
@@ -1287,7 +1323,8 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "bool"
+          "dtype": "bool",
+          "execution_resource": "PRED"
         }
       }
     },
@@ -1422,14 +1459,22 @@
           "EXU": "SFU",
           "dispatch_exu": "EXU01",
           "dtype": "fp32",
-          "execution_resource": "LNEXP"
+          "execution_resource": "LNEXP",
+          "pipeline_offsets": [
+            0,
+            0
+          ]
         },
         "fp16": {
           "latency": 22,
           "EXU": "SFU",
           "dispatch_exu": "EXU01",
           "dtype": "fp16",
-          "execution_resource": "LNEXP"
+          "execution_resource": "LNEXP",
+          "pipeline_offsets": [
+            1,
+            0
+          ]
         }
       }
     },
@@ -1441,14 +1486,22 @@
           "EXU": "SFU",
           "dispatch_exu": "EXU01",
           "dtype": "fp32",
-          "execution_resource": "LNEXP"
+          "execution_resource": "LNEXP",
+          "pipeline_offsets": [
+            1,
+            0
+          ]
         },
         "fp16": {
           "latency": 23,
           "EXU": "SFU",
           "dispatch_exu": "EXU01",
           "dtype": "fp16",
-          "execution_resource": "LNEXP"
+          "execution_resource": "LNEXP",
+          "pipeline_offsets": [
+            1,
+            1
+          ]
         }
       }
     },
@@ -1460,14 +1513,26 @@
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
           "dtype": "fp32",
-          "execution_resource": "ADD_DUAL"
+          "execution_resource": "ADD_DUAL",
+          "resource_stages": {
+            "CMP": {
+              "offset": 1,
+              "duration": 1
+            }
+          }
         },
         "fp16": {
           "latency": 7,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
           "dtype": "fp16",
-          "execution_resource": "ADD_DUAL"
+          "execution_resource": "ADD_DUAL",
+          "resource_stages": {
+            "CMP": {
+              "offset": 1,
+              "duration": 1
+            }
+          }
         },
         "bf16": {
           "latency": 7,
@@ -1528,14 +1593,22 @@
           "EXU": "SFU",
           "dispatch_exu": "EXU01",
           "dtype": "fp32",
-          "execution_resource": "LNEXP"
+          "execution_resource": "LNEXP",
+          "pipeline_offsets": [
+            2,
+            2
+          ]
         },
         "fp16": {
           "latency": 21,
           "EXU": "SFU",
           "dispatch_exu": "EXU01",
           "dtype": "fp16",
-          "execution_resource": "LNEXP"
+          "execution_resource": "LNEXP",
+          "pipeline_offsets": [
+            3,
+            0
+          ]
         }
       }
     },
@@ -1547,14 +1620,26 @@
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
           "dtype": "fp32",
-          "execution_resource": "ADD_DUAL"
+          "execution_resource": "ADD_DUAL",
+          "resource_stages": {
+            "CMP": {
+              "offset": 1,
+              "duration": 1
+            }
+          }
         },
         "fp16": {
           "latency": 7,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
           "dtype": "fp16",
-          "execution_resource": "ADD_DUAL"
+          "execution_resource": "ADD_DUAL",
+          "resource_stages": {
+            "CMP": {
+              "offset": 2,
+              "duration": 1
+            }
+          }
         },
         "bf16": {
           "latency": 7,
@@ -1662,14 +1747,22 @@
           "EXU": "SFU",
           "dispatch_exu": "EXU01",
           "dtype": "fp32",
-          "execution_resource": "LNEXP"
+          "execution_resource": "LNEXP",
+          "pipeline_offsets": [
+            0,
+            0
+          ]
         },
         "fp16": {
           "latency": 22,
           "EXU": "SFU",
           "dispatch_exu": "EXU01",
           "dtype": "fp16",
-          "execution_resource": "LNEXP"
+          "execution_resource": "LNEXP",
+          "pipeline_offsets": [
+            1,
+            1
+          ]
         }
       }
     },
@@ -1721,14 +1814,26 @@
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
           "dtype": "fp32",
-          "execution_resource": "ADD_DUAL"
+          "execution_resource": "ADD_DUAL",
+          "resource_stages": {
+            "CMP": {
+              "offset": 1,
+              "duration": 1
+            }
+          }
         },
         "fp16": {
           "latency": 7,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
           "dtype": "fp16",
-          "execution_resource": "ADD_DUAL"
+          "execution_resource": "ADD_DUAL",
+          "resource_stages": {
+            "CMP": {
+              "offset": 2,
+              "duration": 1
+            }
+          }
         },
         "bf16": {
           "latency": 7,
@@ -1789,14 +1894,30 @@
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
           "dtype": "fp32",
-          "execution_resource": "MUL"
+          "execution_resource": "MUL",
+          "resource_stages": {
+            "LOGIC": {
+              "offset": 1,
+              "duration": 1
+            }
+          }
         },
         "fp16": {
           "latency": 8,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
           "dtype": "fp16",
-          "execution_resource": "MUL"
+          "execution_resource": "MUL",
+          "resource_stages": {
+            "LOGIC": {
+              "offset": 1,
+              "duration": 1
+            },
+            "CMP": {
+              "offset": 1,
+              "duration": 1
+            }
+          }
         },
         "bf16": {
           "latency": 8,
@@ -1842,19 +1963,22 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp32"
+          "dtype": "fp32",
+          "execution_resource": "ADD_CONV"
         },
         "fp16": {
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp16"
+          "dtype": "fp16",
+          "execution_resource": "ADD_CONV"
         },
         "bf16": {
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "bf16"
+          "dtype": "bf16",
+          "execution_resource": "ADD_CONV"
         },
         "int16": {
           "latency": 6,
@@ -1866,7 +1990,8 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "int32"
+          "dtype": "int32",
+          "execution_resource": "ADD_CONV"
         },
         "int8": {
           "latency": 6,
@@ -1901,19 +2026,22 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp32"
+          "dtype": "fp32",
+          "execution_resource": "ADD_CONV"
         },
         "fp16": {
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp16"
+          "dtype": "fp16",
+          "execution_resource": "ADD_CONV"
         },
         "bf16": {
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "bf16"
+          "dtype": "bf16",
+          "execution_resource": "ADD_CONV"
         },
         "int16": {
           "latency": 6,
@@ -1925,7 +2053,8 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "int32"
+          "dtype": "int32",
+          "execution_resource": "ADD_CONV"
         },
         "int8": {
           "latency": 6,
@@ -1960,19 +2089,28 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp32"
+          "dtype": "fp32",
+          "execution_resource": "ADD_CONV"
         },
         "fp16": {
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp16"
+          "dtype": "fp16",
+          "execution_resource": "ADD_CONV",
+          "resource_stages": {
+            "CMP": {
+              "offset": 1,
+              "duration": 1
+            }
+          }
         },
         "bf16": {
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "bf16"
+          "dtype": "bf16",
+          "execution_resource": "ADD_CONV"
         },
         "int16": {
           "latency": 6,
@@ -1984,7 +2122,8 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "int32"
+          "dtype": "int32",
+          "execution_resource": "ADD_CONV"
         },
         "int8": {
           "latency": 6,
@@ -2019,13 +2158,15 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp32"
+          "dtype": "fp32",
+          "execution_resource": "ADD_CONV"
         },
         "fp16": {
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp16"
+          "dtype": "fp16",
+          "execution_resource": "ADD_CONV"
         },
         "bf16": {
           "latency": 6,
@@ -2043,7 +2184,8 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "int32"
+          "dtype": "int32",
+          "execution_resource": "ADD_CONV"
         },
         "int8": {
           "latency": 6,
@@ -2078,13 +2220,35 @@
           "latency": 16,
           "EXU": "SFU",
           "dispatch_exu": "EXU0_ONLY",
-          "dtype": "fp32"
+          "dtype": "fp32",
+          "execution_resource": "REDUCE",
+          "resource_stages": {
+            "ADD_DUAL": {
+              "offset": 3,
+              "duration": 1
+            },
+            "ADD_CONV": {
+              "offset": 4,
+              "duration": 1
+            }
+          }
         },
         "fp16": {
           "latency": 17,
           "EXU": "SFU",
           "dispatch_exu": "EXU0_ONLY",
-          "dtype": "fp16"
+          "dtype": "fp16",
+          "execution_resource": "REDUCE",
+          "resource_stages": {
+            "ADD_DUAL": {
+              "offset": 2,
+              "duration": 1
+            },
+            "ADD_CONV": {
+              "offset": 3,
+              "duration": 1
+            }
+          }
         },
         "int16": {
           "latency": 17,
@@ -2119,13 +2283,35 @@
           "latency": 16,
           "EXU": "SFU",
           "dispatch_exu": "EXU0_ONLY",
-          "dtype": "fp32"
+          "dtype": "fp32",
+          "execution_resource": "REDUCE",
+          "resource_stages": {
+            "ADD_DUAL": {
+              "offset": 3,
+              "duration": 1
+            },
+            "ADD_CONV": {
+              "offset": 4,
+              "duration": 1
+            }
+          }
         },
         "fp16": {
           "latency": 17,
           "EXU": "SFU",
           "dispatch_exu": "EXU0_ONLY",
-          "dtype": "fp16"
+          "dtype": "fp16",
+          "execution_resource": "REDUCE",
+          "resource_stages": {
+            "ADD_DUAL": {
+              "offset": 2,
+              "duration": 1
+            },
+            "ADD_CONV": {
+              "offset": 3,
+              "duration": 1
+            }
+          }
         },
         "int16": {
           "latency": 17,
@@ -2160,13 +2346,35 @@
           "latency": 22,
           "EXU": "SFU",
           "dispatch_exu": "EXU0_ONLY",
-          "dtype": "fp32"
+          "dtype": "fp32",
+          "execution_resource": "REDUCE",
+          "resource_stages": {
+            "ADD_DUAL": {
+              "offset": 4,
+              "duration": 1
+            },
+            "ADD_CONV": {
+              "offset": 4,
+              "duration": 1
+            }
+          }
         },
         "fp16": {
           "latency": 24,
           "EXU": "SFU",
           "dispatch_exu": "EXU0_ONLY",
-          "dtype": "fp16"
+          "dtype": "fp16",
+          "execution_resource": "REDUCE",
+          "resource_stages": {
+            "ADD_DUAL": {
+              "offset": 8,
+              "duration": 1
+            },
+            "ADD_CONV": {
+              "offset": 6,
+              "duration": 1
+            }
+          }
         },
         "int16": {
           "latency": 16,
@@ -2616,13 +2824,15 @@
           "latency": 11,
           "EXU": "ALU",
           "dispatch_exu": "EXU0_ONLY",
-          "dtype": "fp32"
+          "dtype": "fp32",
+          "execution_resource": "BCAST"
         },
         "fp16": {
           "latency": 11,
           "EXU": "ALU",
           "dispatch_exu": "EXU0_ONLY",
-          "dtype": "fp16"
+          "dtype": "fp16",
+          "execution_resource": "BCAST"
         },
         "int8": {
           "latency": 11,
@@ -2688,7 +2898,8 @@
           "latency": 11,
           "EXU": "ALU",
           "dispatch_exu": "EXU0_ONLY",
-          "dtype": "b32"
+          "dtype": "b32",
+          "execution_resource": "BCAST"
         }
       }
     },
@@ -2699,13 +2910,27 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp32"
+          "dtype": "fp32",
+          "execution_resource": "LOGIC",
+          "resource_stages": {
+            "CMP": {
+              "offset": 1,
+              "duration": 1
+            }
+          }
         },
         "fp16": {
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp16"
+          "dtype": "fp16",
+          "execution_resource": "LOGIC",
+          "resource_stages": {
+            "CMP": {
+              "offset": 1,
+              "duration": 1
+            }
+          }
         },
         "bf16": {
           "latency": 6,
@@ -2776,13 +3001,43 @@
           "latency": 13,
           "EXU": "ALU",
           "dispatch_exu": "EXU0_ONLY",
-          "dtype": "fp32"
+          "dtype": "fp32",
+          "execution_resource": "REDUCE",
+          "resource_stages": {
+            "ADD_DUAL": {
+              "offset": 3,
+              "duration": 1
+            },
+            "CMP": {
+              "offset": 2,
+              "duration": 1
+            },
+            "ADD_CONV": {
+              "offset": 4,
+              "duration": 1
+            }
+          }
         },
         "fp16": {
           "latency": 14,
           "EXU": "ALU",
           "dispatch_exu": "EXU0_ONLY",
-          "dtype": "fp16"
+          "dtype": "fp16",
+          "execution_resource": "REDUCE",
+          "resource_stages": {
+            "ADD_DUAL": {
+              "offset": 3,
+              "duration": 1
+            },
+            "CMP": {
+              "offset": 2,
+              "duration": 1
+            },
+            "ADD_CONV": {
+              "offset": 2,
+              "duration": 1
+            }
+          }
         },
         "int16": {
           "latency": 14,
@@ -2817,19 +3072,22 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp32"
+          "dtype": "fp32",
+          "execution_resource": "CMP"
         },
         "fp16": {
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp16"
+          "dtype": "fp16",
+          "execution_resource": "CMP"
         },
         "bf16": {
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "bf16"
+          "dtype": "bf16",
+          "execution_resource": "CMP"
         },
         "int16": {
           "latency": 6,
@@ -2877,7 +3135,13 @@
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
           "dtype": "fp32",
-          "execution_resource": "ADD_CONV"
+          "execution_resource": "ADD_CONV",
+          "resource_stages": {
+            "CMP": {
+              "offset": 1,
+              "duration": 1
+            }
+          }
         }
       }
     },
@@ -2889,7 +3153,13 @@
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
           "dtype": "fp16",
-          "execution_resource": "ADD_CONV"
+          "execution_resource": "ADD_CONV",
+          "resource_stages": {
+            "CMP": {
+              "offset": 1,
+              "duration": 1
+            }
+          }
         }
       }
     },
@@ -2960,73 +3230,113 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp32"
+          "dtype": "fp32",
+          "execution_resource": "MOV",
+          "resource_stages": {
+            "ADD_DUAL": {
+              "offset": 1,
+              "duration": 1
+            },
+            "LOGIC": {
+              "offset": 1,
+              "duration": 1
+            }
+          }
         },
         "fp16": {
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp16"
+          "dtype": "fp16",
+          "execution_resource": "MOV",
+          "resource_stages": {
+            "ADD_DUAL": {
+              "offset": 1,
+              "duration": 1
+            },
+            "LOGIC": {
+              "offset": 1,
+              "duration": 1
+            },
+            "ADD_CONV": {
+              "offset": 1,
+              "duration": 1
+            },
+            "MUL": {
+              "offset": 1,
+              "duration": 1
+            }
+          }
         },
         "bf16": {
           "latency": 6,
           "dtype": "bf16",
           "EXU": "ALU",
-          "dispatch_exu": "EXU01"
+          "dispatch_exu": "EXU01",
+          "execution_resource": "MOV"
         },
         "f8e4m3": {
           "latency": 6,
           "dtype": "f8e4m3",
           "EXU": "ALU",
-          "dispatch_exu": "EXU01"
+          "dispatch_exu": "EXU01",
+          "execution_resource": "MOV"
         },
         "f8e5m2": {
           "latency": 6,
           "dtype": "f8e5m2",
           "EXU": "ALU",
-          "dispatch_exu": "EXU01"
+          "dispatch_exu": "EXU01",
+          "execution_resource": "MOV"
         },
         "f8e8m0": {
           "latency": 6,
           "dtype": "f8e8m0",
           "EXU": "ALU",
-          "dispatch_exu": "EXU01"
+          "dispatch_exu": "EXU01",
+          "execution_resource": "MOV"
         },
         "int16": {
           "latency": 6,
           "dtype": "int16",
           "EXU": "ALU",
-          "dispatch_exu": "EXU01"
+          "dispatch_exu": "EXU01",
+          "execution_resource": "MOV"
         },
         "int32": {
           "latency": 6,
           "dtype": "int32",
           "EXU": "ALU",
-          "dispatch_exu": "EXU01"
+          "dispatch_exu": "EXU01",
+          "execution_resource": "MOV"
         },
         "int8": {
           "latency": 6,
           "dtype": "int8",
           "EXU": "ALU",
-          "dispatch_exu": "EXU01"
+          "dispatch_exu": "EXU01",
+          "execution_resource": "MOV"
         },
         "uint16": {
           "latency": 6,
           "dtype": "uint16",
           "EXU": "ALU",
-          "dispatch_exu": "EXU01"
+          "dispatch_exu": "EXU01",
+          "execution_resource": "MOV"
         },
         "uint32": {
           "latency": 6,
           "dtype": "uint32",
           "EXU": "ALU",
-          "dispatch_exu": "EXU01"
+          "dispatch_exu": "EXU01",
+          "execution_resource": "MOV"
         },
         "uint8": {
           "latency": 6,
           "dtype": "uint8",
           "EXU": "ALU",
-          "dispatch_exu": "EXU01"
+          "dispatch_exu": "EXU01",
+          "execution_resource": "MOV"
         }
       }
     },
@@ -3037,13 +3347,15 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp32"
+          "dtype": "fp32",
+          "execution_resource": "LOGIC"
         },
         "fp16": {
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp16"
+          "dtype": "fp16",
+          "execution_resource": "LOGIC"
         },
         "int16": {
           "latency": 6,
@@ -3090,13 +3402,15 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp32"
+          "dtype": "fp32",
+          "execution_resource": "LOGIC"
         },
         "fp16": {
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp16"
+          "dtype": "fp16",
+          "execution_resource": "LOGIC"
         },
         "int16": {
           "latency": 6,
@@ -3143,13 +3457,15 @@
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp32"
+          "dtype": "fp32",
+          "execution_resource": "MOV"
         },
         "fp16": {
           "latency": 6,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp16"
+          "dtype": "fp16",
+          "execution_resource": "MOV"
         },
         "int8": {
           "latency": 6,
@@ -3220,7 +3536,8 @@
           "latency": 11,
           "EXU": "ALU",
           "dispatch_exu": "EXU0_ONLY",
-          "dtype": "bf16"
+          "dtype": "bf16",
+          "execution_resource": "PERM"
         },
         "s16_to_u8": {
           "latency": 11,
@@ -3232,7 +3549,8 @@
           "latency": 11,
           "dtype": "uint16",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "PERM"
         },
         "u16_to_u8": {
           "latency": 11,
@@ -3244,7 +3562,8 @@
           "latency": 11,
           "dtype": "uint16",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "PERM"
         }
       }
     },
@@ -3349,7 +3668,12 @@
           "latency": 18,
           "EXU": "SFU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp32"
+          "dtype": "fp32",
+          "execution_resource": "LNEXP",
+          "pipeline_offsets": [
+            4,
+            0
+          ]
         },
         "fp16": {
           "latency": 19,
@@ -3366,7 +3690,8 @@
           "latency": 8,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp16"
+          "dtype": "fp16",
+          "execution_resource": "MUL"
         }
       }
     },
@@ -3625,13 +3950,15 @@
           "latency": 5,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp16"
+          "dtype": "fp16",
+          "execution_resource": "ADD_DUAL"
         },
         "fp32": {
           "latency": 5,
           "EXU": "ALU",
           "dispatch_exu": "EXU01",
-          "dtype": "fp32"
+          "dtype": "fp32",
+          "execution_resource": "ADD_DUAL"
         },
         "int32": {
           "latency": 5,
@@ -4721,67 +5048,78 @@
           "latency": 16,
           "dtype": "bf16",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "f8e4m3": {
           "latency": 16,
           "dtype": "f8e4m3",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "f8e5m2": {
           "latency": 16,
           "dtype": "f8e5m2",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "f8e8m0": {
           "latency": 16,
           "dtype": "f8e8m0",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "fp16": {
           "latency": 16,
           "dtype": "fp16",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "int16": {
           "latency": 16,
           "dtype": "int16",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "int32": {
           "latency": 16,
           "dtype": "int32",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "int8": {
           "latency": 16,
           "dtype": "int8",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "uint16": {
           "latency": 16,
           "dtype": "uint16",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "uint32": {
           "latency": 16,
           "dtype": "uint32",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "uint8": {
           "latency": 16,
           "dtype": "uint8",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         }
       }
     },
@@ -4792,79 +5130,92 @@
           "latency": 18,
           "dtype": "bf16",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "f8e4m3": {
           "latency": 18,
           "dtype": "f8e4m3",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "f8e5m2": {
           "latency": 18,
           "dtype": "f8e5m2",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "f8e8m0": {
           "latency": 18,
           "dtype": "f8e8m0",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "fp16": {
           "latency": 18,
           "dtype": "fp16",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "fp32": {
           "latency": 18,
           "dtype": "fp32",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "hif8": {
           "latency": 18,
           "dtype": "hif8",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "int16": {
           "latency": 18,
           "dtype": "int16",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "int32": {
           "latency": 18,
           "dtype": "int32",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "int8": {
           "latency": 18,
           "dtype": "int8",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "uint16": {
           "latency": 18,
           "dtype": "uint16",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "uint32": {
           "latency": 18,
           "dtype": "uint32",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         },
         "uint8": {
           "latency": 18,
           "dtype": "uint8",
           "EXU": "ALU",
-          "dispatch_exu": "EXU0_ONLY"
+          "dispatch_exu": "EXU0_ONLY",
+          "execution_resource": "SLIDE"
         }
       }
     },
@@ -4983,13 +5334,15 @@
           "latency": 6,
           "dtype": "fp16",
           "EXU": "ALU",
-          "dispatch_exu": "EXU01"
+          "dispatch_exu": "EXU01",
+          "execution_resource": "MOV"
         },
         "fp32": {
           "latency": 6,
           "dtype": "fp32",
           "EXU": "ALU",
-          "dispatch_exu": "EXU01"
+          "dispatch_exu": "EXU01",
+          "execution_resource": "MOV"
         },
         "int16": {
           "latency": 6,
@@ -6774,7 +7127,8 @@
           "latency": 6,
           "dtype": "int16",
           "EXU": "ALU",
-          "dispatch_exu": "EXU01"
+          "dispatch_exu": "EXU01",
+          "execution_resource": "BCAST"
         },
         "int8": {
           "latency": 6,
@@ -6786,7 +7140,8 @@
           "latency": 6,
           "dtype": "uint16",
           "EXU": "ALU",
-          "dispatch_exu": "EXU01"
+          "dispatch_exu": "EXU01",
+          "execution_resource": "BCAST"
         },
         "uint8": {
           "latency": 6,
@@ -6803,13 +7158,15 @@
           "latency": 6,
           "dtype": "int16",
           "EXU": "ALU",
-          "dispatch_exu": "EXU01"
+          "dispatch_exu": "EXU01",
+          "execution_resource": "BCAST"
         },
         "uint16": {
           "latency": 6,
           "dtype": "uint16",
           "EXU": "ALU",
-          "dispatch_exu": "EXU01"
+          "dispatch_exu": "EXU01",
+          "execution_resource": "BCAST"
         }
       }
     },

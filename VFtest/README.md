@@ -8,6 +8,14 @@
 | `canonical/` | Canonical 标准数据、校验与时序 fixture，以及 CCE lowering 的预期结果 |
 | `json/` | 供 JSON 文件入口加载的算子和依赖探针输入 |
 
+按入口运行固定回归见 [regression_suite](../regression_suite/README.md)。
+其中 [canonical/membar_u1](canonical/membar_u1/) 保存从 membar_results 提取的
+A5 原版全局阻塞输入，不是软件优化候选，也不需要本地 CAModel 安装。
+原始来源为 `model_refresh_20261110/<id>/comparison.json` 的
+`arches.A5.original.paths`；仅把本机绝对路径缩为文件名。
+CAModel 周期来自同一批次的 `spill_candidate_alignment_multisoc.csv`。
+四个 element_major 版 MHC Sinkhorn 缺少匹配当前合同的回放，未纳入。
+
 `canonical/` 和 `json/` 均采用 API 定义的 Canonical JSON 合同。JSON 入口负责反序列化和校验，
 程序化输入可以由 Builder 构造，或将 Canonical 数据反序列化后交给 `InputAPI.from_canonical()`。
 

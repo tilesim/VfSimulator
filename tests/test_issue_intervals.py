@@ -77,12 +77,14 @@ class IssueIntervalTests(unittest.TestCase):
         engine = self.engine()
         self.start(engine, self.uop(engine, 0, "VEXP", "fp32"), 100)
         self.assertFalse(engine.exu.can_issue(self.uop(engine, 1, "VEXP", "fp16"), 0, 101, queued=True))
-        self.start(engine, self.uop(engine, 1, "VEXP", "fp16"), 104)
-        self.start(engine, self.uop(engine, 2, "VADD"), 105)
+        # Stage 2 starts at +2 (fp32) vs +0 (fp16), in addition to the 4-cycle gate.
+        self.assertFalse(engine.exu.can_issue(self.uop(engine, 1, "VEXP", "fp16"), 0, 105, queued=True))
+        self.start(engine, self.uop(engine, 1, "VEXP", "fp16"), 106)
+        self.start(engine, self.uop(engine, 2, "VADD"), 107)
         fp32 = self.uop(engine, 3, "VEXP", "fp32")
         fp16 = self.uop(engine, 4, "VEXP", "fp16")
-        self.assertEqual(engine.exu.next_issue_cycle(fp32, 0), 113)
-        self.assertEqual(engine.exu.next_issue_cycle(fp16, 0), 112)
+        self.assertEqual(engine.exu.next_issue_cycle(fp32, 0), 115)
+        self.assertEqual(engine.exu.next_issue_cycle(fp16, 0), 114)
 
     def test_exq_selection_waits_after_same_fu_interleaving(self):
         engine = self.engine()

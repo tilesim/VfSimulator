@@ -1,0 +1,207 @@
+{
+  "input_type": "cce",
+  "cases": [
+    {
+      "id": "cce_GeLU",
+      "tier": "smoke",
+      "trace": "VFtest/cce/GeLU.cce"
+    },
+    {
+      "id": "cce_GeLU_poly",
+      "tier": "full",
+      "trace": "VFtest/cce/GeLU_poly.cce"
+    },
+    {
+      "id": "cce_SiLU",
+      "tier": "full",
+      "trace": "VFtest/cce/SiLU.cce"
+    },
+    {
+      "id": "cce_SiLU_I64",
+      "tier": "full",
+      "trace": "VFtest/cce/SiLU_I64.cce"
+    },
+    {
+      "id": "cce_SiLU_I96",
+      "tier": "full",
+      "trace": "VFtest/cce/SiLU_I96.cce"
+    },
+    {
+      "id": "cce_SwiGLU",
+      "tier": "full",
+      "trace": "VFtest/cce/SwiGLU.cce"
+    },
+    {
+      "id": "cce_SwiGLU_I64",
+      "tier": "full",
+      "trace": "VFtest/cce/SwiGLU_I64.cce"
+    },
+    {
+      "id": "cce_SwiGLU_I96",
+      "tier": "full",
+      "trace": "VFtest/cce/SwiGLU_I96.cce"
+    },
+    {
+      "id": "cce_online_update",
+      "tier": "full",
+      "trace": "VFtest/cce/online_update.cce"
+    },
+    {
+      "id": "cce_predicate_select_fp32",
+      "tier": "smoke",
+      "trace": "VFtest/cce/predicate_select_fp32.cce"
+    },
+    {
+      "id": "cce_pset_vadd_i16",
+      "tier": "full",
+      "trace": "VFtest/cce/pset_vadd_i16.cce"
+    },
+    {
+      "id": "cce_pset_vadd_single",
+      "tier": "full",
+      "trace": "VFtest/cce/pset_vadd_single.cce"
+    },
+    {
+      "id": "cce_pset_vdup_single",
+      "tier": "full",
+      "trace": "VFtest/cce/pset_vdup_single.cce"
+    },
+    {
+      "id": "cce_src_fanout_probe",
+      "tier": "full",
+      "trace": "VFtest/cce/src_fanout_probe.cce"
+    },
+    {
+      "id": "cce_store_capture_reuse_probe",
+      "tier": "full",
+      "trace": "VFtest/cce/store_capture_reuse_probe.cce"
+    },
+    {
+      "id": "cce_tadd_tcvt_tadd",
+      "tier": "full",
+      "trace": "VFtest/cce/tadd_tcvt_tadd.cce"
+    },
+    {
+      "id": "cce_attention_softmax_M8_N1024_R0",
+      "tier": "full",
+      "trace": "VFtest/cce/dense_softmax_20260515/attention_softmax_M8_N1024_R0.cce"
+    },
+    {
+      "id": "cce_attention_softmax_M8_N1024_pure_R0",
+      "tier": "full",
+      "trace": "VFtest/cce/dense_softmax_20260515/attention_softmax_M8_N1024_pure_R0.cce"
+    },
+    {
+      "id": "softmax_expdif_mulcvt_u1",
+      "tier": "smoke",
+      "trace": "VFtest/cce/softmax/expdif_mulcvt/u1_misched0/fa_softmax_macro_instr_ir_layout.cce",
+      "cce_vf_end": 713,
+      "cce_vf_end_source": "docs/data/sub_exu_timing_regression_20261109.json"
+    },
+    {
+      "id": "softmax_expdif_mulcvt_u2",
+      "tier": "full",
+      "trace": "VFtest/cce/softmax/expdif_mulcvt/u2_misched0/fa_softmax_macro_instr_ir_layout_u2.cce",
+      "cce_vf_end": 609,
+      "cce_vf_end_source": "docs/data/sub_exu_timing_regression_20261109.json"
+    },
+    {
+      "id": "softmax_expdif_mulcvt_u4",
+      "tier": "full",
+      "trace": "VFtest/cce/softmax/expdif_mulcvt/u4_misched0/fa_softmax_macro_instr_ir_layout_u4.cce",
+      "cce_vf_end": 594,
+      "cce_vf_end_source": "docs/data/sub_exu_timing_regression_20261109.json"
+    },
+    {
+      "id": "softmax_expdif_vcvt_u1",
+      "tier": "full",
+      "trace": "VFtest/cce/softmax/expdif_vcvt/u1_misched0/fa_softmax_vcvt_only_u1.cce",
+      "cce_vf_end": 615,
+      "cce_vf_end_source": "docs/data/sub_exu_timing_regression_20261109.json"
+    },
+    {
+      "id": "softmax_expdif_vcvt_u2",
+      "tier": "full",
+      "trace": "VFtest/cce/softmax/expdif_vcvt/u2_misched0/fa_softmax_vcvt_only_u2.cce",
+      "cce_vf_end": 622,
+      "cce_vf_end_source": "docs/data/sub_exu_timing_regression_20261109.json"
+    },
+    {
+      "id": "softmax_expdif_vcvt_u4",
+      "tier": "full",
+      "trace": "VFtest/cce/softmax/expdif_vcvt/u4_misched0/fa_softmax_vcvt_only_u4.cce",
+      "cce_vf_end": 618,
+      "cce_vf_end_source": "docs/data/sub_exu_timing_regression_20261109.json"
+    },
+    {
+      "id": "softmax_sub_exp_mulcvt_u1",
+      "tier": "full",
+      "trace": "VFtest/cce/softmax/sub_exp_mulcvt/u1_misched0/fa_softmax_sub_exp_only_u1.cce",
+      "cce_vf_end": 701,
+      "cce_vf_end_source": "docs/data/sub_exu_timing_regression_20261109.json"
+    },
+    {
+      "id": "softmax_sub_exp_mulcvt_u2",
+      "tier": "full",
+      "trace": "VFtest/cce/softmax/sub_exp_mulcvt/u2_misched0/fa_softmax_sub_exp_only_u2.cce",
+      "cce_vf_end": 668,
+      "cce_vf_end_source": "docs/data/sub_exu_timing_regression_20261109.json"
+    },
+    {
+      "id": "softmax_sub_exp_mulcvt_u4",
+      "tier": "full",
+      "trace": "VFtest/cce/softmax/sub_exp_mulcvt/u4_misched0/fa_softmax_sub_exp_only_u4.cce",
+      "cce_vf_end": 660,
+      "cce_vf_end_source": "docs/data/sub_exu_timing_regression_20261109.json"
+    },
+    {
+      "id": "softmax_sub_exp_vcvt_u1",
+      "tier": "full",
+      "trace": "VFtest/cce/softmax/sub_exp_vcvt/u1_misched0/fa_softmax_sub_exp_vcvt_u1.cce",
+      "cce_vf_end": 686,
+      "cce_vf_end_source": "docs/data/sub_exu_timing_regression_20261109.json"
+    },
+    {
+      "id": "softmax_sub_exp_vcvt_u2",
+      "tier": "full",
+      "trace": "VFtest/cce/softmax/sub_exp_vcvt/u2_misched0/fa_softmax_sub_exp_vcvt_u2.cce",
+      "cce_vf_end": 681,
+      "cce_vf_end_source": "docs/data/sub_exu_timing_regression_20261109.json"
+    },
+    {
+      "id": "softmax_sub_exp_vcvt_u4",
+      "tier": "full",
+      "trace": "VFtest/cce/softmax/sub_exp_vcvt/u4_misched0/fa_softmax_sub_exp_vcvt_u4.cce",
+      "cce_vf_end": 682,
+      "cce_vf_end_source": "docs/data/sub_exu_timing_regression_20261109.json"
+    },
+    {
+      "id": "cce_membar_single",
+      "tier": "smoke",
+      "trace": "VFtest/cce/membar_timing/single.cce",
+      "cce_vf_end": 110,
+      "cce_vf_end_source": "docs/validation/membar_timing_summary.json"
+    },
+    {
+      "id": "cce_membar_clustered8",
+      "tier": "full",
+      "trace": "VFtest/cce/membar_timing/clustered8.cce",
+      "cce_vf_end": 336,
+      "cce_vf_end_source": "docs/validation/membar_timing_summary.json"
+    },
+    {
+      "id": "cce_membar_interleaved8",
+      "tier": "full",
+      "trace": "VFtest/cce/membar_timing/interleaved8.cce",
+      "cce_vf_end": 339,
+      "cce_vf_end_source": "docs/validation/membar_timing_summary.json"
+    },
+    {
+      "id": "cce_membar_spill",
+      "tier": "full",
+      "trace": "VFtest/cce/membar_timing/spill.cce",
+      "cce_vf_end": 391,
+      "cce_vf_end_source": "docs/validation/membar_timing_summary.json"
+    }
+  ]
+}

@@ -28,9 +28,9 @@ class OoODispatchTest(unittest.TestCase):
         core.shq.SHQ.append(self._uop(0, 'VPACK', form='b32', db=core.db))
         issued = core.ooo.dispatch(0, set())
         self.assertEqual(issued, 1)
-        self.assertEqual(len(core.exq.exq_wait[0]['ALU']), 1)
-        self.assertEqual(core.exq.exq_wait[0]['ALU'][0].op, 'VPACK')
-        self.assertEqual(core.exq.exq_wait[0]['ALU'][0].exu_port, 0)
+        self.assertEqual(len(core.exq.exq_wait[0]['PERM']), 1)
+        self.assertEqual(core.exq.exq_wait[0]['PERM'][0].op, 'VPACK')
+        self.assertEqual(core.exq.exq_wait[0]['PERM'][0].exu_port, 0)
         self.assertEqual(len(core.exq.exq_wait[1]['ADD_DUAL']), 0)
 
 
@@ -67,9 +67,9 @@ class OoODispatchTest(unittest.TestCase):
         core.shq.SHQ.extend([self._uop(0, 'VADDS', db=core.db), self._uop(1, 'VPACK', form='b32', db=core.db), self._uop(2, 'VPACK', form='b32', db=core.db)])
         issued = core.ooo.dispatch(0, set())
         self.assertEqual(issued, 2)
-        self.assertEqual(len(core.exq.exq_wait[0]['ALU']), 1)
-        self.assertEqual(core.exq.exq_wait[0]['ALU'][0].op, 'VPACK')
-        self.assertEqual(core.exq.exq_wait[0]['ALU'][0].exu_port, 0)
+        self.assertEqual(len(core.exq.exq_wait[0]['PERM']), 1)
+        self.assertEqual(core.exq.exq_wait[0]['PERM'][0].op, 'VPACK')
+        self.assertEqual(core.exq.exq_wait[0]['PERM'][0].exu_port, 0)
         self.assertEqual(len(core.exq.exq_wait[1]['ADD_DUAL']), 1)
         self.assertEqual(core.exq.exq_wait[1]['ADD_DUAL'][0].op, 'VADDS')
         self.assertEqual(core.exq.exq_wait[1]['ADD_DUAL'][0].exu_port, 1)
@@ -95,7 +95,7 @@ class OoODispatchTest(unittest.TestCase):
         core.shq.SHQ.extend([self._uop(0, 'VADDS', db=core.db), self._uop(1, 'VPACK', form='b32', db=core.db)])
         issued = core.ooo.dispatch(0, set())
         self.assertEqual(issued, 2)
-        self.assertEqual([u.op for u in core.exq.exq_wait[0]['ALU']], ['VPACK'])
+        self.assertEqual([u.op for u in core.exq.exq_wait[0]['PERM']], ['VPACK'])
         self.assertEqual([u.op for u in core.exq.exq_wait[1]['ADD_DUAL']], ['VADDS'])
 
 

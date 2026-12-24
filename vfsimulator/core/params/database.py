@@ -8,7 +8,8 @@ from typing import Any, Dict, Optional
 from .types import InstructionProfile, LoadedParameters
 from .loader import load_parameters, merge_parameters
 from .uarch import allowed_exu_ports
-from .resources import compute_store_forwarding, forwarding_interval, instruction_banks, issue_interval
+from .resources import (compute_store_forwarding, forwarding_interval, instruction_banks,
+                        issue_interval, resource_stages)
 from .fallback import (
     compatible_form,
     form_candidates,
@@ -373,6 +374,8 @@ class ParamDB:
             value = params.get(field, 1)
             if type(value) is not int or value < minimum:
                 raise ValueError(f"{field} must be an integer >= {minimum}")
+        self_ii = next((self._ii_table[a][b] for a,b,_ in pair_key_candidates(
+            opu, requested_form, opu, requested_form) if b in self._ii_table.get(a, {})), None)
         profile = InstructionProfile(
             profile_id=self._next_profile_id,
             op=opu,
@@ -392,8 +395,8 @@ class ParamDB:
             store_setup_cycles=timing.get("setup_cycles", 0),
             align_state_latency=int(params.get("align_state_latency", 1)),
             execution_resource=str(params.get("execution_resource", "")) if op_class == 'COMPUTE' else '',
-            self_ii=next((self._ii_table[a][b] for a,b,_ in pair_key_candidates(
-                opu, requested_form, opu, requested_form) if b in self._ii_table.get(a, {})), None),
+            self_ii=self_ii,
+            stages=resource_stages(params, self_ii or self._ii_default) if op_class == 'COMPUTE' else (),
             writeback_banks=instruction_banks(opu),
         )
         if profile.lsu_issue_interval < 1:

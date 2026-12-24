@@ -1,0 +1,1442 @@
+{
+  "schema_version": 2,
+  "context": [
+    {
+      "kind": "instruction",
+      "instruction_id": "swiglu_grad.vf0.pc13b4c204.0",
+      "opcode": "PSET_B32",
+      "instruction_class": "compute",
+      "form": "b32",
+      "inputs": [],
+      "outputs": [
+        {
+          "value_id": "p1.def0",
+          "role": "destination",
+          "dtype": null,
+          "memory_access": null
+        }
+      ],
+      "attributes": {
+        "rv_opcode": "RV_PSET",
+        "rv_pc": "0x13b4c204",
+        "rv_detail": "Dtype: B32  Pd[1], #pattern=0, ",
+        "replay_dynamic_id": 76,
+        "rv_dtype": "B32",
+        "pattern": "PAT_ALL"
+      },
+      "source_location": {
+        "source": "CAModel decoded instruction",
+        "line": null,
+        "column": null,
+        "path": "swiglu_grad_fp32_i96_u1.cce"
+      }
+    },
+    {
+      "kind": "instruction",
+      "instruction_id": "swiglu_grad.vf0.pc13b4c208.1",
+      "opcode": "VDUPS",
+      "instruction_class": "compute",
+      "form": "b32",
+      "inputs": [
+        {
+          "value_id": "constant.uint32.3f800000.def1",
+          "role": "source",
+          "dtype": null,
+          "memory_access": null
+        },
+        {
+          "value_id": "p1.def0",
+          "role": "predicate",
+          "dtype": null,
+          "memory_access": null
+        }
+      ],
+      "outputs": [
+        {
+          "value_id": "v0.def2",
+          "role": "destination",
+          "dtype": null,
+          "memory_access": null
+        }
+      ],
+      "attributes": {
+        "rv_opcode": "RV_VDUPS",
+        "rv_pc": "0x13b4c208",
+        "rv_detail": "Dtype: B32  Vd[0], Sn[6]=0x0, Sn2[7]=0x3f80, #pm=1, Pg[1], ",
+        "replay_dynamic_id": 77,
+        "rv_dtype": "B32"
+      },
+      "source_location": {
+        "source": "CAModel decoded instruction",
+        "line": null,
+        "column": null,
+        "path": "swiglu_grad_fp32_i96_u1.cce"
+      }
+    },
+    {
+      "kind": "loop",
+      "loop_id": "swiglu_grad.vf0.pc13b4c20c.2",
+      "induction": {
+        "variable_id": "iter_13b4c20c",
+        "start": 0,
+        "step": 1
+      },
+      "count": 96,
+      "unroll": 1,
+      "carried_values": [
+        {
+          "logical_id": "memory.fp32",
+          "entry_value_id": "memory.fp32.def3",
+          "back_edge_value_id": "memory.fp32.def23",
+          "exit_value_id": "memory.fp32.def24"
+        },
+        {
+          "logical_id": "v1",
+          "entry_value_id": null,
+          "back_edge_value_id": "v1.def21",
+          "exit_value_id": "v1.def25"
+        },
+        {
+          "logical_id": "v2",
+          "entry_value_id": null,
+          "back_edge_value_id": "v2.def19",
+          "exit_value_id": "v2.def26"
+        },
+        {
+          "logical_id": "v3",
+          "entry_value_id": null,
+          "back_edge_value_id": "v3.def20",
+          "exit_value_id": "v3.def27"
+        },
+        {
+          "logical_id": "constant.fp32.bf800000",
+          "entry_value_id": "constant.fp32.bf800000.def7",
+          "back_edge_value_id": "constant.fp32.bf800000.def7",
+          "exit_value_id": "constant.fp32.bf800000.def28"
+        },
+        {
+          "logical_id": "v4",
+          "entry_value_id": null,
+          "back_edge_value_id": "v4.def12",
+          "exit_value_id": "v4.def29"
+        },
+        {
+          "logical_id": "constant.fp32.3f800000",
+          "entry_value_id": "constant.fp32.3f800000.def10",
+          "back_edge_value_id": "constant.fp32.3f800000.def10",
+          "exit_value_id": "constant.fp32.3f800000.def30"
+        },
+        {
+          "logical_id": "v5",
+          "entry_value_id": null,
+          "back_edge_value_id": "v5.def18",
+          "exit_value_id": "v5.def31"
+        },
+        {
+          "logical_id": "v6",
+          "entry_value_id": null,
+          "back_edge_value_id": "v6.def17",
+          "exit_value_id": "v6.def32"
+        }
+      ],
+      "body": [
+        {
+          "kind": "instruction",
+          "instruction_id": "swiglu_grad.vf0.pc13b4c210.3",
+          "opcode": "VLDS",
+          "instruction_class": "load",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "memory.fp32.def3",
+              "role": "memory",
+              "dtype": null,
+              "memory_access": {
+                "base_object_id": "ub",
+                "offset": {
+                  "constant": 0,
+                  "terms": [
+                    {
+                      "variable_id": "iter_13b4c20c",
+                      "coefficient": 64
+                    }
+                  ]
+                },
+                "access_kind": "read",
+                "span": 64,
+                "address_unit_bytes": null,
+                "alias_group": null,
+                "address_state_id": null,
+                "update_mode": "none",
+                "post_update_delta_bytes": null
+              }
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v1.def4",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VLD",
+            "rv_pc": "0x13b4c210",
+            "rv_detail": "Vd[1], Sn[8]=0x0, Sn2[9]=0x0, Am[0]=0x0, dist:NORAML, ",
+            "replay_dynamic_id": 79
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "swiglu_grad_fp32_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "swiglu_grad.vf0.pc13b4c214.4",
+          "opcode": "VLDS",
+          "instruction_class": "load",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "memory.fp32.def3",
+              "role": "memory",
+              "dtype": null,
+              "memory_access": {
+                "base_object_id": "ub",
+                "offset": {
+                  "constant": 8192,
+                  "terms": [
+                    {
+                      "variable_id": "iter_13b4c20c",
+                      "coefficient": 64
+                    }
+                  ]
+                },
+                "access_kind": "read",
+                "span": 64,
+                "address_unit_bytes": null,
+                "alias_group": null,
+                "address_state_id": null,
+                "update_mode": "none",
+                "post_update_delta_bytes": null
+              }
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v2.def5",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VLD",
+            "rv_pc": "0x13b4c214",
+            "rv_detail": "Vd[2], Sn[10]=0x8000, Sn2[11]=0x0, Am[0]=0x0, dist:NORAML, ",
+            "replay_dynamic_id": 80
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "swiglu_grad_fp32_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "swiglu_grad.vf0.pc13b4c218.5",
+          "opcode": "VLDS",
+          "instruction_class": "load",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "memory.fp32.def3",
+              "role": "memory",
+              "dtype": null,
+              "memory_access": {
+                "base_object_id": "ub",
+                "offset": {
+                  "constant": 16384,
+                  "terms": [
+                    {
+                      "variable_id": "iter_13b4c20c",
+                      "coefficient": 64
+                    }
+                  ]
+                },
+                "access_kind": "read",
+                "span": 64,
+                "address_unit_bytes": null,
+                "alias_group": null,
+                "address_state_id": null,
+                "update_mode": "none",
+                "post_update_delta_bytes": null
+              }
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v3.def6",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VLD",
+            "rv_pc": "0x13b4c218",
+            "rv_detail": "Vd[3], Sn[12]=0x0, Sn2[13]=0x1, Am[0]=0x0, dist:NORAML, ",
+            "replay_dynamic_id": 81
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "swiglu_grad_fp32_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "swiglu_grad.vf0.pc13b4c21c.6",
+          "opcode": "VMULS",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v1.def4",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "constant.fp32.bf800000.def7",
+              "role": "scalar",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v4.def8",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMULS",
+            "rv_pc": "0x13b4c21c",
+            "rv_detail": "Dtype: F32  Vd[4], Vn[1], Sm[14]=0x0, Sm2[15]=0xbf80, Pg[1], ",
+            "replay_dynamic_id": 82,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "swiglu_grad_fp32_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "swiglu_grad.vf0.pc13b4c220.7",
+          "opcode": "VEXP",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v4.def8",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v4.def9",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VEXP",
+            "rv_pc": "0x13b4c220",
+            "rv_detail": "Dtype: F32  Vd[4], Vn[4], Pg[1], ",
+            "replay_dynamic_id": 83,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "swiglu_grad_fp32_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "swiglu_grad.vf0.pc13b4c224.8",
+          "opcode": "VADDS",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v4.def9",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "constant.fp32.3f800000.def10",
+              "role": "scalar",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v4.def11",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VADDS",
+            "rv_pc": "0x13b4c224",
+            "rv_detail": "Dtype: F32  Vd[4], Vn[4], Sm[6]=0x0, Sm2[7]=0x3f80, Pg[1], ",
+            "replay_dynamic_id": 84,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "swiglu_grad_fp32_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "swiglu_grad.vf0.pc13b4c228.9",
+          "opcode": "VDIV",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v0.def2",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v4.def11",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v4.def12",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VDIV",
+            "rv_pc": "0x13b4c228",
+            "rv_detail": "Dtype: F32  Vd[4], Vn[0], Vm[4], Pg[1], ",
+            "replay_dynamic_id": 85,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "swiglu_grad_fp32_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "swiglu_grad.vf0.pc13b4c22c.10",
+          "opcode": "VMULS",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v4.def12",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "constant.fp32.bf800000.def7",
+              "role": "scalar",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v5.def13",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMULS",
+            "rv_pc": "0x13b4c22c",
+            "rv_detail": "Dtype: F32  Vd[5], Vn[4], Sm[14]=0x0, Sm2[15]=0xbf80, Pg[1], ",
+            "replay_dynamic_id": 86,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "swiglu_grad_fp32_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "swiglu_grad.vf0.pc13b4c230.11",
+          "opcode": "VADDS",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v5.def13",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "constant.fp32.3f800000.def10",
+              "role": "scalar",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v5.def14",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VADDS",
+            "rv_pc": "0x13b4c230",
+            "rv_detail": "Dtype: F32  Vd[5], Vn[5], Sm[6]=0x0, Sm2[7]=0x3f80, Pg[1], ",
+            "replay_dynamic_id": 87,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "swiglu_grad_fp32_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "swiglu_grad.vf0.pc13b4c234.12",
+          "opcode": "VMUL",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v5.def14",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v1.def4",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v5.def15",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMUL",
+            "rv_pc": "0x13b4c234",
+            "rv_detail": "Dtype: F32  Vd[5], Vn[5], Vm[1], Pg[1], ",
+            "replay_dynamic_id": 88,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "swiglu_grad_fp32_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "swiglu_grad.vf0.pc13b4c238.13",
+          "opcode": "VADDS",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v5.def15",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "constant.fp32.3f800000.def10",
+              "role": "scalar",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v5.def16",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VADDS",
+            "rv_pc": "0x13b4c238",
+            "rv_detail": "Dtype: F32  Vd[5], Vn[5], Sm[6]=0x0, Sm2[7]=0x3f80, Pg[1], ",
+            "replay_dynamic_id": 89,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "swiglu_grad_fp32_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "swiglu_grad.vf0.pc13b4c23c.14",
+          "opcode": "VMUL",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v3.def6",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v4.def12",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v6.def17",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMUL",
+            "rv_pc": "0x13b4c23c",
+            "rv_detail": "Dtype: F32  Vd[6], Vn[3], Vm[4], Pg[1], ",
+            "replay_dynamic_id": 90,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "swiglu_grad_fp32_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "swiglu_grad.vf0.pc13b4c240.15",
+          "opcode": "VMUL",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v5.def16",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v6.def17",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v5.def18",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMUL",
+            "rv_pc": "0x13b4c240",
+            "rv_detail": "Dtype: F32  Vd[5], Vn[5], Vm[6], Pg[1], ",
+            "replay_dynamic_id": 91,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "swiglu_grad_fp32_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "swiglu_grad.vf0.pc13b4c244.16",
+          "opcode": "VMUL",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v5.def18",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v2.def5",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v2.def19",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMUL",
+            "rv_pc": "0x13b4c244",
+            "rv_detail": "Dtype: F32  Vd[2], Vn[5], Vm[2], Pg[1], ",
+            "replay_dynamic_id": 92,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "swiglu_grad_fp32_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "swiglu_grad.vf0.pc13b4c248.17",
+          "opcode": "VMUL",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v4.def12",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v3.def6",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v3.def20",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMUL",
+            "rv_pc": "0x13b4c248",
+            "rv_detail": "Dtype: F32  Vd[3], Vn[4], Vm[3], Pg[1], ",
+            "replay_dynamic_id": 93,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "swiglu_grad_fp32_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "swiglu_grad.vf0.pc13b4c24c.18",
+          "opcode": "VMUL",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v3.def20",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v1.def4",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v1.def21",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMUL",
+            "rv_pc": "0x13b4c24c",
+            "rv_detail": "Dtype: F32  Vd[1], Vn[3], Vm[1], Pg[1], ",
+            "replay_dynamic_id": 94,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "swiglu_grad_fp32_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "swiglu_grad.vf0.pc13b4c250.19",
+          "opcode": "VSTS",
+          "instruction_class": "store",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v2.def19",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "memory.fp32.def22",
+              "role": "memory",
+              "dtype": null,
+              "memory_access": {
+                "base_object_id": "ub",
+                "offset": {
+                  "constant": 24576,
+                  "terms": [
+                    {
+                      "variable_id": "iter_13b4c20c",
+                      "coefficient": 64
+                    }
+                  ]
+                },
+                "access_kind": "write",
+                "span": 64,
+                "address_unit_bytes": null,
+                "alias_group": null,
+                "address_state_id": null,
+                "update_mode": "none",
+                "post_update_delta_bytes": null
+              }
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VST",
+            "rv_pc": "0x13b4c250",
+            "rv_detail": "Vd[2], Sn[16]=0x8000, Sn2[17]=0x1, Am[0]=0x0, Pg[1], dist:NORM_B32, ",
+            "replay_dynamic_id": 95
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "swiglu_grad_fp32_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "swiglu_grad.vf0.pc13b4c254.20",
+          "opcode": "VSTS",
+          "instruction_class": "store",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v1.def21",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "memory.fp32.def23",
+              "role": "memory",
+              "dtype": null,
+              "memory_access": {
+                "base_object_id": "ub",
+                "offset": {
+                  "constant": 32768,
+                  "terms": [
+                    {
+                      "variable_id": "iter_13b4c20c",
+                      "coefficient": 64
+                    }
+                  ]
+                },
+                "access_kind": "write",
+                "span": 64,
+                "address_unit_bytes": null,
+                "alias_group": null,
+                "address_state_id": null,
+                "update_mode": "none",
+                "post_update_delta_bytes": null
+              }
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VST",
+            "rv_pc": "0x13b4c254",
+            "rv_detail": "Vd[1], Sn[18]=0x0, Sn2[19]=0x2, Am[0]=0x0, Pg[1], dist:NORM_B32, ",
+            "replay_dynamic_id": 97
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "swiglu_grad_fp32_i96_u1.cce"
+          }
+        }
+      ],
+      "source_location": null
+    }
+  ],
+  "values": {
+    "p1.def0": {
+      "definition_id": "p1.def0",
+      "logical_id": "p1",
+      "storage": "PredicateRegister",
+      "dtype": "bool",
+      "shape": [],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c204.0",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.uint32.3f800000.def1": {
+      "definition_id": "constant.uint32.3f800000.def1",
+      "logical_id": "constant.uint32.3f800000",
+      "storage": "Scalar",
+      "dtype": "uint32",
+      "shape": [],
+      "producer_node_id": null,
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v0.def2": {
+      "definition_id": "v0.def2",
+      "logical_id": "v0",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c208.1",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "memory.fp32.def3": {
+      "definition_id": "memory.fp32.def3",
+      "logical_id": "memory.fp32",
+      "storage": "UB",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": null,
+      "storage_object_id": "ub",
+      "source_location": null
+    },
+    "v1.def4": {
+      "definition_id": "v1.def4",
+      "logical_id": "v1",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c210.3",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v2.def5": {
+      "definition_id": "v2.def5",
+      "logical_id": "v2",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c214.4",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v3.def6": {
+      "definition_id": "v3.def6",
+      "logical_id": "v3",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c218.5",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.bf800000.def7": {
+      "definition_id": "constant.fp32.bf800000.def7",
+      "logical_id": "constant.fp32.bf800000",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": null,
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v4.def8": {
+      "definition_id": "v4.def8",
+      "logical_id": "v4",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c21c.6",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v4.def9": {
+      "definition_id": "v4.def9",
+      "logical_id": "v4",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c220.7",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.3f800000.def10": {
+      "definition_id": "constant.fp32.3f800000.def10",
+      "logical_id": "constant.fp32.3f800000",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": null,
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v4.def11": {
+      "definition_id": "v4.def11",
+      "logical_id": "v4",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c224.8",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v4.def12": {
+      "definition_id": "v4.def12",
+      "logical_id": "v4",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c228.9",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v5.def13": {
+      "definition_id": "v5.def13",
+      "logical_id": "v5",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c22c.10",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v5.def14": {
+      "definition_id": "v5.def14",
+      "logical_id": "v5",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c230.11",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v5.def15": {
+      "definition_id": "v5.def15",
+      "logical_id": "v5",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c234.12",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v5.def16": {
+      "definition_id": "v5.def16",
+      "logical_id": "v5",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c238.13",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v6.def17": {
+      "definition_id": "v6.def17",
+      "logical_id": "v6",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c23c.14",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v5.def18": {
+      "definition_id": "v5.def18",
+      "logical_id": "v5",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c240.15",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v2.def19": {
+      "definition_id": "v2.def19",
+      "logical_id": "v2",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c244.16",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v3.def20": {
+      "definition_id": "v3.def20",
+      "logical_id": "v3",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c248.17",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v1.def21": {
+      "definition_id": "v1.def21",
+      "logical_id": "v1",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c24c.18",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "memory.fp32.def22": {
+      "definition_id": "memory.fp32.def22",
+      "logical_id": "memory.fp32",
+      "storage": "UB",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c250.19",
+      "storage_object_id": "ub",
+      "source_location": null
+    },
+    "memory.fp32.def23": {
+      "definition_id": "memory.fp32.def23",
+      "logical_id": "memory.fp32",
+      "storage": "UB",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c254.20",
+      "storage_object_id": "ub",
+      "source_location": null
+    },
+    "memory.fp32.def24": {
+      "definition_id": "memory.fp32.def24",
+      "logical_id": "memory.fp32",
+      "storage": "UB",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c20c.2",
+      "storage_object_id": "ub",
+      "source_location": null
+    },
+    "v1.def25": {
+      "definition_id": "v1.def25",
+      "logical_id": "v1",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c20c.2",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v2.def26": {
+      "definition_id": "v2.def26",
+      "logical_id": "v2",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c20c.2",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v3.def27": {
+      "definition_id": "v3.def27",
+      "logical_id": "v3",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c20c.2",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.bf800000.def28": {
+      "definition_id": "constant.fp32.bf800000.def28",
+      "logical_id": "constant.fp32.bf800000",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c20c.2",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v4.def29": {
+      "definition_id": "v4.def29",
+      "logical_id": "v4",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c20c.2",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.3f800000.def30": {
+      "definition_id": "constant.fp32.3f800000.def30",
+      "logical_id": "constant.fp32.3f800000",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c20c.2",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v5.def31": {
+      "definition_id": "v5.def31",
+      "logical_id": "v5",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c20c.2",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v6.def32": {
+      "definition_id": "v6.def32",
+      "logical_id": "v6",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "swiglu_grad.vf0.pc13b4c20c.2",
+      "storage_object_id": null,
+      "source_location": null
+    }
+  },
+  "storage_objects": {
+    "ub": {
+      "object_id": "ub",
+      "storage": "UB",
+      "shape": [
+        262144
+      ],
+      "source_location": null
+    }
+  },
+  "params": {
+    "max_cycles": 100000
+  },
+  "uarch": {
+    "canonical_dynamic_instruction_limit": 20000
+  },
+  "source": {
+    "adapter": "compiled_cce_replay",
+    "case": "swiglu_grad",
+    "vf_index": 0,
+    "scalar_timing_modeled": false
+  }
+}

@@ -25,6 +25,8 @@ class InstructionProfile:
     execution_resource: str = ""
     self_ii: int | None = None
     writeback_banks: frozenset[str] = frozenset()
+    # Additional (resource, start offset, duration) reservations, not EXQ queues.
+    stages: tuple[tuple[str, int, int], ...] = ()
 
     @property
     def queue_name(self) -> str:

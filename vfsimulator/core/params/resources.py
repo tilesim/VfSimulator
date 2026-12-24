@@ -17,7 +17,11 @@ def forwarding_interval(rules, producer_group, consumer_group, latency):
     if not producer_group or not consumer_group:
         return None
     policy = rules['forwarding']
-    offset = policy['pair_offsets'].get(producer_group, {}).get(consumer_group, policy['default_offset'])
+    delays = policy.get('fu_delays', {})
+    adjustment = max(delays.get(producer_group, {}).get('out', 0),
+                     delays.get(consumer_group, {}).get('in', 0))
+    offset = policy['pair_offsets'].get(producer_group, {}).get(
+        consumer_group, policy['default_offset'] - adjustment)
     return max(policy['minimum'], latency-offset)
 
 
@@ -25,6 +29,28 @@ def compute_store_forwarding(rules, producer, consumer):
     if producer.op_class == 'COMPUTE' and consumer.op_class == 'STORE':
         return max(0, producer.latency - rules['forwarding']['compute_store_offset'])
     return None
+
+
+def resource_stages(params, self_ii):
+    stages = [(name, spec['offset'], spec['duration'])
+              for name, spec in params.get('resource_stages', {}).items()]
+    for i, offset in enumerate(params.get('pipeline_offsets', ())):
+        stages.append((f"{params['execution_resource']}:{i}", offset, self_ii))
+    return tuple(stages)
+
+
+def stage_interval(previous, current, gap):
+    """Ordered access: producer exit minus consumer entry for each shared stage."""
+    for name, offset, duration in previous.stages:
+        if name == current.execution_resource:
+            gap = max(gap, offset + duration)
+        for target, start, _ in current.stages:
+            if target == name:
+                gap = max(gap, offset + duration - start)
+    for name, start, _ in current.stages:
+        if name == previous.execution_resource and previous.self_ii is not None:
+            gap = max(gap, previous.self_ii - start)
+    return gap
 
 
 def issue_interval(rules, previous, current):
@@ -35,6 +61,7 @@ def issue_interval(rules, previous, current):
            else policy['different_resource_interval'])
     if gap is None:
         return None
+    gap = stage_interval(previous, current, gap)
     if (previous.writeback_banks & current.writeback_banks and
             previous.latency == gap + current.latency):
         gap += policy['writeback_collision_penalty']
@@ -54,6 +81,13 @@ def validate_resources(rules, overrides, isa):
     for key in ('minimum', 'default_offset', 'compute_store_offset', 'fallback_offset', 'load_store_interval'):
         if type(forwarding.get(key)) is not int or forwarding[key] < 0:
             raise ValueError(f'execution_resources.forwarding.{key} must be a nonnegative integer')
+    delays = forwarding.get('fu_delays', {})
+    if not isinstance(delays, dict):
+        raise ValueError('fu_delays must be an object')
+    for name, spec in delays.items():
+        if (name not in groups or not isinstance(spec, dict) or set(spec) != {'in', 'out'}
+                or any(type(v) is not int or v < 0 for v in spec.values())):
+            raise ValueError(f'Invalid forwarding delays: {name}')
     offsets = forwarding.get('pair_offsets')
     if not isinstance(offsets, dict):
         raise ValueError('execution_resources.forwarding.pair_offsets must be an object')
@@ -81,6 +115,18 @@ def validate_resources(rules, overrides, isa):
                 raise ValueError(f'ISA {op}.{form}.execution_resource must be a string')
             if resource and (resource not in groups or effective.get('op_class', '') != 'COMPUTE'):
                 raise ValueError(f'Unknown or non-compute execution resource for {op}.{form}: {resource}')
+            stages = effective.get('resource_stages', {})
+            pipeline = effective.get('pipeline_offsets', [])
+            if (not isinstance(stages, dict) or not isinstance(pipeline, list)
+                    or ((stages or pipeline) and not resource)
+                    or any(type(v) is not int or v < 0 for v in pipeline)):
+                raise ValueError(f'Invalid resource stages: {op}.{form}')
+            for name, spec in stages.items():
+                if (name not in groups or name == resource or not isinstance(spec, dict)
+                        or set(spec) != {'offset', 'duration'}
+                        or any(type(v) is not int for v in spec.values())
+                        or spec['offset'] < 0 or spec['duration'] < 1):
+                    raise ValueError(f'Invalid resource stage: {op}.{form}.{name}')
             forms[f'{op}.{form}'] = effective
     if not overrides:
         overrides.update(schema_version=1, ii={}, forwarding={})

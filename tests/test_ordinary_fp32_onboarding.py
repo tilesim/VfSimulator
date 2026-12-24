@@ -56,7 +56,8 @@ class OrdinaryFp32OnboardingTest(unittest.TestCase):
         for op in OPS:
             db.get_forwarding_cycles(op, 'VADD', 'fp32')
         warnings = db.get_warnings()
-        self.assertEqual(sum(w['kind']=='missing_ii_pair' for w in warnings), 1)
+        # Both directions now depend on producer self-II rather than a pair override.
+        self.assertEqual(sum(w['kind']=='missing_ii_pair' for w in warnings), 2)
         self.assertEqual(sum(w['kind']=='missing_forwarding_pair' for w in warnings), 0)
 
     def test_catalog_matches_configured_semantics(self):
