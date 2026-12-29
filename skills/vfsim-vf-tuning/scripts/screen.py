@@ -34,10 +34,37 @@ def score(a, path, trace=None):
     return cycles, count, result.stderr.strip()
 
 
+def batch_scores(a, paths):
+    # A single process reuses VFSim timing tables. Recheck winners via normal export.
+    scores = {}
+    for start in range(0, len(paths), 128):
+        group = paths[start:start+128]
+        if any('\n' in str(path) or '\r' in str(path) for path in group):
+            continue
+        data = ''.join(str(path)+'\n' for path in group)
+        result = subprocess.run([str(a.batch), str(a.sim), a.kernel or ''], input=data,
+                                capture_output=True, text=True, timeout=a.batch_timeout, check=True)
+        lines = result.stdout.splitlines()
+        if len(lines) != len(group):
+            raise ValueError('Unexpected number of batch scores')
+        for path, line in zip(group, lines):
+            if line == 'retry':
+                continue
+            cycles, count = map(int, line.split())
+            if min(cycles, count) > 0:
+                scores[path] = (cycles, count, '')
+        print(f'batch={start+len(group)}/{len(paths)}', flush=True)
+    return scores
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     for key in ('runner', 'baseline', 'candidates', 'out'):
         p.add_argument('--'+key, type=Path, required=True)
+    p.add_argument('--gate', type=Path, help='passed baseline.json from tune.py')
+    p.add_argument('--batch', type=Path, help='optional compiled batch.cpp')
+    p.add_argument('--sim', type=Path, help='VFSim root for the batch executable')
+    p.add_argument('--batch-timeout', type=int, default=600, help='seconds per 128 inputs')
     p.add_argument('--kernel', help='common VF name for all CCE files')
     p.add_argument('--top', type=int, default=10)
     p.add_argument('--timeout', type=int, default=120, help='seconds per run')
@@ -45,10 +72,18 @@ def main():
     a = p.parse_args()
     for key in ('runner', 'baseline', 'candidates', 'out'):
         setattr(a, key, getattr(a, key).resolve())
+    if bool(a.batch) != bool(a.sim) or (a.batch and a.full):
+        p.error('Supply --batch and --sim together, without --full')
+    gate = json.loads(a.gate.read_text()) if a.gate else None
+    if a.gate and not gate:
+        p.error('Empty baseline gate')
+    if gate is not None and (not gate['passed'] or gate['source_sha'] != digest(a.baseline)
+                             or gate['runner_sha'] != digest(a.runner) or gate['kernel'] != a.kernel):
+        p.error('Baseline gate failed or source/runner/kernel changed')
     ext = a.baseline.suffix
     if not a.baseline.is_file() or ext not in ('.cce', '.json') or (a.kernel and ext != '.cce'):
         p.error('Need a .cce or canonical .json baseline. --kernel requires .cce.')
-    if not a.runner.is_file() or min(a.top, a.timeout) < 1:
+    if not a.runner.is_file() or min(a.top, a.timeout, a.batch_timeout) < 1:
         p.error('Check runner path, top and timeout.')
     paths = sorted(f.resolve() for f in a.candidates.glob('*'+ext)
                    if f.is_file() and f.resolve() != a.baseline)
@@ -61,8 +96,15 @@ def main():
     a.out.mkdir(parents=True)
     (a.out/'run.json').write_text(json.dumps(dict(vars(a), runner_sha256=digest(a.runner)),
                                             default=str, indent=2), encoding='utf-8')
-    rows, seen = [], {}
+    rows, seen, cache, hashes = [], {}, {}, {}
     for i, path in enumerate([a.baseline, *paths]):
+        if i == 1 and a.batch:
+            hashes = {path: digest(path) for path in paths}
+            unique = {}
+            for candidate, sha in hashes.items():
+                if sha not in seen:
+                    unique.setdefault(sha, candidate)
+            cache = batch_scores(a, list(unique.values()))
         trace = a.out/f'trace-{i:05d}'
         row = dict(source=str(path), sha256=digest(path), status='pending', vfEndCycle='',
                    linearInstCount='', predicted_drop_pct='', rank='', diagnostics='unchecked',
@@ -74,7 +116,16 @@ def main():
         seen[row['sha256']] = str(path)
         try:
             export = a.full or i == 0
-            cycles, count, note = score(a, path, trace if export else None)
+            if path in cache and row['sha256'] != hashes[path]:
+                raise ValueError('Source changed while scoring')
+            if export or path not in cache:
+                cycles, count, note = score(a, path, trace if export else None)
+            else:
+                cycles, count, note = cache[path]
+            if i == 0 and gate and cycles != gate['predicted']:
+                raise ValueError('Baseline changed since calibration')
+            if i == 0 and a.batch and batch_scores(a, [path]).get(path, ())[:2] != (cycles, count):
+                raise ValueError('Batch and runner baseline disagree')
             if i == 0 and not a.full and score(a, path)[:2] != (cycles, count):
                 raise ValueError('Baseline scores differ between stream and trace. Retry with --full.')
             row.update(status='scored', vfEndCycle=cycles, linearInstCount=count, note=note)

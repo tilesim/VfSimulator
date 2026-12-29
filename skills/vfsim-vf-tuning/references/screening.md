@@ -1,37 +1,38 @@
 # VFSim 输入、筛选与诊断
 
-## 选择入口
+## 构建和单例预测
 
-优先查用户指定的 VFSim 工作树，A5 参考分支为 `wch/vfsim-cpp-only`。核实本地 commit 与实际 runner。若用户要求远端最新版，在权限允许时核对远端提交后用隔离工作树构建。为不同版本分开构建目录，C++ runner 会读取构建时指向的源码树配置。
-
-下文的 `SKILL` 指本技能目录，`SIM` 指纯 C++ 工作树，`RUN` 指新的实验目录，均用绝对路径。已有可用 runner 时省略构建。
+使用与目标芯片匹配的 C++ VFSim。混合仓 wch/VfSimulator-refactor 从 native/ 构建，纯 C++ 仓 wch/vfsim-cpp-only 从根目录构建。[独立示例](walkthrough.md) 的命令支持两种布局。SIM 指仓库根，BIN 指构建出的 vfsim_native_json_runner。使用绝对路径，runner 默认从构建时的源码树读配置。不要在候选之间改配置或开启理论极限模式。
 
 ```bash
 git -C "$SIM" rev-parse HEAD
-cmake -S "$SIM" -B "$RUN/build" -DCMAKE_BUILD_TYPE=Release
-cmake --build "$RUN/build" --target vfsim_native_json_runner -j 2
-BIN="$RUN/build/vfsim_native_json_runner"
-"$BIN" --help
-"$BIN" --cce "$SIM/VFtest/cce/pset_vadd_single.cce" --out-dir "$RUN/smoke"
+sha256sum "$SIM"/configs/*.json > "$RUN/configs.sha256"
+"$BIN" --cce "$BASE" --out-dir "$RUN/trace"
+python3 "$SKILL/scripts/diagnose.py" "$RUN/trace"
+VFSIM_SCORING_STREAM=1 "$BIN" --cce "$BASE"
 ```
 
-记录配置哈希、版本、原始输入及循环实参。切换到混合仓时先看实际 CMake 入口和 CLI 帮助。Python 分支仅在用户接受时使用，运行 `python3 main.py --help` 检查参数。禁用理论极限模式做正式排序。
+使用 vfEndCycle 作为包含收尾的预测周期。cyclesExecuted 是引擎执行计数。linearInstCount 不能当成动态指令数。流式模式不传 --out-dir，显式导出走完整路径。若 scoringMode 回退到 eager，记录原因并比较两种路径的结果。使用 trace.json 查看时间线时按 cycle 解释横轴，导出中的 μs 是可视化映射。
+
+## 仓库资料索引
+
+| 问题 | 相对 SIM 的阅读路径 |
+|---|---|
+| 构建、命令行与 API | README.md、混合仓 native/README.md、docs/input_api.md、VFtest/cce/README.md |
+| 指令、资源争用与转发 | docs/instruction_timing.md、docs/execution_resources.md、docs/a5_instruction_coverage.md |
+| 派发、循环与寄存器 | docs/execution_model.md、docs/register_model.md、docs/loop_invariants.md |
+| 搬运和同步 | docs/lsu_model.md、docs/membar_timing_model.md |
+| 精度、日志与回归 | docs/validation.md、docs/configuration.md、docs/README.md |
+
+不同版本可能没有个别文档。以该版本 CLI 的 --help、configs/、api/cce、core/uarch 和回归用例为准。混合仓 C++ 源码路径加 native/ 前缀。
 
 ## 生成可比较的输入
 
 - VFSim 原生入口接受含 `__VEC_SCOPE__` 的 CCE，或 Canonical JSON。多函数文件核对 `--cce-kernel` 指定的符号。把动态上下界按实际 case 实例化，保留正确循环层次和尾长。
 - TileLang 生成的 `__simd_vf__`、`simd_inst::`、宏和手写内联汇编可能无法直接解析。先保存真实源码。需要代理时只改输入表达，按真实指令保留数据类型、转换、舍入、谓词、UB 别名与字节偏移、post-update、屏障、展开和真实依赖。核对每次调用的指令直方图和循环次数。精确除法展开、量化打包、跨轮状态无法表达时注明缺失。代理只用于预测。
-- 将一批可比较的文件放在 `$RUN/variants` 的第一层，文件名作为 ID。每个 ID 保留生成参数、原始实现和代理的对应表。一个目录只测同一输入和相同有效工作量。例如比较 4 行与 8 行版本时，先把两次 4 行与一次 8 行归到同一工作量。不同调用数分别仿真，再用完整调用序列实测。不要把两个单 VF 预测值的和当成序列端到端时间。
+- 将一批可比较的文件放在 `$RUN/search/variants` 的第一层，文件名作为 ID。每个 ID 保留生成参数、原始实现和代理的对应表。一个目录只测同一输入和相同有效工作量。例如比较 4 行与 8 行版本时，先把两次 4 行与一次 8 行归到同一工作量。不同调用数分别仿真，再用完整调用序列实测。不要把两个单 VF 预测值的和当成序列端到端时间。
 
-```bash
-python3 "$SKILL/scripts/screen.py" --runner "$BIN" \
-  --baseline "$RUN/base.cce" --candidates "$RUN/variants" \
-  --top 10 --out "$RUN/round01"
-```
-
-- 基线是 `.json` 时自动选择 `--trace`。所有 CCE 共享同一 VF 名时可加 `--kernel NAME`。每轮新建输出目录，脚本拒绝覆盖。脚本按文件内容去重，无法判定数学等价、寄存器溢出或机器码是否相同。
-- 启用 `VFSIM_SCORING_STREAM=1` 时不传输出参数。对基线和入围项用显式 `--out-dir` 重跑，检查 `vfEndCycle` 和 `linearInstCount`。旧 runner 不支持流式评分或需逐项检查告警时用 `--full`。大规模搜索注意 trace 磁盘用量。
-- `scores.csv` 保留所有记录，`shortlist.csv` 首行为基线，后面按包含 drain 的 `vfEndCycle` 升序。正的 `predicted_drop_pct` 表示预测耗时降低。进入前十仍可能比基线慢。检查 failed、review、unchecked 以及基线诊断。参数回退有机会扭曲名次，不能拿缺失记录当零周期。trace 路径相对于当轮目录。
+[筛选命令和结果格式](search.md) 说明了如何批量评分、对照验证和补位。单独使用 screen.py 时还可切换到 Canonical JSON，内置 CAModel 复测只读 CCE。
 
 ## 根据证据选下一步
 
@@ -45,24 +46,4 @@ python3 "$SKILL/scripts/screen.py" --runner "$BIN" \
 
 以当前版本存在的文件为准。部分 .json 文件按行存一条 JSON。用动态指令实例和循环轮次对齐 trace。区分逻辑值、定义版本、架构寄存器和物理寄存器，源码变量数或模拟器 definition_id 数不能证明无 spill。
 
-## 最小可跑的筛选示例
-
-从上述 C++ 工作树取向量加法样例，交换互相独立的两次加载以演示完整评分流程。用新目录运行。这个例子只检验工具链，两版预测相同也合理。
-
-```bash
-mkdir -p "$RUN/add/variants"
-cp "$SIM/VFtest/cce/pset_vadd_single.cce" "$RUN/add/base.cce"
-python3 - "$RUN/add" <<'PY'
-from pathlib import Path
-import sys
-folder = Path(sys.argv[1])
-lines = (folder / "base.cce").read_text().splitlines(keepends=True)
-i, j = [k for k, line in enumerate(lines) if line.lstrip().startswith("vlds(")]
-assert j == i + 1 and "va, a," in lines[i] and "vb, b," in lines[j]
-lines[i], lines[j] = lines[j], lines[i]
-(folder / "variants/reversed.cce").write_text("".join(lines))
-PY
-python3 "$SKILL/scripts/screen.py" --runner "$BIN" \
-  --baseline "$RUN/add/base.cce" --candidates "$RUN/add/variants" \
-  --out "$RUN/add/score"
-```
+[diagnose.py](../scripts/diagnose.py) 读取 start_by_cycle 和 IDU 的两个逐行 JSON 文件。issue_span 是首个到最后一个启动周期的闭区间长度。active_cycles 按端口或访存类别去重，no_start_cycles 只统计所有单元都无新启动的周期。blocked_cycles 对每类原因独立按周期去重，可能与有效执行或其他原因重叠，不能相加当成可节省周期。每项瓶颈都用单因素对照验证。
