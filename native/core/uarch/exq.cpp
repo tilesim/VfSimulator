@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: CANN-1.0
 
 #include "native/core/uarch/exq.h"
+#include "native/core/params/resources.h"
 #include <algorithm>
 namespace vfsim {
 namespace {
@@ -56,6 +57,8 @@ int64_t EXQ::predictIssueCycle(int port, const Uop &u, int64_t recv) const {
       const auto &overrides = db_.issueOverrides(pending->op, pending->form);
       if (const auto found = overrides.find(target); found != overrides.end())
         predicted = std::max(predicted, pending->exqPredIssue + found->second);
+      else if (const auto gap = stageInterval(*pending->profile, *u.profile); gap > 0)
+        predicted = std::max(predicted, pending->exqPredIssue + gap);
     }
   if (cfg_.predictExqIssueWithCrossFu)
     predicted = std::max(predicted, exu_.nextIssueCycle(u, port));

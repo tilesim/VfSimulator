@@ -652,9 +652,9 @@ validateCanonicalVfInfo(const CanonicalVfInfo &vfInfo) {
                   "Loop exit must be produced by loop node", carriedPath);
           producedDefinitions[loop.loopId].push_back(carried.exitValueId);
         }
-        inductionVariables.insert(variableId);
-        validateNodes(loop.body, nodePath + ".body",
-                      std::move(inductionVariables));
+        auto bodyVariables = inductionVariables;
+        bodyVariables.insert(variableId);
+        validateNodes(loop.body, nodePath + ".body", std::move(bodyVariables));
         continue;
       }
 

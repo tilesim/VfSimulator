@@ -1,0 +1,2413 @@
+{
+  "schema_version": 2,
+  "context": [
+    {
+      "kind": "instruction",
+      "instruction_id": "gelu_poly.vf0.pc13b40204.0",
+      "opcode": "PSET_B32",
+      "instruction_class": "compute",
+      "form": "b32",
+      "inputs": [],
+      "outputs": [
+        {
+          "value_id": "p1.def0",
+          "role": "destination",
+          "dtype": null,
+          "memory_access": null
+        }
+      ],
+      "attributes": {
+        "rv_opcode": "RV_PSET",
+        "rv_pc": "0x13b40204",
+        "rv_detail": "Dtype: B32  Pd[1], #pattern=0, ",
+        "replay_dynamic_id": 106,
+        "rv_dtype": "B32",
+        "pattern": "PAT_ALL"
+      },
+      "source_location": {
+        "source": "CAModel decoded instruction",
+        "line": null,
+        "column": null,
+        "path": "gelu_poly_i96_u1.cce"
+      }
+    },
+    {
+      "kind": "loop",
+      "loop_id": "gelu_poly.vf0.pc13b40208.1",
+      "induction": {
+        "variable_id": "iter_13b40208",
+        "start": 0,
+        "step": 1
+      },
+      "count": 96,
+      "unroll": 1,
+      "carried_values": [
+        {
+          "logical_id": "memory.fp32",
+          "entry_value_id": "memory.fp32.def1",
+          "back_edge_value_id": "memory.fp32.def47",
+          "exit_value_id": "memory.fp32.def48"
+        },
+        {
+          "logical_id": "v0",
+          "entry_value_id": null,
+          "back_edge_value_id": "v0.def46",
+          "exit_value_id": "v0.def49"
+        },
+        {
+          "logical_id": "constant.fp32.3f000000",
+          "entry_value_id": "constant.fp32.3f000000.def3",
+          "back_edge_value_id": "constant.fp32.3f000000.def3",
+          "exit_value_id": "constant.fp32.3f000000.def50"
+        },
+        {
+          "logical_id": "v1",
+          "entry_value_id": null,
+          "back_edge_value_id": "v1.def4",
+          "exit_value_id": "v1.def51"
+        },
+        {
+          "logical_id": "constant.fp32.3f350481",
+          "entry_value_id": "constant.fp32.3f350481.def5",
+          "back_edge_value_id": "constant.fp32.3f350481.def5",
+          "exit_value_id": "constant.fp32.3f350481.def52"
+        },
+        {
+          "logical_id": "constant.fp32.407ae148",
+          "entry_value_id": "constant.fp32.407ae148.def7",
+          "back_edge_value_id": "constant.fp32.407ae148.def7",
+          "exit_value_id": "constant.fp32.407ae148.def53"
+        },
+        {
+          "logical_id": "constant.fp32.c07ae148",
+          "entry_value_id": "constant.fp32.c07ae148.def9",
+          "back_edge_value_id": "constant.fp32.c07ae148.def9",
+          "exit_value_id": "constant.fp32.c07ae148.def54"
+        },
+        {
+          "logical_id": "v2",
+          "entry_value_id": null,
+          "back_edge_value_id": "v2.def42",
+          "exit_value_id": "v2.def55"
+        },
+        {
+          "logical_id": "constant.fp32.3f08ce70",
+          "entry_value_id": "constant.fp32.3f08ce70.def12",
+          "back_edge_value_id": "constant.fp32.3f08ce70.def12",
+          "exit_value_id": "constant.fp32.3f08ce70.def56"
+        },
+        {
+          "logical_id": "v3",
+          "entry_value_id": null,
+          "back_edge_value_id": "v3.def39",
+          "exit_value_id": "v3.def57"
+        },
+        {
+          "logical_id": "constant.fp32.40f1a787",
+          "entry_value_id": "constant.fp32.40f1a787.def14",
+          "back_edge_value_id": "constant.fp32.40f1a787.def14",
+          "exit_value_id": "constant.fp32.40f1a787.def58"
+        },
+        {
+          "logical_id": "constant.fp32.42cb4195",
+          "entry_value_id": "constant.fp32.42cb4195.def17",
+          "back_edge_value_id": "constant.fp32.42cb4195.def17",
+          "exit_value_id": "constant.fp32.42cb4195.def59"
+        },
+        {
+          "logical_id": "constant.fp32.44ae39a6",
+          "entry_value_id": "constant.fp32.44ae39a6.def20",
+          "back_edge_value_id": "constant.fp32.44ae39a6.def20",
+          "exit_value_id": "constant.fp32.44ae39a6.def60"
+        },
+        {
+          "logical_id": "constant.fp32.459e3e55",
+          "entry_value_id": "constant.fp32.459e3e55.def23",
+          "back_edge_value_id": "constant.fp32.459e3e55.def23",
+          "exit_value_id": "constant.fp32.459e3e55.def61"
+        },
+        {
+          "logical_id": "constant.fp32.46e78ec5",
+          "entry_value_id": "constant.fp32.46e78ec5.def26",
+          "back_edge_value_id": "constant.fp32.46e78ec5.def26",
+          "exit_value_id": "constant.fp32.46e78ec5.def62"
+        },
+        {
+          "logical_id": "constant.fp32.41f9b3ef",
+          "entry_value_id": "constant.fp32.41f9b3ef.def29",
+          "back_edge_value_id": "constant.fp32.41f9b3ef.def29",
+          "exit_value_id": "constant.fp32.41f9b3ef.def63"
+        },
+        {
+          "logical_id": "constant.fp32.439a48ea",
+          "entry_value_id": "constant.fp32.439a48ea.def32",
+          "back_edge_value_id": "constant.fp32.439a48ea.def32",
+          "exit_value_id": "constant.fp32.439a48ea.def64"
+        },
+        {
+          "logical_id": "constant.fp32.453cf1ff",
+          "entry_value_id": "constant.fp32.453cf1ff.def35",
+          "back_edge_value_id": "constant.fp32.453cf1ff.def35",
+          "exit_value_id": "constant.fp32.453cf1ff.def65"
+        },
+        {
+          "logical_id": "constant.fp32.465e8d77",
+          "entry_value_id": "constant.fp32.465e8d77.def38",
+          "back_edge_value_id": "constant.fp32.465e8d77.def38",
+          "exit_value_id": "constant.fp32.465e8d77.def66"
+        },
+        {
+          "logical_id": "constant.fp32.46cd3673",
+          "entry_value_id": "constant.fp32.46cd3673.def41",
+          "back_edge_value_id": "constant.fp32.46cd3673.def41",
+          "exit_value_id": "constant.fp32.46cd3673.def67"
+        },
+        {
+          "logical_id": "constant.fp32.3f800000",
+          "entry_value_id": "constant.fp32.3f800000.def44",
+          "back_edge_value_id": "constant.fp32.3f800000.def44",
+          "exit_value_id": "constant.fp32.3f800000.def68"
+        }
+      ],
+      "body": [
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b4020c.2",
+          "opcode": "VLDS",
+          "instruction_class": "load",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "memory.fp32.def1",
+              "role": "memory",
+              "dtype": null,
+              "memory_access": {
+                "base_object_id": "ub",
+                "offset": {
+                  "constant": 0,
+                  "terms": [
+                    {
+                      "variable_id": "iter_13b40208",
+                      "coefficient": 64
+                    }
+                  ]
+                },
+                "access_kind": "read",
+                "span": 64,
+                "address_unit_bytes": null,
+                "alias_group": null,
+                "address_state_id": null,
+                "update_mode": "none",
+                "post_update_delta_bytes": null
+              }
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v0.def2",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VLD",
+            "rv_pc": "0x13b4020c",
+            "rv_detail": "Vd[0], Sn[6]=0x0, Sn2[7]=0x0, Am[0]=0x0, dist:NORAML, ",
+            "replay_dynamic_id": 108
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b40210.3",
+          "opcode": "VMULS",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v0.def2",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "constant.fp32.3f000000.def3",
+              "role": "scalar",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v1.def4",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMULS",
+            "rv_pc": "0x13b40210",
+            "rv_detail": "Dtype: F32  Vd[1], Vn[0], Sm[8]=0x0, Sm2[9]=0x3f00, Pg[1], ",
+            "replay_dynamic_id": 109,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b40214.4",
+          "opcode": "VMULS",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v0.def2",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "constant.fp32.3f350481.def5",
+              "role": "scalar",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v0.def6",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMULS",
+            "rv_pc": "0x13b40214",
+            "rv_detail": "Dtype: F32  Vd[0], Vn[0], Sm[10]=0x481, Sm2[11]=0x3f35, Pg[1], ",
+            "replay_dynamic_id": 110,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b40218.5",
+          "opcode": "VMINS",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v0.def6",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "constant.fp32.407ae148.def7",
+              "role": "scalar",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v0.def8",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMINS",
+            "rv_pc": "0x13b40218",
+            "rv_detail": "Dtype: F32  Vd[0], Vn[0], Sm[12]=0xe148, Sm2[13]=0x407a, Pg[1], ",
+            "replay_dynamic_id": 111,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b4021c.6",
+          "opcode": "VMAXS",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v0.def8",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "constant.fp32.c07ae148.def9",
+              "role": "scalar",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v0.def10",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMAXS",
+            "rv_pc": "0x13b4021c",
+            "rv_detail": "Dtype: F32  Vd[0], Vn[0], Sm[14]=0xe148, Sm2[15]=0xc07a, Pg[1], ",
+            "replay_dynamic_id": 112,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b40220.7",
+          "opcode": "VMUL",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v0.def10",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v0.def10",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v2.def11",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMUL",
+            "rv_pc": "0x13b40220",
+            "rv_detail": "Dtype: F32  Vd[2], Vn[0], Vm[0], Pg[1], ",
+            "replay_dynamic_id": 113,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b40224.8",
+          "opcode": "VMULS",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v2.def11",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "constant.fp32.3f08ce70.def12",
+              "role": "scalar",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v3.def13",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMULS",
+            "rv_pc": "0x13b40224",
+            "rv_detail": "Dtype: F32  Vd[3], Vn[2], Sm[16]=0xce70, Sm2[17]=0x3f08, Pg[1], ",
+            "replay_dynamic_id": 114,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b40228.9",
+          "opcode": "VADDS",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v3.def13",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "constant.fp32.40f1a787.def14",
+              "role": "scalar",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v3.def15",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VADDS",
+            "rv_pc": "0x13b40228",
+            "rv_detail": "Dtype: F32  Vd[3], Vn[3], Sm[18]=0xa787, Sm2[19]=0x40f1, Pg[1], ",
+            "replay_dynamic_id": 115,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b4022c.10",
+          "opcode": "VMUL",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v3.def15",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v2.def11",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v3.def16",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMUL",
+            "rv_pc": "0x13b4022c",
+            "rv_detail": "Dtype: F32  Vd[3], Vn[3], Vm[2], Pg[1], ",
+            "replay_dynamic_id": 116,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b40230.11",
+          "opcode": "VADDS",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v3.def16",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "constant.fp32.42cb4195.def17",
+              "role": "scalar",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v3.def18",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VADDS",
+            "rv_pc": "0x13b40230",
+            "rv_detail": "Dtype: F32  Vd[3], Vn[3], Sm[20]=0x4195, Sm2[21]=0x42cb, Pg[1], ",
+            "replay_dynamic_id": 117,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b40234.12",
+          "opcode": "VMUL",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v3.def18",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v2.def11",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v3.def19",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMUL",
+            "rv_pc": "0x13b40234",
+            "rv_detail": "Dtype: F32  Vd[3], Vn[3], Vm[2], Pg[1], ",
+            "replay_dynamic_id": 118,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b40238.13",
+          "opcode": "VADDS",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v3.def19",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "constant.fp32.44ae39a6.def20",
+              "role": "scalar",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v3.def21",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VADDS",
+            "rv_pc": "0x13b40238",
+            "rv_detail": "Dtype: F32  Vd[3], Vn[3], Sm[22]=0x39a6, Sm2[23]=0x44ae, Pg[1], ",
+            "replay_dynamic_id": 119,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b4023c.14",
+          "opcode": "VMUL",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v3.def21",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v2.def11",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v3.def22",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMUL",
+            "rv_pc": "0x13b4023c",
+            "rv_detail": "Dtype: F32  Vd[3], Vn[3], Vm[2], Pg[1], ",
+            "replay_dynamic_id": 120,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b40240.15",
+          "opcode": "VADDS",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v3.def22",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "constant.fp32.459e3e55.def23",
+              "role": "scalar",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v3.def24",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VADDS",
+            "rv_pc": "0x13b40240",
+            "rv_detail": "Dtype: F32  Vd[3], Vn[3], Sm[24]=0x3e55, Sm2[25]=0x459e, Pg[1], ",
+            "replay_dynamic_id": 121,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b40244.16",
+          "opcode": "VMUL",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v3.def24",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v2.def11",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v3.def25",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMUL",
+            "rv_pc": "0x13b40244",
+            "rv_detail": "Dtype: F32  Vd[3], Vn[3], Vm[2], Pg[1], ",
+            "replay_dynamic_id": 122,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b40248.17",
+          "opcode": "VADDS",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v3.def25",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "constant.fp32.46e78ec5.def26",
+              "role": "scalar",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v3.def27",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VADDS",
+            "rv_pc": "0x13b40248",
+            "rv_detail": "Dtype: F32  Vd[3], Vn[3], Sm[26]=0x8ec5, Sm2[27]=0x46e7, Pg[1], ",
+            "replay_dynamic_id": 123,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b4024c.18",
+          "opcode": "VMUL",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v3.def27",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v0.def10",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v0.def28",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMUL",
+            "rv_pc": "0x13b4024c",
+            "rv_detail": "Dtype: F32  Vd[0], Vn[3], Vm[0], Pg[1], ",
+            "replay_dynamic_id": 124,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b40250.19",
+          "opcode": "VADDS",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v2.def11",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "constant.fp32.41f9b3ef.def29",
+              "role": "scalar",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v3.def30",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VADDS",
+            "rv_pc": "0x13b40250",
+            "rv_detail": "Dtype: F32  Vd[3], Vn[2], Sm[28]=0xb3ef, Sm2[29]=0x41f9, Pg[1], ",
+            "replay_dynamic_id": 126,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b40254.20",
+          "opcode": "VMUL",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v3.def30",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v2.def11",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v3.def31",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMUL",
+            "rv_pc": "0x13b40254",
+            "rv_detail": "Dtype: F32  Vd[3], Vn[3], Vm[2], Pg[1], ",
+            "replay_dynamic_id": 127,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b40258.21",
+          "opcode": "VADDS",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v3.def31",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "constant.fp32.439a48ea.def32",
+              "role": "scalar",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v3.def33",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VADDS",
+            "rv_pc": "0x13b40258",
+            "rv_detail": "Dtype: F32  Vd[3], Vn[3], Sm[30]=0x48ea, Sm2[31]=0x439a, Pg[1], ",
+            "replay_dynamic_id": 128,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b4025c.22",
+          "opcode": "VMUL",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v3.def33",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v2.def11",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v3.def34",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMUL",
+            "rv_pc": "0x13b4025c",
+            "rv_detail": "Dtype: F32  Vd[3], Vn[3], Vm[2], Pg[1], ",
+            "replay_dynamic_id": 129,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b40260.23",
+          "opcode": "VADDS",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v3.def34",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "constant.fp32.453cf1ff.def35",
+              "role": "scalar",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v3.def36",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VADDS",
+            "rv_pc": "0x13b40260",
+            "rv_detail": "Dtype: F32  Vd[3], Vn[3], Sm[32]=0xf1ff, Sm2[33]=0x453c, Pg[1], ",
+            "replay_dynamic_id": 130,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b40264.24",
+          "opcode": "VMUL",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v3.def36",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v2.def11",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v3.def37",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMUL",
+            "rv_pc": "0x13b40264",
+            "rv_detail": "Dtype: F32  Vd[3], Vn[3], Vm[2], Pg[1], ",
+            "replay_dynamic_id": 132,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b40268.25",
+          "opcode": "VADDS",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v3.def37",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "constant.fp32.465e8d77.def38",
+              "role": "scalar",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v3.def39",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VADDS",
+            "rv_pc": "0x13b40268",
+            "rv_detail": "Dtype: F32  Vd[3], Vn[3], Sm[34]=0x8d77, Sm2[35]=0x465e, Pg[1], ",
+            "replay_dynamic_id": 133,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b4026c.26",
+          "opcode": "VMUL",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v3.def39",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v2.def11",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v2.def40",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMUL",
+            "rv_pc": "0x13b4026c",
+            "rv_detail": "Dtype: F32  Vd[2], Vn[3], Vm[2], Pg[1], ",
+            "replay_dynamic_id": 134,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b40270.27",
+          "opcode": "VADDS",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v2.def40",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "constant.fp32.46cd3673.def41",
+              "role": "scalar",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v2.def42",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VADDS",
+            "rv_pc": "0x13b40270",
+            "rv_detail": "Dtype: F32  Vd[2], Vn[2], Sm[36]=0x3673, Sm2[37]=0x46cd, Pg[1], ",
+            "replay_dynamic_id": 135,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b40274.28",
+          "opcode": "VDIV",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v0.def28",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v2.def42",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v0.def43",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VDIV",
+            "rv_pc": "0x13b40274",
+            "rv_detail": "Dtype: F32  Vd[0], Vn[0], Vm[2], Pg[1], ",
+            "replay_dynamic_id": 136,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b40278.29",
+          "opcode": "VADDS",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v0.def43",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "constant.fp32.3f800000.def44",
+              "role": "scalar",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v0.def45",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VADDS",
+            "rv_pc": "0x13b40278",
+            "rv_detail": "Dtype: F32  Vd[0], Vn[0], Sm[38]=0x0, Sm2[39]=0x3f80, Pg[1], ",
+            "replay_dynamic_id": 138,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b4027c.30",
+          "opcode": "VMUL",
+          "instruction_class": "compute",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v0.def45",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "v1.def4",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "v0.def46",
+              "role": "destination",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VMUL",
+            "rv_pc": "0x13b4027c",
+            "rv_detail": "Dtype: F32  Vd[0], Vn[0], Vm[1], Pg[1], ",
+            "replay_dynamic_id": 139,
+            "rv_dtype": "F32"
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        },
+        {
+          "kind": "instruction",
+          "instruction_id": "gelu_poly.vf0.pc13b40280.31",
+          "opcode": "VSTS",
+          "instruction_class": "store",
+          "form": "fp32",
+          "inputs": [
+            {
+              "value_id": "v0.def46",
+              "role": "source",
+              "dtype": null,
+              "memory_access": null
+            },
+            {
+              "value_id": "p1.def0",
+              "role": "predicate",
+              "dtype": null,
+              "memory_access": null
+            }
+          ],
+          "outputs": [
+            {
+              "value_id": "memory.fp32.def47",
+              "role": "memory",
+              "dtype": null,
+              "memory_access": {
+                "base_object_id": "ub",
+                "offset": {
+                  "constant": 16384,
+                  "terms": [
+                    {
+                      "variable_id": "iter_13b40208",
+                      "coefficient": 64
+                    }
+                  ]
+                },
+                "access_kind": "write",
+                "span": 64,
+                "address_unit_bytes": null,
+                "alias_group": null,
+                "address_state_id": null,
+                "update_mode": "none",
+                "post_update_delta_bytes": null
+              }
+            }
+          ],
+          "attributes": {
+            "rv_opcode": "RV_VST",
+            "rv_pc": "0x13b40280",
+            "rv_detail": "Vd[0], Sn[40]=0x0, Sn2[41]=0x1, Am[0]=0x0, Pg[1], dist:NORM_B32, ",
+            "replay_dynamic_id": 140
+          },
+          "source_location": {
+            "source": "CAModel decoded instruction",
+            "line": null,
+            "column": null,
+            "path": "gelu_poly_i96_u1.cce"
+          }
+        }
+      ],
+      "source_location": null
+    }
+  ],
+  "values": {
+    "p1.def0": {
+      "definition_id": "p1.def0",
+      "logical_id": "p1",
+      "storage": "PredicateRegister",
+      "dtype": "bool",
+      "shape": [],
+      "producer_node_id": "gelu_poly.vf0.pc13b40204.0",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "memory.fp32.def1": {
+      "definition_id": "memory.fp32.def1",
+      "logical_id": "memory.fp32",
+      "storage": "UB",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": null,
+      "storage_object_id": "ub",
+      "source_location": null
+    },
+    "v0.def2": {
+      "definition_id": "v0.def2",
+      "logical_id": "v0",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b4020c.2",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.3f000000.def3": {
+      "definition_id": "constant.fp32.3f000000.def3",
+      "logical_id": "constant.fp32.3f000000",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": null,
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v1.def4": {
+      "definition_id": "v1.def4",
+      "logical_id": "v1",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b40210.3",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.3f350481.def5": {
+      "definition_id": "constant.fp32.3f350481.def5",
+      "logical_id": "constant.fp32.3f350481",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": null,
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v0.def6": {
+      "definition_id": "v0.def6",
+      "logical_id": "v0",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b40214.4",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.407ae148.def7": {
+      "definition_id": "constant.fp32.407ae148.def7",
+      "logical_id": "constant.fp32.407ae148",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": null,
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v0.def8": {
+      "definition_id": "v0.def8",
+      "logical_id": "v0",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b40218.5",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.c07ae148.def9": {
+      "definition_id": "constant.fp32.c07ae148.def9",
+      "logical_id": "constant.fp32.c07ae148",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": null,
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v0.def10": {
+      "definition_id": "v0.def10",
+      "logical_id": "v0",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b4021c.6",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v2.def11": {
+      "definition_id": "v2.def11",
+      "logical_id": "v2",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b40220.7",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.3f08ce70.def12": {
+      "definition_id": "constant.fp32.3f08ce70.def12",
+      "logical_id": "constant.fp32.3f08ce70",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": null,
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v3.def13": {
+      "definition_id": "v3.def13",
+      "logical_id": "v3",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b40224.8",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.40f1a787.def14": {
+      "definition_id": "constant.fp32.40f1a787.def14",
+      "logical_id": "constant.fp32.40f1a787",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": null,
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v3.def15": {
+      "definition_id": "v3.def15",
+      "logical_id": "v3",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b40228.9",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v3.def16": {
+      "definition_id": "v3.def16",
+      "logical_id": "v3",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b4022c.10",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.42cb4195.def17": {
+      "definition_id": "constant.fp32.42cb4195.def17",
+      "logical_id": "constant.fp32.42cb4195",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": null,
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v3.def18": {
+      "definition_id": "v3.def18",
+      "logical_id": "v3",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b40230.11",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v3.def19": {
+      "definition_id": "v3.def19",
+      "logical_id": "v3",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b40234.12",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.44ae39a6.def20": {
+      "definition_id": "constant.fp32.44ae39a6.def20",
+      "logical_id": "constant.fp32.44ae39a6",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": null,
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v3.def21": {
+      "definition_id": "v3.def21",
+      "logical_id": "v3",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b40238.13",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v3.def22": {
+      "definition_id": "v3.def22",
+      "logical_id": "v3",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b4023c.14",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.459e3e55.def23": {
+      "definition_id": "constant.fp32.459e3e55.def23",
+      "logical_id": "constant.fp32.459e3e55",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": null,
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v3.def24": {
+      "definition_id": "v3.def24",
+      "logical_id": "v3",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b40240.15",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v3.def25": {
+      "definition_id": "v3.def25",
+      "logical_id": "v3",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b40244.16",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.46e78ec5.def26": {
+      "definition_id": "constant.fp32.46e78ec5.def26",
+      "logical_id": "constant.fp32.46e78ec5",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": null,
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v3.def27": {
+      "definition_id": "v3.def27",
+      "logical_id": "v3",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b40248.17",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v0.def28": {
+      "definition_id": "v0.def28",
+      "logical_id": "v0",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b4024c.18",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.41f9b3ef.def29": {
+      "definition_id": "constant.fp32.41f9b3ef.def29",
+      "logical_id": "constant.fp32.41f9b3ef",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": null,
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v3.def30": {
+      "definition_id": "v3.def30",
+      "logical_id": "v3",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b40250.19",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v3.def31": {
+      "definition_id": "v3.def31",
+      "logical_id": "v3",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b40254.20",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.439a48ea.def32": {
+      "definition_id": "constant.fp32.439a48ea.def32",
+      "logical_id": "constant.fp32.439a48ea",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": null,
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v3.def33": {
+      "definition_id": "v3.def33",
+      "logical_id": "v3",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b40258.21",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v3.def34": {
+      "definition_id": "v3.def34",
+      "logical_id": "v3",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b4025c.22",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.453cf1ff.def35": {
+      "definition_id": "constant.fp32.453cf1ff.def35",
+      "logical_id": "constant.fp32.453cf1ff",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": null,
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v3.def36": {
+      "definition_id": "v3.def36",
+      "logical_id": "v3",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b40260.23",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v3.def37": {
+      "definition_id": "v3.def37",
+      "logical_id": "v3",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b40264.24",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.465e8d77.def38": {
+      "definition_id": "constant.fp32.465e8d77.def38",
+      "logical_id": "constant.fp32.465e8d77",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": null,
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v3.def39": {
+      "definition_id": "v3.def39",
+      "logical_id": "v3",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b40268.25",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v2.def40": {
+      "definition_id": "v2.def40",
+      "logical_id": "v2",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b4026c.26",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.46cd3673.def41": {
+      "definition_id": "constant.fp32.46cd3673.def41",
+      "logical_id": "constant.fp32.46cd3673",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": null,
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v2.def42": {
+      "definition_id": "v2.def42",
+      "logical_id": "v2",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b40270.27",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v0.def43": {
+      "definition_id": "v0.def43",
+      "logical_id": "v0",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b40274.28",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.3f800000.def44": {
+      "definition_id": "constant.fp32.3f800000.def44",
+      "logical_id": "constant.fp32.3f800000",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": null,
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v0.def45": {
+      "definition_id": "v0.def45",
+      "logical_id": "v0",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b40278.29",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v0.def46": {
+      "definition_id": "v0.def46",
+      "logical_id": "v0",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b4027c.30",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "memory.fp32.def47": {
+      "definition_id": "memory.fp32.def47",
+      "logical_id": "memory.fp32",
+      "storage": "UB",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": "gelu_poly.vf0.pc13b40280.31",
+      "storage_object_id": "ub",
+      "source_location": null
+    },
+    "memory.fp32.def48": {
+      "definition_id": "memory.fp32.def48",
+      "logical_id": "memory.fp32",
+      "storage": "UB",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": "gelu_poly.vf0.pc13b40208.1",
+      "storage_object_id": "ub",
+      "source_location": null
+    },
+    "v0.def49": {
+      "definition_id": "v0.def49",
+      "logical_id": "v0",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b40208.1",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.3f000000.def50": {
+      "definition_id": "constant.fp32.3f000000.def50",
+      "logical_id": "constant.fp32.3f000000",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": "gelu_poly.vf0.pc13b40208.1",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v1.def51": {
+      "definition_id": "v1.def51",
+      "logical_id": "v1",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b40208.1",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.3f350481.def52": {
+      "definition_id": "constant.fp32.3f350481.def52",
+      "logical_id": "constant.fp32.3f350481",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": "gelu_poly.vf0.pc13b40208.1",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.407ae148.def53": {
+      "definition_id": "constant.fp32.407ae148.def53",
+      "logical_id": "constant.fp32.407ae148",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": "gelu_poly.vf0.pc13b40208.1",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.c07ae148.def54": {
+      "definition_id": "constant.fp32.c07ae148.def54",
+      "logical_id": "constant.fp32.c07ae148",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": "gelu_poly.vf0.pc13b40208.1",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v2.def55": {
+      "definition_id": "v2.def55",
+      "logical_id": "v2",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b40208.1",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.3f08ce70.def56": {
+      "definition_id": "constant.fp32.3f08ce70.def56",
+      "logical_id": "constant.fp32.3f08ce70",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": "gelu_poly.vf0.pc13b40208.1",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "v3.def57": {
+      "definition_id": "v3.def57",
+      "logical_id": "v3",
+      "storage": "Register",
+      "dtype": "fp32",
+      "shape": [
+        64
+      ],
+      "producer_node_id": "gelu_poly.vf0.pc13b40208.1",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.40f1a787.def58": {
+      "definition_id": "constant.fp32.40f1a787.def58",
+      "logical_id": "constant.fp32.40f1a787",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": "gelu_poly.vf0.pc13b40208.1",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.42cb4195.def59": {
+      "definition_id": "constant.fp32.42cb4195.def59",
+      "logical_id": "constant.fp32.42cb4195",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": "gelu_poly.vf0.pc13b40208.1",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.44ae39a6.def60": {
+      "definition_id": "constant.fp32.44ae39a6.def60",
+      "logical_id": "constant.fp32.44ae39a6",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": "gelu_poly.vf0.pc13b40208.1",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.459e3e55.def61": {
+      "definition_id": "constant.fp32.459e3e55.def61",
+      "logical_id": "constant.fp32.459e3e55",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": "gelu_poly.vf0.pc13b40208.1",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.46e78ec5.def62": {
+      "definition_id": "constant.fp32.46e78ec5.def62",
+      "logical_id": "constant.fp32.46e78ec5",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": "gelu_poly.vf0.pc13b40208.1",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.41f9b3ef.def63": {
+      "definition_id": "constant.fp32.41f9b3ef.def63",
+      "logical_id": "constant.fp32.41f9b3ef",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": "gelu_poly.vf0.pc13b40208.1",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.439a48ea.def64": {
+      "definition_id": "constant.fp32.439a48ea.def64",
+      "logical_id": "constant.fp32.439a48ea",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": "gelu_poly.vf0.pc13b40208.1",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.453cf1ff.def65": {
+      "definition_id": "constant.fp32.453cf1ff.def65",
+      "logical_id": "constant.fp32.453cf1ff",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": "gelu_poly.vf0.pc13b40208.1",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.465e8d77.def66": {
+      "definition_id": "constant.fp32.465e8d77.def66",
+      "logical_id": "constant.fp32.465e8d77",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": "gelu_poly.vf0.pc13b40208.1",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.46cd3673.def67": {
+      "definition_id": "constant.fp32.46cd3673.def67",
+      "logical_id": "constant.fp32.46cd3673",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": "gelu_poly.vf0.pc13b40208.1",
+      "storage_object_id": null,
+      "source_location": null
+    },
+    "constant.fp32.3f800000.def68": {
+      "definition_id": "constant.fp32.3f800000.def68",
+      "logical_id": "constant.fp32.3f800000",
+      "storage": "Scalar",
+      "dtype": "fp32",
+      "shape": [],
+      "producer_node_id": "gelu_poly.vf0.pc13b40208.1",
+      "storage_object_id": null,
+      "source_location": null
+    }
+  },
+  "storage_objects": {
+    "ub": {
+      "object_id": "ub",
+      "storage": "UB",
+      "shape": [
+        262144
+      ],
+      "source_location": null
+    }
+  },
+  "params": {
+    "max_cycles": 100000
+  },
+  "uarch": {
+    "canonical_dynamic_instruction_limit": 20000
+  },
+  "source": {
+    "adapter": "compiled_cce_replay",
+    "case": "gelu_poly",
+    "vf_index": 0,
+    "scalar_timing_modeled": false
+  }
+}

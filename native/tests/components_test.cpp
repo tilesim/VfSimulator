@@ -257,15 +257,15 @@ void testSubExecutionResources(const ParamDB &db) {
   exceptions.start(compute(0, "VEXP", db), 0, 100, true);
   exceptions.start(compute(1, "VADD", db), 0, 101, true);
   auto divide = compute(2, "VDIV", db);
-  require(exceptions.nextResourceIssueCycle(*divide, 0) == 104 &&
+  require(exceptions.nextResourceIssueCycle(*divide, 0) == 106 &&
               exceptions.nextIssueCycle(*divide, 0) == 106,
-          "Sparse pair exceptions survive intervening independent instructions");
+          "Delayed stages survive intervening independent instructions");
   EXU pendingExu(cfg, db);
   EXQ pendingExceptions(cfg, db, regs, pendingExu);
   pendingExceptions.enqueue(compute(0, "VEXP", db), 0, 100, 100);
   pendingExceptions.enqueue(compute(1, "VADD", db), 0, 101, 101);
   require(pendingExceptions.predictIssueCycle(0, *divide, 102) == 106,
-          "EXQ prediction checks pending exception producers");
+          "EXQ prediction checks pending delayed stages");
   auto bundle = std::make_shared<ParamBundle>(db.bundle());
   bundle->iiOverrides["VEXP.fp32"]["VDIV.fp32"] = 30;
   ParamDB extended(bundle);

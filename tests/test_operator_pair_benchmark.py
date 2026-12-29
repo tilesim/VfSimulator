@@ -81,16 +81,20 @@ class OperatorPairBenchmarkTests(unittest.TestCase):
     def test_recalibrating_an_exception_requires_the_reported_replace_path(self):
         with tempfile.TemporaryDirectory() as directory:
             root = self.parameter_root(directory)
-            measured = dict(isa={}, ii={'VEXP.fp32': {'VDIV.fp32': 4}}, forwarding={})
+            path = root / 'configs/timing_overrides.json'
+            overrides = json.loads(path.read_text())
+            overrides['ii'].setdefault('VEXP.fp32', {})['VDIV.fp32'] = 7
+            path.write_text(json.dumps(overrides))
+            measured = dict(isa={}, ii={'VEXP.fp32': {'VDIV.fp32': 6}}, forwarding={})
             _, conflicts = PARAMETERS.apply_parameters(measured, root, True)
-            self.assertEqual(conflicts[0]['configured'], 6)
+            self.assertEqual(conflicts[0]['configured'], 7)
             overrides = json.loads((root / 'configs/timing_overrides.json').read_text())
-            self.assertEqual(overrides['ii']['VEXP.fp32']['VDIV.fp32'], 6)
+            self.assertEqual(overrides['ii']['VEXP.fp32']['VDIV.fp32'], 7)
             _, conflicts = PARAMETERS.apply_parameters(measured, root, True,
                 replace=('ii.VEXP.fp32->VDIV.fp32',))
             self.assertEqual(conflicts, [])
             overrides = json.loads((root / 'configs/timing_overrides.json').read_text())
-            self.assertNotIn('VDIV.fp32', overrides['ii']['VEXP.fp32'])
+            self.assertNotIn('VDIV.fp32', overrides['ii'].get('VEXP.fp32', {}))
 
     def test_grouped_pair_with_missing_self_ii_is_saved_as_an_exception(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -109,7 +113,8 @@ class OperatorPairBenchmarkTests(unittest.TestCase):
         from core.params.database import ParamDB
         db = ParamDB(base_dir=Path(__file__).resolve().parents[1])
         self.assertEqual(INVENTORY.timing_resolution(db, 'ii', 'VCI.int32', 'VMUL.fp32')[0], 'resource_rule')
-        self.assertEqual(INVENTORY.timing_resolution(db, 'ii', 'VEXP.fp32', 'VDIV.fp32')[0], 'override')
+        self.assertEqual(INVENTORY.timing_resolution(db, 'ii', 'VEXP.fp32', 'VDIV.fp32')[0], 'resource_rule')
+        self.assertEqual(INVENTORY.timing_resolution(db, 'ii', 'VDIV.fp32', 'VEXP.fp32')[0], 'override')
         self.assertEqual(INVENTORY.timing_resolution(db, 'forwarding', 'VADD.fp32', 'VMUL.fp32')[0], 'resource_rule')
         self.assertEqual(INVENTORY.timing_resolution(db, 'forwarding', 'VLDS.fp32', 'VADD.fp32')[0], 'exact')
         self.assertEqual(INVENTORY.timing_resolution(db, 'forwarding', 'VADD.fp32', 'VSTS.fp32')[0], 'compute_store_rule')

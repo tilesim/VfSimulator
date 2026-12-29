@@ -98,9 +98,13 @@ private:
   std::vector<size_t> streamFreeSlots_;
   size_t lastAcquiredStreamSlot_ = 0;
   int32_t streamOperandBlockSize_ = 0;
-  // Mirrors useInstructionStream numericTokens: only the scored route sends
-  // numeric value tokens, so only it can skip the loop scheduling history.
+  // Only numeric streaming may retire closed loop keys during scoring.
   bool streamNumericTokens_ = false;
+  struct MemoryInfo {
+    int64_t bytes = 0;
+    bool special = false;
+  };
+  std::unordered_map<int64_t, MemoryInfo> staticMemory_;
   int32_t streamMaxSlots_ = 0;
   // Single-run latch of a streamed Engine: set when a provider is installed and
   // kept after detaching, so run() can refuse a second run up front.

@@ -5,6 +5,7 @@
 #include "native/core/params/types.h"
 
 namespace vfsim {
+int64_t stageInterval(const InstructionProfile &previous, const InstructionProfile &current);
 std::vector<std::string> instructionBanks(const std::string &op);
 std::optional<int64_t> computeStoreForwarding(const ParamBundle &rules, const InstructionProfile &producer,
                                             const InstructionProfile &consumer);

@@ -10,7 +10,8 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import vector_compute as probe
-from core.params.resources import compute_store_forwarding, forwarding_interval, instruction_banks, issue_interval
+from core.params.resources import (compute_store_forwarding, forwarding_interval,
+                                   instruction_banks, issue_interval, resource_stages)
 
 
 def digest(path):
@@ -250,10 +251,12 @@ def apply_parameters(parameters, root, apply, replace=()):
         node = documents["isa.json"]["instructions"].get(op, {})
         fields = {**documents["isa.json"].get("defaults", {}), **node,
                   **node.get("forms", {}).get(form, {})}
+        self_ii = ii_table.get(key, {}).get(key)
         return SimpleNamespace(execution_resource=fields.get("execution_resource", ""),
             op_class=fields.get("op_class", "COMPUTE"), latency=fields.get("latency", 9),
             writeback_banks=instruction_banks(op),
-            self_ii=ii_table.get(key, {}).get(key))
+            self_ii=self_ii, stages=resource_stages(
+                fields, self_ii or documents["InitiationInterval.json"].get("defaults", 1)))
 
     for section, filename, table in [
         ("ii", "InitiationInterval.json", "InitiationInterval"),

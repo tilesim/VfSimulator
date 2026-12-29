@@ -1,0 +1,15 @@
+{
+  "name": "vf_cost_model_a5_all_inputs",
+  "include": [
+    "cce_inputs.json",
+    "json_inputs.json",
+    "cost_model_regression_cases.json",
+    "canonical_membar_u1.json"
+  ],
+  "defaults": {
+    "abs_tol": 30,
+    "rel_tol": 0.08,
+    "cce_error_abs_worse_tol": 3,
+    "cce_error_rel_worse_tol": 0.01
+  }
+}

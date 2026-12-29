@@ -74,7 +74,7 @@ def missing_instruction(defaults, op, form, dtype, warnings, kind):
     op_class = fallback_op_class(op)
     params = deepcopy(defaults)
     params.update(op=op, form=form, dtype=str(dtype or form), op_class=op_class,
-                  latency=9, pipeline_startup_cost=0, pipeline_drain_cost=0, throughput=1)
+                  latency=9)
     if op_class == "COMPUTE":
         params.update(EXU="ALU", dispatch_exu="EXU01")
     record_warning(warnings, kind, op=op, form=form, used_defaults={

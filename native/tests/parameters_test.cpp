@@ -307,6 +307,21 @@ void testParameterReuse(const std::filesystem::path &root) {
 void testResourceParameters(const std::filesystem::path &root) {
   const auto source = std::filesystem::path(VFSIM_SOURCE_ROOT);
   ParamDB db(source);
+  const auto stages = json::parseFile(source / "docs/data/staged_fu_reference.json");
+  for (bool isIi : {true, false}) {
+    size_t count = 0;
+    for (const auto &[a, row] : stages.asObject().at(isIi ? "ii" : "forwarding").asObject()) {
+      const auto op = a.substr(0, a.find('.')), form = a.substr(a.find('.') + 1);
+      for (const auto &[b, expected] : row.asObject()) {
+        const auto next = b.substr(0, b.find('.')), nextForm = b.substr(b.find('.') + 1);
+        const auto actual = isIi ? db.initiationInterval(op, form, next, nextForm)
+                                 : db.forwardingCycles(op, form, next, nextForm);
+        require(actual == expected.asInt(), ("Staged timing mismatch: " + a + " -> " + b).c_str());
+        ++count;
+      }
+    }
+    require(count == (isIi ? 1870u : 894u), "Incomplete staged timing reference");
+  }
   const auto evidence = json::parseFile(source / "docs/data/sub_exu_timing_migration_20261109.json");
   for (const auto *section : {"original_pair_values", "additional_measured_ii"})
     for (const auto &value : evidence.asObject().at(section).asArray()) {
@@ -385,7 +400,7 @@ void testTimingPolicy(const std::filesystem::path &root) {
   forwarding["fallback_offset"] = int64_t{5};
   forwarding["load_store_interval"] = int64_t{10};
   auto offsets = forwarding.at("pair_offsets").asObject();
-  auto mathOffsets = offsets.at("LNEXP").asObject();
+  json::Value::Object mathOffsets;
   mathOffsets["ADD_DUAL"] = int64_t{5};
   offsets["LNEXP"] = mathOffsets;
   forwarding["pair_offsets"] = offsets;

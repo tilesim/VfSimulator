@@ -25,6 +25,17 @@ class InstructionProfile:
     execution_resource: str = ""
     self_ii: int | None = None
     writeback_banks: frozenset[str] = frozenset()
+    # Additional (resource, start offset, duration) reservations, not EXQ queues.
+    stages: tuple[tuple[str, int, int], ...] = ()
+
+    @property
+    def queue_name(self) -> str:
+        return self.execution_resource or self.fu_type
+
+    @property
+    def resource_key(self) -> str:
+        # Unclassified ops share the ALU/SFU queue, not a single self-II timer.
+        return self.execution_resource or f'op:{self.op}.{self.resolved_form}'
 
 
 @dataclass(frozen=True, slots=True)

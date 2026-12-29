@@ -68,6 +68,8 @@ class Registers:
         self.preg_producer_uop = self.vector_bank.producer_uop
         self.preg_producer_profile = self.vector_bank.producer_profile
         self.preg_pending = self.vector_bank.pending
+        self.source_waiters = {}
+        self.woken_consumers = []
         self.preg_consumer_count = self.vector_bank.consumer_count
         self.preg_release_eligible_cycle = self.vector_bank.release_eligible_cycle
         self.preg_generation = self.vector_bank.generation
@@ -480,3 +482,6 @@ class Registers:
                 self.preg_producer_profile[physical_id] = uop.profile
                 self.preg_producer_uop[physical_id] = uop
                 self.preg_pending.discard(physical_id)
+                waiting = self.source_waiters.pop(physical_id, None)
+                if waiting:
+                    self.woken_consumers.extend(waiting)

@@ -74,6 +74,33 @@ InstructionProfile readInstructionProfile(const JsonValue::Object &object) {
   cfg.dispatchExu = readStringField(object, "dispatch_exu");
   cfg.opClass = readStringField(object, "op_class");
   cfg.executionResource = readStringField(object, "execution_resource");
+  if (const auto *stages = findKey(object, "resource_stages")) {
+    if (!stages->isObject())
+      throw std::runtime_error("resource_stages must be an object");
+    for (const auto &[name, spec] : stages->asObject()) {
+      if (!spec.isObject() || spec.asObject().size() != 2 ||
+          !spec.asObject().at("offset").isInt() || !spec.asObject().at("duration").isInt())
+        throw std::runtime_error("Invalid resource stage: " + name);
+      const auto offset = spec.asObject().at("offset").asInt();
+      const auto duration = spec.asObject().at("duration").asInt();
+      if (name == cfg.executionResource || offset < 0 || duration < 1)
+        throw std::runtime_error("Invalid stage timing: " + name);
+      cfg.stages.push_back({name, offset, duration});
+    }
+  }
+  if (const auto *pipeline = findKey(object, "pipeline_offsets")) {
+    if (!pipeline->isArray())
+      throw std::runtime_error("pipeline_offsets must be an array");
+    size_t index = 0;
+    for (const auto &offset : pipeline->asArray()) {
+      if (!offset.isInt() || offset.asInt() < 0)
+        throw std::runtime_error("Invalid pipeline offset");
+      // Synthetic stages acquire their duration after self-II is loaded.
+      cfg.stages.push_back({cfg.executionResource + ":" + std::to_string(index++), offset.asInt(), 0});
+    }
+  }
+  if (!cfg.stages.empty() && cfg.executionResource.empty())
+    throw std::runtime_error("Stages require an execution resource");
   return cfg;
 }
 
@@ -188,6 +215,21 @@ ParamBundle loadParameters(const std::filesystem::path &baseDir) {
     auto known = [&](const std::string &name) {
       return std::find(bundle.executionResources.begin(), bundle.executionResources.end(), name) != bundle.executionResources.end();
     };
+    if (const auto *delays = findKey(policy, "fu_delays")) {
+      if (!delays->isObject())
+        throw std::runtime_error("fu_delays must be an object");
+      for (const auto &[name, spec] : delays->asObject()) {
+        if (!known(name) || !spec.isObject() || spec.asObject().size() != 2)
+          throw std::runtime_error("Invalid FU delay: " + name);
+        for (auto field : {"in", "out"}) {
+          const auto *v = findKey(spec.asObject(), field);
+          if (!v || !v->isInt() || v->asInt() < 0)
+            throw std::runtime_error("Invalid FU delay: " + name);
+        }
+        bundle.inputDelays[name] = spec.asObject().at("in").asInt();
+        bundle.outputDelays[name] = spec.asObject().at("out").asInt();
+      }
+    }
     for (const auto &[a, row] : offsets.asObject()) {
       if (!known(a) || !row.isObject())
         throw std::runtime_error("Unknown forwarding resource: " + a);
@@ -388,6 +430,13 @@ ParamBundle loadParameters(const std::filesystem::path &baseDir) {
           const auto value = row->second.find(candidate.consumer);
           if (value != row->second.end()) { profile.selfIi = value->second; break; }
         }
+      }
+      for (auto &stage : profile.stages) {
+        if (!stage.duration)
+          stage.duration = profile.selfIi.value_or(bundle.initiationIntervalDefault);
+        else if (std::find(bundle.executionResources.begin(), bundle.executionResources.end(),
+                           stage.name) == bundle.executionResources.end())
+          throw std::runtime_error("Unknown resource stage: " + stage.name);
       }
       profile.writebackBanks = instructionBanks(op);
     }

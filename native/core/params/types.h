@@ -28,6 +28,12 @@ struct StoreModeTiming {
   int64_t setupCycles = 0;
 };
 
+struct ResourceStage {
+  std::string name;
+  int64_t offset;
+  int64_t duration;
+};
+
 struct InstructionProfile {
   int64_t latency = 0;
   std::string lsuResource;
@@ -41,6 +47,7 @@ struct InstructionProfile {
   std::vector<int> allowedExuPorts;
   std::string executionResource;
   std::optional<int64_t> selfIi;
+  std::vector<ResourceStage> stages;
   std::vector<std::string> writebackBanks;
   std::string resolvedForm;
   std::string opcode, form;
@@ -164,6 +171,7 @@ struct ParamBundle {
   std::vector<std::string> executionResources;
   int64_t resourceForwardingMinimum = 0;
   int64_t resourceForwardingDefaultOffset = 0;
+  std::unordered_map<std::string, int64_t> inputDelays, outputDelays;
   int64_t computeStoreForwardingOffset = 0;
   int64_t loadStoreForwardingInterval = 0;
   int64_t crossResourceIssueInterval = 0;

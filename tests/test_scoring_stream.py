@@ -13,7 +13,7 @@ from api.common.schema import CanonicalLoop, InductionVariable
 from api.input_api import InputAPI
 from api.json.serialization import canonical_vf_info_to_dict
 from core.execution.engine import Engine
-from core.execution.prepare import prepare_program
+from core.execution.prepare import prepare_program, CoreLoweringPass
 from core.execution.scoring_stream import (
     prepare_scoring_stream, run_scoring_stream, set_scoring_stream_enabled,
 )
@@ -114,8 +114,11 @@ class ScoringStreamTests(unittest.TestCase):
     def test_preparation_refusal_falls_back_but_budget_errors_propagate(self):
         vf = self.load()
         set_scoring_stream_enabled(True)
-        with patch('core.execution.cursor_lifetime.MAX_ABSTRACT_EVENTS', 1):
+        lower = CoreLoweringPass().lower
+        with patch('core.execution.cursor_lifetime.MAX_ABSTRACT_EVENTS', 1), \
+                patch.object(CoreLoweringPass, 'lower', wraps=lower) as lowering:
             result = CoreVfCostModel(ROOT, None).run_vf_info(vf)
+        lowering.assert_called_once()
         self.assertEqual(result['scoring_mode'], 'eager-fallback:abstract-event-cap')
         limited = replace(vf, uarch={**vf.uarch, 'canonical_dynamic_instruction_limit': 1})
         with self.assertRaisesRegex(RuntimeError, 'canonical_dynamic_instruction_limit=1'):
@@ -154,7 +157,7 @@ class ScoringStreamTests(unittest.TestCase):
     def test_block_repeat_matches_flat_rows_and_roundtrips(self):
         cases = [InputAPI.load_json(FIXTURES/'block_repeat'/name) for name in ('flat.json','compactA.json','compactB.json')]
         results = [self.routes(vf)[1] for vf in cases]
-        self.assertEqual({r['vf_end_cycle'] for r in results}, {270})
+        self.assertEqual({r['vf_end_cycle'] for r in results}, {279})
         self.assertEqual({r['scoring_event_count'] for r in results}, {335})
         self.assertTrue(any(node.get('block_repeat') for node in canonical_vf_info_to_dict(cases[1])['context']))
         bad = replace(cases[1], context=tuple(replace(n, unroll=2) if isinstance(n, CanonicalLoop) and n.block_repeat else n for n in cases[1].context))

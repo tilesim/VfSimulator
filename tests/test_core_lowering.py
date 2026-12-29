@@ -1,4 +1,3 @@
-from core.execution.prepare import _StaticLayout
 from core.uarch.ifu import IFU
 from tests.core_support import expanded, engine_for
 from core.execution.prepare import CoreLoweringPass
@@ -26,18 +25,18 @@ class CanonicalCoreLoweringTest(unittest.TestCase):
     def test_lowering_preserves_static_identity_and_memory_metadata(self):
         vf_info = self._fixture('v1_valid_loop.json')
         payload = CoreLoweringPass().lower(vf_info)
-        self.assertEqual(payload['fallback_dtype'], 'fp32')
-        self.assertNotIn('dtype', payload)
-        for value in payload['values'].values():
+        for value in payload.values.values():
             self.assertNotIn('dtype', value)
-        loop = payload['program'][0]
-        load = loop['body'][0]
+        loop, load = payload.linear[:2]
+        self.assertEqual(loop['type'], 'loop_begin')
+        self.assertNotIn('body', loop)
+        self.assertEqual(load['loop_stack'], [loop['loop_id']])
         self.assertEqual(loop['name'], 'loop.row')
         self.assertEqual(load['static_instruction_id'], 'inst.load')
         self.assertEqual(load['src'], ['__canonical_ub__ub.input'])
         self.assertEqual(load['dst'], ['acc.0'])
         self.assertEqual(load['memory_accesses'][0]['offset']['terms'], [{'variable_id': 'i', 'coefficient': 64}])
-        self.assertEqual(payload['values']['__canonical_ub__ub.input']['storage'], 'UB')
+        self.assertEqual(payload.values['__canonical_ub__ub.input']['storage'], 'UB')
 
     def test_current_core_runs_unroll_one_canonical_program(self):
         vf_info = self._fixture('v1_valid_loop.json')
@@ -47,8 +46,6 @@ class CanonicalCoreLoweringTest(unittest.TestCase):
 
     def test_top_level_loop_epilogue_membar_loop_uses_two_blocks(self):
         vf_info = self._fixture('v1_valid_top_blocks.json')
-        payload = CoreLoweringPass().lower(vf_info)
-        flat = _StaticLayout(payload['params']).flatten(payload['program'])
         ifu = IFU(expanded(vf_info, None))
         dynamic = []
         while True:
@@ -67,8 +64,6 @@ class CanonicalCoreLoweringTest(unittest.TestCase):
 
     def test_zero_iteration_top_block_is_skipped(self):
         vf_info = self._fixture('v1_valid_empty_top_block.json')
-        payload = CoreLoweringPass().lower(vf_info)
-        flat = _StaticLayout(payload['params']).flatten(payload['program'])
         ifu = IFU(expanded(vf_info, None))
         self.assertEqual(engine_for(vf_info).program.empty_top_blocks, {0})
         dynamic = ifu.take(2)
@@ -98,7 +93,7 @@ class CanonicalCoreLoweringTest(unittest.TestCase):
             builder.add_instruction('inst.reload', opcode='VLDS', instruction_class=InstructionClass.LOAD, form='fp32', inputs=(memory_operand('after.0', 'ub.after', AccessKind.READ),), outputs=(CanonicalOperand('reloaded.0', OperandRole.DESTINATION),))
         vf_info = builder.build()
         lowered = CoreLoweringPass().lower(vf_info)
-        self.assertEqual(lowered['program'][0]['body'][3]['static_instruction_id'], 'membar.store_load')
+        self.assertEqual(lowered.linear[4]['static_instruction_id'], 'membar.store_load')
         with tempfile.TemporaryDirectory() as out_dir:
             CoreVfCostModel(out_dir=out_dir).run_vf_info(vf_info)
             starts = [json.loads(line) for line in (Path(out_dir) / 'start_by_cycle.json').read_text().splitlines() if line.strip()]
@@ -125,7 +120,7 @@ class CanonicalCoreLoweringTest(unittest.TestCase):
 
     def _rename_dynamic(self, payload, dynamic):
         db = ParamDB(base_dir=str(Path(__file__).parents[1]))
-        core = component_engine(dict(db.get_uarch()), db, fallback_dtype='fp32', values=payload['values'])
+        core = component_engine(dict(db.get_uarch()), db, fallback_dtype='fp32', values=payload.values)
         for inst in dynamic:
             core.admit(inst)
         return list(list(core.active_uops.values()))
@@ -133,7 +128,7 @@ class CanonicalCoreLoweringTest(unittest.TestCase):
     def test_unroll_one_loop_carried_uses_previous_dynamic_definition(self):
         vf_info = self._loop_carried_with_exit_consumer()
         payload = CoreLoweringPass().lower(vf_info)
-        self.assertEqual(payload['program'][0]['carried_values'], [{'logical_id': 'acc', 'entry_value_id': 'acc.entry', 'back_edge_value_id': 'acc.back', 'exit_value_id': 'acc.exit'}])
+        self.assertEqual(payload.linear[0]['carried_values'], [{'logical_id': 'acc', 'entry_value_id': 'acc.entry', 'back_edge_value_id': 'acc.back', 'exit_value_id': 'acc.exit'}])
         dynamic = IFU(expanded(vf_info, None)).take(5)
         updates = dynamic[:4]
         self.assertEqual([item.src[0] for item in updates], ['acc.entry', 'acc.back', 'acc.back', 'acc.back'])

@@ -40,8 +40,10 @@ public:
   int64_t lastRetireCycle() const noexcept { return lastRetireCycle_; }
   bool hasTiming() const { return timing_.has_value(); }
   const std::vector<MembarEvent> &history() const { return history_; }
+  void setTraceEnabled(bool enabled) { traceEnabled_ = enabled; }
 
 private:
+  bool traceEnabled_ = true;
   struct LsuProgress {
     std::string opClass;
     int64_t pending = 0;

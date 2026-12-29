@@ -32,13 +32,15 @@ class EXU:
             return True
         return self.exq_inflight[port] < self.exq_issue_inflight_cap_per_port
 
-    @staticmethod
-    def resource_key(profile: InstructionProfile) -> str:
-        return profile.execution_resource or f'op:{profile.op}.{profile.resolved_form}'
-
     def next_resource_issue_cycle(self, profile: InstructionProfile, port: int) -> int:
-        unit = self.sub_exus[port].get(self.resource_key(profile))
-        return unit.ready_cycle if unit is not None else -10**9
+        units = self.sub_exus[port]
+        unit = units.get(profile.resource_key)
+        target = f'{profile.op}.{profile.resolved_form}'
+        ready = unit.ready_for(target) if unit is not None else -10**9
+        for name, offset, _ in profile.stages:
+            if name in units:
+                ready = max(ready, units[name].ready_for(target) - offset)
+        return ready
 
     def next_completion_issue_cycle(self, uop: Uop, port: int, cycle: int) -> int:
         reserved = self._completion_cycles[port]
@@ -138,10 +140,14 @@ class EXU:
             self._completion_cycles[port][bank].add(done_cycle)
         self.exq_inflight[port] += 1
         profile = uop.profile
-        unit = self.sub_exus[port].setdefault(self.resource_key(profile), SubEXU())
-        unit.start(cycle, self.db.get_ii_for_profiles(profile, profile))
+        overrides = self.db.issue_overrides_for_profile(profile)
+        units = self.sub_exus[port]
+        unit = units.setdefault(profile.resource_key, SubEXU())
+        unit.start(cycle, self.db.get_ii_for_profiles(profile, profile), overrides)
+        for name, offset, duration in profile.stages:
+            units.setdefault(name, SubEXU()).start(cycle, offset + duration, overrides)
         self._entry_cycle[port] = cycle
-        for target, gap in self.db.issue_overrides_for_profile(profile).items():
+        for target, gap in overrides.items():
             self._override_ready[port][target] = max(self._override_ready[port].get(target, -10**9), cycle+gap)
         if queued or self.enable_cross_fu_ii:
             self.last_issue_cycle_exu[port] = cycle

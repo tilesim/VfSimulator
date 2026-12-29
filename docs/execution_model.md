@@ -6,10 +6,10 @@
 ## 程序准备
 
 `hoist_loop_invariants()` 在 Canonical 层按纯度、标量和循环反馈依赖进行[循环外提](loop_invariants.md)，保留静态身份与出口绑定。
-`prepare_program()` 依次调用 Core lowering、静态布局和动态展开。
-`CoreLoweringPass` 把 Canonical dataclass 转成 Core 内部字典，保留指令、值声明、
-存储对象、访存及循环信息。`ValueStorageLookup` 根据显式声明查询存储类别。
-静态布局记录 PC、loop 层级和顶层 block；`DynamicExpander` 根据 count/unroll 生成
+`prepare_layout()` 调用 `CoreLoweringPass.lower()`，直接从 Canonical 节点生成
+扁平静态指令序列、值声明和顶层循环边界，不再构造嵌套的字典程序。
+`ValueStorageLookup` 根据显式声明查询存储类别。
+普通模式由 `expand_program()` 调用 `DynamicExpander`，根据 count/unroll 生成
 `DynamicInstruction`，解析动态值实例和最后使用位置。
 
 动态指令身份包括 `inst_id`、`static_instruction_id`、`stream_seq` 和 `iteration_path`。
@@ -19,8 +19,7 @@ Uop 保存 Profile、物理源和目的、状态、开始/完成时间以及访�
 ## 按需评分准备
 
 `core/execution/scoring_stream.py` 提供默认关闭的流式评分开关。开启开关且
-`out_dir=None` 时，`prepare_scoring_stream()` 执行一次循环外提和 Core lowering，
-在共享静态布局上建立 `LifetimePlan` 与 `CanonicalCursor`。
+`out_dir=None` 时，`build_scoring_stream()` 在共享静态布局上建立 `LifetimePlan` 与 `CanonicalCursor`。
 游标根据 IFU/IDU 的需求生成 `DynamicInstruction`，准备好的程序保持空的指令元组。
 
 `cursor_lifetime.py` 用入口、中间和出口各两组代表迭代分析源的末次使用与目的保留。

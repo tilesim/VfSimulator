@@ -399,6 +399,18 @@ int main() {
   const auto originalLoop = std::get<std::shared_ptr<const CanonicalLoop>>(
       classContract.context.front().payload);
   CanonicalLoop computeLoop = *originalLoop;
+  {
+    auto nested = *originalLoop;
+    CanonicalLoop inner;
+    inner.loopId = "scope.nested";
+    inner.induction.variableId = "nested_index";
+    inner.count = int64_t{2};
+    nested.body.insert(nested.body.begin(), CanonicalNode::makeLoop(std::move(inner)));
+    auto scoped = canonicalContract;
+    scoped.context.front() = CanonicalNode::makeLoop(std::move(nested));
+    if (hasDiagnostic(validateCanonicalVfInfo(scoped), "undeclared_affine_variable"))
+      throw std::runtime_error("Nested loop lost its parent's induction variable");
+  }
   CanonicalInstruction computeWithMemory =
       std::get<CanonicalInstruction>(computeLoop.body.front().payload);
   computeWithMemory.instructionClass = CanonicalInstructionClass::Compute;

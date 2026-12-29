@@ -21,6 +21,7 @@ public:
   void enqueue(const UopPtr &u, int64_t cycle) {
     u->shqReadyCycle = cycle + cfg_.oooToShqDelay;
     entries_.push_back(u);
+    pending_.push_back(u);
   }
   void reserve(Uop &u) {
     if (cfg_.enableShqCreditModel &&
@@ -37,11 +38,30 @@ public:
       u.isShqTracked = false;
     }
   }
-  void updateReady(int64_t cycle, const Registers &regs) {
-    for (auto &u : entries_) {
-      u->readyCycle = regs.readyCycle(*u);
-      u->state = cycle >= u->readyCycle ? UopState::ready : UopState::blocked;
+  void updateReady(int64_t cycle, Registers &regs) {
+    if (auto it = readyAt_.find(cycle); it != readyAt_.end()) {
+      for (auto &u : it->second)
+        u->state = UopState::ready;
+      readyAt_.erase(it);
     }
+    for (auto &u : regs.wokenConsumers)
+      pending_.push_back(std::move(u));
+    regs.wokenConsumers.clear();
+    // Eligibility changes only; entries_ retains original dispatch priority.
+    for (auto &u : pending_) {
+      u->readyCycle = regs.readyCycle(*u);
+      auto *source = u->resolvedSourceCount < u->sourceStates.size()
+                         ? u->sourceStates[u->resolvedSourceCount] : nullptr;
+      if (source && source->pending)
+        source->waiters.push_back(std::move(u));
+      else if (cycle >= u->readyCycle)
+        u->state = UopState::ready;
+      else if (source)
+        regs.wokenConsumers.push_back(std::move(u)); // unresolved external input
+      else
+        readyAt_[u->readyCycle].push_back(std::move(u));
+    }
+    pending_.clear();
   }
   void runReleaseEvents(int64_t cycle) {
     auto it = releaseEvents_.find(cycle);
@@ -74,6 +94,8 @@ public:
 private:
   const UarchConfig &cfg_;
   std::deque<UopPtr> entries_;
+  std::vector<UopPtr> pending_;
+  std::unordered_map<int64_t, std::vector<UopPtr>> readyAt_;
   int64_t used_ = 0, visibleUsed_ = 0, delta_ = 0;
   std::unordered_map<int64_t, int64_t> releaseEvents_, visibilityEvents_;
 };

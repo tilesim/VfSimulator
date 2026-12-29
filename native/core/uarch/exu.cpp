@@ -45,7 +45,12 @@ bool EXU::canAccept(int port, bool queued) const {
 int64_t EXU::nextResourceIssueCycle(const Uop &u, int port) const {
   const auto &units = subExus_.at(port);
   const auto found = units.find(resourceKey(u));
-  return found == units.end() ? -1000000000 : found->second.readyCycle;
+  const auto target = formKey(u);
+  int64_t ready = found == units.end() ? -1000000000 : found->second.readyFor(target);
+  for (const auto &stage : u.profile->stages)
+    if (const auto it = units.find(stage.name); it != units.end())
+      ready = std::max(ready, it->second.readyFor(target) - stage.offset);
+  return ready;
 }
 int64_t EXU::nextCompletionIssueCycle(const Uop &u, int port,
                                       int64_t cycle) const {
@@ -115,10 +120,13 @@ void EXU::start(const UopPtr &u, int port, int64_t cycle, bool queued) {
   for (const auto &bank : u->writebackBanks)
     reserved.at(bank).insert(doneCycle);
   ++inflight_[port];
+  const auto &overrides = db_.issueOverrides(u->op, u->form);
   subExus_[port][resourceKey(*u)].start(
-      cycle, db_.initiationInterval(*u->profile, *u->profile));
+      cycle, db_.initiationInterval(*u->profile, *u->profile), overrides);
+  for (const auto &stage : u->profile->stages)
+    subExus_[port][stage.name].start(cycle, stage.offset + stage.duration, overrides);
   entryCycle_[port] = cycle;
-  for (const auto &[target, gap] : db_.issueOverrides(u->op, u->form)) {
+  for (const auto &[target, gap] : overrides) {
     auto &ready = overrideReady_[port][target];
     ready = std::max(ready, cycle + gap);
   }

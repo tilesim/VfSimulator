@@ -326,6 +326,9 @@ void Registers::onStart(Uop &u, int64_t cycle) {
       state->producer =
           ProducerInfo{u.op, u.form, cycle, u.profile->opClass, u.profile};
       state->pending = false;
+      for (auto &consumer : state->waiters)
+        wokenConsumers.push_back(std::move(consumer));
+      state->waiters.clear();
     }
 }
 void Registers::onDone(Uop &u, int64_t cycle) {

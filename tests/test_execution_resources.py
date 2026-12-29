@@ -74,12 +74,12 @@ class ExecutionResourceTests(unittest.TestCase):
         self.assertEqual(engine.exq.predict_issue_cycle(0, add, 101), 102)
         self.assertEqual(engine.exq.predict_issue_cycle(0, multiply, 101), 101)
 
-    def test_exception_uses_original_producer_after_interleaving(self):
+    def test_delayed_stage_uses_original_producer_after_interleaving(self):
         engine = self.engine()
         self.start(engine, self.uop(engine, 0, 'VEXP'), 100)
         self.start(engine, self.uop(engine, 1, 'VADD'), 101)
         divide = self.uop(engine, 2, 'VDIV')
-        self.assertEqual(engine.exu.next_resource_issue_cycle(divide.profile, 0), 104)
+        self.assertEqual(engine.exu.next_resource_issue_cycle(divide.profile, 0), 106)
         self.assertEqual(engine.exu.next_issue_cycle(divide, 0), 106)
         self.assertFalse(engine.exu.can_issue(divide, 0, 105, queued=True))
         self.assertTrue(engine.exu.can_issue(divide, 0, 106, queued=True))
@@ -106,7 +106,11 @@ class ExecutionResourceTests(unittest.TestCase):
         db = ParamDB(base_dir=ROOT, parameters=self.parameters)
         counts = Counter(params['execution_resource'] for node in self.parameters.isa['instructions'].values()
                          for params in node.get('forms', {}).values() if params.get('execution_resource'))
-        self.assertEqual(counts, dict(ADD_DUAL=50, ADD_CONV=57, MUL=27, MOV=11, LNEXP=8))
+        self.assertEqual(counts, dict(ADD_DUAL=52, ADD_CONV=72, MUL=28, MOV=27, LNEXP=9,
+                                      SLIDE=37, CMP=14, REDUCE=8, PRED=7, BCAST=7, LOGIC=6, PERM=3))
+        self.assertEqual(db.resolve_inst('VSEL', 'fp32').execution_resource, 'MOV')
+        for op in ('VSELR', 'VINTLV', 'VSQZ'):
+            self.assertEqual(db.resolve_inst(op, 'fp16').execution_resource, 'SLIDE')
         self.assertEqual(db.get_ii('VCI', 'VADD', prev_form='int32', cur_form='fp32'), 2)
         self.assertEqual(db.get_ii('VCI', 'VMUL', prev_form='int32', cur_form='fp32'), 1)
         self.assertEqual(db.get_ii('VMUL', 'VADD', 'fp32'), 2)  # completion bank collision
@@ -174,7 +178,7 @@ class ExecutionResourceTests(unittest.TestCase):
     def test_forwarding_offsets_and_minimum_are_read_from_parameters(self):
         rules = deepcopy(self.parameters.resource_timing)
         rules['forwarding'].update(compute_store_offset=5, default_offset=6, minimum=1)
-        rules['forwarding']['pair_offsets']['LNEXP']['ADD_DUAL'] = 5
+        rules['forwarding']['pair_offsets']['LNEXP'] = {'ADD_DUAL': 5}
         db = ParamDB(base_dir=ROOT, parameters=replace(self.parameters, resource_timing=rules))
         self.assertEqual(db.get_forwarding_cycles('VADD', 'VSTS', 'fp32'), 2)
         self.assertEqual(db.get_forwarding_cycles('VADD', 'VMUL', 'fp32'), 1)
@@ -227,9 +231,41 @@ class ExecutionResourceTests(unittest.TestCase):
                          if row.get('kind') == 'forwarding' else db.get_ii(p, c, prev_form=pf, cur_form=cf))
                 self.assertEqual(value, row['value'])
 
+    def test_cross_timing_reference(self):
+        db = ParamDB(base_dir=ROOT, parameters=self.parameters)
+        reference = json.loads((ROOT / 'docs/data/staged_fu_reference.json').read_text())
+        for kind, expected in [('ii', 1870), ('forwarding', 894)]:
+            self.assertEqual(sum(map(len, reference[kind].values())), expected)
+            query = db.get_ii_for_profiles if kind == 'ii' else db.get_forwarding_for_profiles
+            for a, row in reference[kind].items():
+                previous = db.resolve_inst(*a.split('.'))
+                for b, value in row.items():
+                    self.assertEqual(query(previous, db.resolve_inst(*b.split('.'))), value, (kind,a,b))
+
+    def test_ordered_stages_and_shorter_override(self):
+        for a,b,interval in [('VEXPDIF','VDIV',8), ('VDIV','VEXPDIF',4),
+                             ('VEXPDIF','VEXPDIF',4), ('VCMAX','VADD',4),
+                             ('VCADD','VSUB',1), ('VCADD','VADD',5)]:
+            engine = self.engine()
+            p, q = self.uop(engine, 0, a), self.uop(engine, 1, b)
+            engine.exq.enqueue(p, 0, 100, 100)
+            self.assertEqual(engine.exq.predict_issue_cycle(0,q,101), 100+interval, (a,b))
+            engine.exq.pop(0,p.profile.queue_name)
+            self.start(engine,p,100)
+            self.assertEqual(engine.exu.next_issue_cycle(q,0),100+interval,(a,b))
+
+    def test_shorter_override_does_not_release_an_older_reservation(self):
+        engine = self.engine()
+        self.start(engine,self.uop(engine,0,'VCMAX'),100)
+        self.start(engine,self.uop(engine,1,'VCADD'),101)
+        self.assertEqual(engine.exu.next_issue_cycle(self.uop(engine,2,'VSUB'),0),104)
+
     def test_resource_configuration_rejects_invalid_values(self):
         mutations = (
             lambda r, o, i: r['groups'].append('ADD_DUAL'),
+            lambda r, o, i: r['forwarding']['fu_delays']['LNEXP'].update(out=-1),
+            lambda r, o, i: i['instructions']['VEXP']['forms']['fp32'].update(pipeline_offsets=[True]),
+            lambda r, o, i: i['instructions']['VADD']['forms']['fp32'].update(resource_stages={'BAD': {}}),
             lambda r, o, i: r['forwarding'].update(minimum=True),
             lambda r, o, i: r['forwarding'].update(compute_store_offset=-1),
             lambda r, o, i: r['forwarding'].update(fallback_offset=True),

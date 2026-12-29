@@ -38,6 +38,7 @@ struct ProducerInfo {
 // producerStates_ never erases nodes; a generation remains live until every
 // consumer has started. Reallocation resets the state and increments its ID.
 struct ProducerState {
+  std::vector<UopPtr> waiters;
   std::optional<ProducerInfo> producer;
   bool pending = false;
   unsigned ratBindings = 0;
@@ -111,6 +112,7 @@ public:
   }
   const ValueStorageLookup &storage() const { return valueStorage_; }
   int64_t readyCycle(const Uop &u) const;
+  std::vector<UopPtr> wokenConsumers;
   int64_t readyTimeForSource(const ProducerInfo &producer,
                              const Uop &consumer) const;
   // Historical API; no callers (see task-65): kept for source compatibility.

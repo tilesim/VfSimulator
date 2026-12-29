@@ -9,6 +9,7 @@ import os
 import re
 import subprocess
 import sys
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
@@ -181,7 +182,56 @@ def _resolve_case_tolerance(case: Dict[str, Any], defaults: Dict[str, Any]) -> T
     return abs_tol, rel_tol
 
 
-def _run_suite(suite: Dict[str, Any], out_root: Path, tier: str) -> Dict[str, Any]:
+def _load_suite(path: Path, input_type: str = "all") -> Dict[str, Any]:
+    suite = _load_json(path)
+    groups = [_load_json(path.parent / name) for name in suite.get("include", [])] or [suite]
+    selected = []
+    seen = set()
+    for group in groups:
+        category = group.get("input_type", "canonical")
+        if category not in ("cce", "json", "canonical"):
+            raise ValueError(f"Unknown input type: {category}")
+        for case in group["cases"]:
+            cid = case["id"]
+            if cid in seen:
+                raise ValueError(f"Duplicate regression case: {cid}")
+            seen.add(cid)
+            if input_type in ("all", category):
+                selected.append({**case, "input_type": category})
+    if not selected:
+        raise ValueError(f"No cases for input type {input_type}")
+    return {**suite, "cases": selected}
+
+
+def _predict_case(case, run_dir, theoretical, extra_args, logs):
+    from api.input_api import InputAPI
+    from api.json.adapter import CanonicalJsonVfInfoAdapter
+    from api.json.serialization import canonical_vf_info_to_dict
+    from core.simulator import CoreVfCostModel
+
+    path = ROOT / case["trace"]
+    category = case.get("input_type", "canonical")
+    if category == "cce":
+        vf = InputAPI.load_cce(path, kernel_name=case.get("kernel"))
+    elif category == "json":
+        vf = InputAPI.load_json(path)
+    else:
+        vf = InputAPI.from_canonical(CanonicalJsonVfInfoAdapter.from_payload(
+            _apply_case_transform(_load_json(path), case)))
+    if category != "canonical" and (case.get("params") or case.get("transform")):
+        raise ValueError(f"Only canonical fixtures accept parameter overrides: {case['id']}")
+    if extra_args or logs:
+        return _run_main_on_trace(canonical_vf_info_to_dict(vf), run_dir, "queue_level4",
+                                  theoretical, extra_args)
+    vf = replace(vf, uarch={**(vf.uarch or {}), "canonical_dynamic_instruction_limit": 0})
+    metrics = {"vf_end": CoreVfCostModel(ROOT, None).predict_vf_cycles(vf)}
+    if theoretical:
+        model = CoreVfCostModel(ROOT, None, theoretical_limit_vloop_only=True)
+        metrics["vf_end_theoretical"] = model.predict_vf_cycles(vf)
+    return metrics
+
+
+def _run_suite(suite: Dict[str, Any], out_root: Path, tier: str, logs: bool = False) -> Dict[str, Any]:
     defaults = suite.get("defaults", {}) or {}
     ooo_model = defaults.get("ooo_model", "queue_level4")
     run_theoretical_default = bool(defaults.get("run_theoretical", False))
@@ -195,27 +245,21 @@ def _run_suite(suite: Dict[str, Any], out_root: Path, tier: str) -> Dict[str, An
             continue
         selected.append(c)
 
+    if not selected:
+        raise ValueError(f"No cases selected for tier {tier}")
     results: Dict[str, Any] = {"cases": {}}
     for case in selected:
         cid = case["id"]
         cdir = out_root / cid
-        cdir.mkdir(parents=True, exist_ok=True)
 
         kind = case.get("kind", "simulate")
         if kind == "simulate":
-            trace_path = ROOT / case["trace"]
-            if not trace_path.exists():
-                raise FileNotFoundError(f"Trace not found: {trace_path}")
-            raw = _load_json(trace_path)
-            cooked = _apply_case_transform(raw, case)
-            metrics = _run_main_on_trace(
-                trace_obj=cooked,
-                run_dir=cdir,
-                ooo_model=case.get("ooo_model", ooo_model),
-                run_theoretical=bool(case.get("run_theoretical", run_theoretical_default)),
-                extra_main_args=list(case.get("extra_main_args", extra_main_args_default) or []),
-            )
+            metrics = _predict_case(case, cdir,
+                                    bool(case.get("run_theoretical", run_theoretical_default)),
+                                    list(case.get("extra_main_args", extra_main_args_default) or []), logs)
+            metrics["input_type"] = case.get("input_type", "canonical")
         elif kind == "optimize":
+            cdir.mkdir(parents=True, exist_ok=True)
             metrics = _run_optimizer_case(case, cdir, case.get("ooo_model", ooo_model))
         else:
             raise ValueError(f"Unsupported case kind: {kind}")
@@ -349,13 +393,13 @@ def main() -> None:
     parser.add_argument(
         "--suite",
         type=str,
-        default="regression_suite/cases/cost_model_regression_cases.json",
+        default="regression_suite/cases/all_inputs.json",
         help="Path to regression suite JSON",
     )
     parser.add_argument(
         "--baseline",
         type=str,
-        default="regression_suite/cases/baseline_canonical_membar.json",
+        default="regression_suite/cases/baseline_all_inputs.json",
         help="Path to the Canonical and global membar baseline JSON",
     )
     parser.add_argument(
@@ -388,24 +432,37 @@ def main() -> None:
         default=[],
         help="Extra arguments forwarded verbatim to main.py for all simulate cases",
     )
+    parser.add_argument("--input-type", choices=["all", "cce", "json", "canonical"], default="all")
+    parser.add_argument("--logs", action="store_true", help="Export per-case diagnostic traces via main.py")
     args = parser.parse_args()
+    if args.update_baseline and (args.tier != "full" or args.input_type != "all"):
+        parser.error("--update-baseline requires --tier full --input-type all")
 
     suite_path = ROOT / args.suite
     baseline_path = ROOT / args.baseline
+    if (args.update_baseline and baseline_path.resolve() == ROOT / "regression_suite/cases/baseline_all_inputs.json"
+            and suite_path.resolve() != ROOT / "regression_suite/cases/all_inputs.json"):
+        parser.error("Custom suites require their own --baseline when updating")
     out_dir = ROOT / args.out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    suite = _load_json(suite_path)
-    suite = copy.deepcopy(suite)
+    suite = _load_suite(suite_path, args.input_type)
     suite.setdefault("defaults", {})
     if args.ooo_model:
         suite["defaults"]["ooo_model"] = str(args.ooo_model)
     if args.extra_main_args:
         suite["defaults"]["extra_main_args"] = list(args.extra_main_args)
-    current = _run_suite(suite, out_dir, tier=args.tier)
+    current = _run_suite(suite, out_dir, tier=args.tier, logs=args.logs)
+    for category in ("cce", "json", "canonical"):
+        rows = [r for r in current["cases"].values() if r.get("input_type") == category]
+        if rows:
+            errors = [r["error_to_cce_rel"] for r in rows if "error_to_cce_rel" in r]
+            accuracy = f"{100*(1-sum(errors)/len(errors)):.3f}%" if errors else "n/a"
+            print(f"[{category}] cases={len(rows)} CAModel={len(errors)} accuracy={accuracy}")
     current["meta"] = {
         "suite": suite.get("name", "unnamed_suite"),
         "tier": args.tier,
+        "input_type": args.input_type,
         "generated_at": dt.datetime.now().isoformat(timespec="seconds"),
     }
 

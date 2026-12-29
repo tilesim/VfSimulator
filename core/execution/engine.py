@@ -28,6 +28,7 @@ class Engine:
         self.last_done_cycle = 0
         self.next_admission = 0
         self.active_uops = {}
+        self._admission_cache = {}
         self.pipe = deque()
         values = ValueStorageLookup(program.values)
         self.registers = Registers(uarch, db, values, dtype=fallback_dtype)
@@ -68,27 +69,38 @@ class Engine:
     def clear_instruction_stream(self):
         self.ifu.clear_provider()
 
-    def admit(self, inst):
-        if not isinstance(inst, DynamicInstruction) or inst.type != "inst":
-            raise TypeError("Engine admits only prepared Canonical instructions")
+    def _admission_info(self, inst):
+        mode = inst.attributes.get("catalog_mode")
+        key = (inst.op, inst.form, inst.instruction_class, mode)
+        cached = self._admission_cache.get(key)
+        if cached is not None:
+            return cached
         profile = self.db.resolve_inst(
             inst.op,
             inst.form,
             dtype=self.fallback_dtype,
             instruction_class=inst.op_class,
-            memory_mode=inst.attributes.get("catalog_mode"),
+            memory_mode=mode,
         )
-        u = self.registers.rename(inst, profile, self.cycle)
-        u.admission_seq = self.next_admission
-        self.next_admission += 1
-        self.registers.bind_align_state(u, inst.attributes)
+        spec = None
         if profile.op_class in ("LOAD", "STORE"):
-            spec = DEFAULT_INSTRUCTION_CATALOG.lookup(u.op)
-            mode = inst.attributes.get("catalog_mode")
+            spec = DEFAULT_INSTRUCTION_CATALOG.lookup(inst.op)
             if mode is not None:
                 spec = spec.memory_modes.get(mode) if spec else None
             if spec is None or spec.ub_transfer_bytes <= 0:
                 raise ValueError("Missing Catalog UB transfer semantics")
+        self._admission_cache[key] = (profile, spec)
+        return profile, spec
+
+    def admit(self, inst):
+        if not isinstance(inst, DynamicInstruction) or inst.type != "inst":
+            raise TypeError("Engine admits only prepared Canonical instructions")
+        profile, spec = self._admission_info(inst)
+        u = self.registers.rename(inst, profile, self.cycle)
+        u.admission_seq = self.next_admission
+        self.next_admission += 1
+        self.registers.bind_align_state(u, inst.attributes)
+        if spec is not None:
             u.ub_transfer_bytes = spec.ub_transfer_bytes
             u.uses_special_load_slot = spec.uses_special_load_slot
             self.lsu.enqueue(u, self.cycle, self.uarch.ooo_to_lsq_delay)
@@ -134,9 +146,9 @@ class Engine:
         self.registers.try_free_eligible_pregs()
         self.lsu.update_ready(c)
 
-        self.shq.update_ready(c, self.registers)
         blocked = set()
         counts = self.lsu._issue_ready_lsu(c, 0, 0, 0, blocked)
+        # First-pass loads may wake compute consumers in this cycle.
         self.shq.update_ready(c, self.registers)
         self.lsu.update_ready(c, stores_only=True)
         used = [False] * self.exu.issue_ports

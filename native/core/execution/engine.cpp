@@ -42,15 +42,19 @@ void Engine::admit(const DynamicInst &inst) {
   }
   auto u = registers_.rename(inst, cycle_);
   if (u->profile->opClass == "LOAD" || u->profile->opClass == "STORE") {
-    const auto &catalog = defaultInstructionCatalog();
-    const auto *spec = inst.catalogModeText().empty()
-                           ? catalog.lookup(u->op)
-                           : catalog.lookupMemoryMode(u->op, inst.catalogModeText());
-    if (!spec || spec->ubTransferBytes <= 0)
-      throw std::runtime_error("Missing Catalog UB transfer semantics: " +
-                               u->op);
-    u->ubTransferBytes = spec->ubTransferBytes;
-    u->usesSpecialLoadSlot = spec->usesSpecialLoadSlot;
+    MemoryInfo uncached;
+    auto &info = inst.pc >= 0 ? staticMemory_[inst.pc] : uncached;
+    if (!info.bytes) {
+      const auto &catalog = defaultInstructionCatalog();
+      const auto *spec = inst.catalogModeText().empty()
+                             ? catalog.lookup(u->op)
+                             : catalog.lookupMemoryMode(u->op, inst.catalogModeText());
+      if (!spec || spec->ubTransferBytes <= 0)
+        throw std::runtime_error("Missing Catalog UB transfer semantics: " + u->op);
+      info = {spec->ubTransferBytes, spec->usesSpecialLoadSlot};
+    }
+    u->ubTransferBytes = info.bytes;
+    u->usesSpecialLoadSlot = info.special;
     lsu_.enqueue(u, cycle_);
   } else
     shq_.enqueue(u, cycle_);
@@ -184,7 +188,6 @@ void Engine::backendStep() {
   }
   registers_.tryFreeEligible(cycle_);
   lsu_.updateReady(cycle_);
-  shq_.updateReady(cycle_, registers_);
   std::unordered_set<int64_t> blocked;
   auto counts = lsu_.issue(cycle_, {}, blocked);
   shq_.updateReady(cycle_, registers_);
@@ -226,7 +229,8 @@ SimulationResult Engine::run(const std::filesystem::path &outDir,
   // Same gate for the loop scheduling history: a scored run that writes no
   // trace/export never consumes the records, so keep the vector empty (this
   // also drops the few records built while the control was constructed).
-  loops_.setTraceRecordsEnabled(!outDir.empty() || !streamNumericTokens_);
+  loops_.setTraceRecordsEnabled(!outDir.empty(), streamNumericTokens_);
+  control_.setTraceEnabled(!outDir.empty());
 
   // Choose the operand-id mode once for the whole run: only a program whose
   // complete table is present and in range may use the integer RAT; anything

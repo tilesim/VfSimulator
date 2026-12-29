@@ -18,7 +18,7 @@ public:
     // instruction can carry that key, so after the reads above the exact key is
     // dead. Entering a newer top block also retires older blocks' remaining
     // state, including keyless preheaders. Trace/export/legacy skip retirement.
-    if (!traceRecordsEnabled_)
+    if (retireKeys_)
       retireClosedKeys(inst);
   }
   const std::vector<VloopTraceRecord> &trace() const { return vloopTrace_; }
@@ -30,8 +30,9 @@ public:
   }
   // A scored run without trace/export never reads the records back; it turns
   // them off so the vector stays empty instead of growing per loop group.
-  void setTraceRecordsEnabled(bool enabled) {
+  void setTraceRecordsEnabled(bool enabled, bool retireKeys = true) {
     traceRecordsEnabled_ = enabled;
+    retireKeys_ = !enabled && retireKeys;
     if (!enabled)
       vloopTrace_.clear();
   }
@@ -61,6 +62,7 @@ private:
   std::vector<VloopTraceRecord> vloopTrace_;
   // Defaults to true so eager, trace, export and legacy runs are unchanged.
   bool traceRecordsEnabled_ = true;
+  bool retireKeys_ = false;
   // Latest block actually dispatched, not a block merely opened for lookahead.
   int64_t activeTopBlock_ = -1;
   void pushTrace(VloopTraceRecord record) {

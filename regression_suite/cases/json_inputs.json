@@ -1,0 +1,90 @@
+{
+  "input_type": "json",
+  "cases": [
+    {
+      "id": "json_GeLU",
+      "tier": "smoke",
+      "trace": "VFtest/json/GeLU.json"
+    },
+    {
+      "id": "json_GeLU_poly",
+      "tier": "full",
+      "trace": "VFtest/json/GeLU_poly.json"
+    },
+    {
+      "id": "json_SiLU",
+      "tier": "full",
+      "trace": "VFtest/json/SiLU.json"
+    },
+    {
+      "id": "json_SwiGLU",
+      "tier": "full",
+      "trace": "VFtest/json/SwiGLU.json"
+    },
+    {
+      "id": "json_VADD_oneloop",
+      "tier": "full",
+      "trace": "VFtest/json/VADD_oneloop.json"
+    },
+    {
+      "id": "json_VADD_parallelloop",
+      "tier": "full",
+      "trace": "VFtest/json/VADD_parallelloop.json"
+    },
+    {
+      "id": "json_VADD_twoloop",
+      "tier": "full",
+      "trace": "VFtest/json/VADD_twoloop.json"
+    },
+    {
+      "id": "json_online_update",
+      "tier": "full",
+      "trace": "VFtest/json/online_update.json"
+    },
+    {
+      "id": "json_online_update_I64_tmp",
+      "tier": "full",
+      "trace": "VFtest/json/online_update_I64_tmp.json"
+    },
+    {
+      "id": "json_branch_live_range_probe",
+      "tier": "full",
+      "trace": "VFtest/json/reg_release_probes/branch_live_range_probe.json"
+    },
+    {
+      "id": "json_src_fanout_probe",
+      "tier": "full",
+      "trace": "VFtest/json/reg_release_probes/src_fanout_probe.json"
+    },
+    {
+      "id": "json_store_capture_reuse_probe",
+      "tier": "full",
+      "trace": "VFtest/json/reg_release_probes/store_capture_reuse_probe.json"
+    },
+    {
+      "id": "json_tadd_tcvt_tadd",
+      "tier": "full",
+      "trace": "VFtest/json/tadd_tcvt_tadd.json"
+    },
+    {
+      "id": "json_two_loops_mem_bar_min",
+      "tier": "smoke",
+      "trace": "VFtest/json/two_loops_mem_bar_min.json"
+    },
+    {
+      "id": "json_VADD_singleV1_fusion_128loops_4vadds",
+      "tier": "full",
+      "trace": "VFtest/json/vadd_fusion_singlev1_tests/I128/VADD_singleV1_fusion_128loops_4vadds.json"
+    },
+    {
+      "id": "json_VADD_singleV1_fusion_1loops_512vadds",
+      "tier": "full",
+      "trace": "VFtest/json/vadd_fusion_singlev1_tests/I16/VADD_singleV1_fusion_1loops_512vadds.json"
+    },
+    {
+      "id": "json_VADD_singleV1_fusion_8loops_64vadds",
+      "tier": "full",
+      "trace": "VFtest/json/vadd_fusion_singlev1_tests/I64/VADD_singleV1_fusion_8loops_64vadds.json"
+    }
+  ]
+}

@@ -159,7 +159,7 @@ class PostUpdateTests(unittest.TestCase):
         self.assertEqual(cast.post_update_delta_bytes.constant, 2)
         encoded = canonical_vf_info_to_dict(vf)
         self.assertEqual(canonical_vf_info_from_dict(encoded), vf)
-        lowered = CoreLoweringPass().lower(vf)['program'][1]['memory_accesses'][0]
+        lowered = CoreLoweringPass().lower(vf).linear[1]['memory_accesses'][0]
         self.assertEqual(lowered['address_state_id'], first.address_state_id)
         self.assertEqual(lowered['post_update_delta_bytes']['constant'], 256)
 

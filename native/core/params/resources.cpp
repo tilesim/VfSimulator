@@ -36,13 +36,34 @@ std::optional<int64_t> forwardingInterval(const ParamBundle &rules,
                                         const InstructionProfile &consumer) {
   if (producer.executionResource.empty() || consumer.executionResource.empty())
     return std::nullopt;
-  auto offset = rules.resourceForwardingDefaultOffset;
+  const auto delay = [](const auto &table, const auto &key) -> int64_t {
+    const auto it = table.find(key);
+    return it == table.end() ? 0 : it->second;
+  };
+  auto offset = rules.resourceForwardingDefaultOffset -
+      std::max(delay(rules.outputDelays, producer.executionResource),
+               delay(rules.inputDelays, consumer.executionResource));
   if (const auto row = rules.resourceForwardingOffsets.find(producer.executionResource);
       row != rules.resourceForwardingOffsets.end())
     if (const auto value = row->second.find(consumer.executionResource);
         value != row->second.end())
       offset = value->second;
   return std::max(rules.resourceForwardingMinimum, producer.latency - offset);
+}
+
+int64_t stageInterval(const InstructionProfile &previous, const InstructionProfile &current) {
+  int64_t gap = 0;
+  for (const auto &p : previous.stages) {
+    if (p.name == current.executionResource)
+      gap = std::max(gap, p.offset + p.duration);
+    for (const auto &c : current.stages)
+      if (p.name == c.name)
+        gap = std::max(gap, p.offset + p.duration - c.offset);
+  }
+  for (const auto &c : current.stages)
+    if (previous.selfIi && c.name == previous.executionResource)
+      gap = std::max(gap, *previous.selfIi - c.offset);
+  return gap;
 }
 
 std::optional<int64_t> issueInterval(const ParamBundle &rules, const InstructionProfile &previous,
@@ -53,6 +74,7 @@ std::optional<int64_t> issueInterval(const ParamBundle &rules, const Instruction
   if (sharedResource && !previous.selfIi)
     return std::nullopt;
   auto gap = sharedResource ? *previous.selfIi : rules.crossResourceIssueInterval;
+  gap = std::max(gap, stageInterval(previous, current));
   const bool sharedBank = std::any_of(previous.writebackBanks.begin(), previous.writebackBanks.end(),
       [&](const auto &bank) {
         return std::find(current.writebackBanks.begin(), current.writebackBanks.end(), bank) != current.writebackBanks.end();

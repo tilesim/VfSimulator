@@ -118,7 +118,8 @@ void MembarController::notifyLsuStart(int64_t streamSeq, int64_t cycle) {
 }
 
 void MembarController::log(const std::string &event, const Barrier &b) {
-  history_.push_back({cycle_, b.streamSeq, b.pc, event, b.barrier});
+  if (traceEnabled_)
+    history_.push_back({cycle_, b.streamSeq, b.pc, event, b.barrier});
 }
 
 void MembarController::update(
