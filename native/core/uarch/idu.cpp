@@ -5,6 +5,25 @@
 #include "native/core/uarch/ifu.h"
 #include <algorithm>
 namespace vfsim {
+namespace {
+bool hasThreeSources(const DynamicInst &inst, const ValueStorageLookup &values) {
+  // Count operand positions per register file, including repeated reads.
+  const auto stored = inst.srcStorageCount();
+  const auto count = std::max(stored, inst.src.size());
+  if (count < 3)
+    return false;
+  size_t vectors = 0, predicates = 0;
+  for (size_t i = 0; i < count; ++i) {
+    const auto storage =
+        i < stored ? inst.srcStorageAt(i) : values.storageOf(inst.src[i]);
+    if (storage == ValueStorageKind::Register)
+      ++vectors;
+    else if (storage == ValueStorageKind::PredicateRegister)
+      ++predicates;
+  }
+  return vectors >= 3 || predicates >= 3;
+}
+} // namespace
 
 // A new row (or top block) starts a fresh address stream.
 bool IDU::ColumnState::sameLoop(const DynamicInst &inst) const {
@@ -133,6 +152,13 @@ IDU::dispatchBorrowed(int64_t cycle, const IDUDispatchBudget &budget, IFU *ifu) 
           ++predicateCount;
       }
     }
+    const bool split = !budget.theoreticalLimitMode &&
+                       (dstCount + predicateCount >= 2 ||
+                        hasThreeSources(inst, valueStorage_));
+    // A split needs two slots. A single-wide IDU can issue it alone.
+    if (split && !dispatched.empty() &&
+        static_cast<int64_t>(dispatched.size()) + 2 > issueBudget)
+      break;
     if (credits < dstCount || predicateCredits < predicateCount) {
       if (traceEnabled_) {
         IDUDispatchRecord record;
@@ -209,6 +235,8 @@ IDU::dispatchBorrowed(int64_t cycle, const IDUDispatchBudget &budget, IFU *ifu) 
       --shqQueueFree;
       --shqFree;
     }
+    if (split)
+      break; // Close this dispatch group, keeping one backend instruction.
   }
 
   credits =
