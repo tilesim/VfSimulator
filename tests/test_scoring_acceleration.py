@@ -6,10 +6,19 @@ from core.execution.instruction import Uop
 from core.params.database import ParamDB
 from core.simulator import CoreVfCostModel
 from core.trace.recorder import TraceRecorder
-from tests.core_support import ROOT, component_engine, parse_memory_body
+from tests.core_support import ROOT, component_engine, expanded, parse_memory_body
 
 
 class AccelerationTests(unittest.TestCase):
+    def test_repeated_operand_releases_only_last_use(self):
+        vf = parse_memory_body("vlds(a, p, 0, NORM); vadd(b, a, a, mask); vsts(b, q, 0, NORM_B32, mask);")
+        instructions = expanded(vf)
+        load = next(i for i in instructions if i.op == "VLDS")
+        add = next(i for i in instructions if i.op == "VADD")
+        self.assertEqual(load.dst_value_instance_keep, [True])
+        self.assertEqual(add.src_value_keys[:2], load.dst_value_keys * 2)
+        self.assertEqual(add.src_value_instance_release[:2], [False, True])
+
     def test_pending_source_and_dynamic_queue_floor(self):
         db = ParamDB(base_dir=ROOT)
         regs = component_engine(db.base_uarch, db).registers

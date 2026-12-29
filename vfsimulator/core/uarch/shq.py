@@ -18,6 +18,8 @@ class SHQ:
         self.visible_shq_release_events: Dict[int, int] = {}
         self.idu_mailbox_shq_release_delta: int = 0
         self.SHQ = []
+        self._new = []
+        self._ready_at = {}
 
     def run_shq_release_events(self, cycle: int) -> None:
         if not self.enable_shq_credit_model:
@@ -60,9 +62,24 @@ class SHQ:
         return delta + released
 
     def update_ready(self, cycle: int, registers) -> None:
-        for uop in self.SHQ:
+        # Wakeups only change eligibility. Dispatch still walks SHQ in program order.
+        for uop in self._ready_at.pop(cycle, ()):
+            uop.state = 'ready'
+        if registers.woken_consumers:
+            self._new.extend(registers.woken_consumers)
+            registers.woken_consumers.clear()
+        for uop in self._new:
             uop.ready_cycle = registers.ready_cycle(uop)
-            uop.state = 'ready' if cycle >= uop.ready_cycle else 'blocked'
+            if uop.resolved_source_count < len(uop.preg_src):
+                # Wait on just the first pending source. Rename holds its reference
+                # until this consumer starts, so the physical ID cannot be recycled.
+                source = uop.preg_src[uop.resolved_source_count]
+                registers.source_waiters.setdefault(source, []).append(uop)
+            elif cycle >= uop.ready_cycle:
+                uop.state = 'ready'
+            else:
+                self._ready_at.setdefault(uop.ready_cycle, []).append(uop)
+        self._new.clear()
 
     def release_credit(self, uop, cycle: int) -> None:
         if uop.shq_tracked:
@@ -75,6 +92,8 @@ class SHQ:
 
     def enqueue(self, uop, cycle, delay):
         uop.shq_ready_cycle = cycle + max(0, delay)
+        uop.state = 'blocked'
+        self._new.append(uop)
         self.SHQ.append(uop)
 
     def reserve(self, uop):

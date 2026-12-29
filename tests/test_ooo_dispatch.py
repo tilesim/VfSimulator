@@ -23,6 +23,29 @@ class OoODispatchTest(unittest.TestCase):
 
 
 
+    def test_shq_waits_for_each_source_then_forwarding(self):
+        core = self._engine()
+        regs, shq = core.registers, core.shq
+        consumer = self._uop(2, 'VADD', db=core.db)
+        consumer.preg_src = ['p0', 'p1']
+        regs.preg_pending.update(consumer.preg_src)
+        shq.enqueue(consumer, 100, 0)
+        shq.update_ready(100, regs)
+        self.assertEqual(list(regs.source_waiters), ['p0'])
+        for i, cycle in enumerate((101, 105)):
+            producer = self._uop(i, 'VMUL', db=core.db)
+            producer.start_cycle = cycle
+            regs.on_uop_start(producer)
+            shq.update_ready(cycle, regs)
+            self.assertEqual(consumer.resolved_source_count, i + 1)
+            self.assertEqual(consumer.state, 'blocked')
+        self.assertFalse(regs.source_waiters)
+        for cycle in range(106, consumer.ready_cycle):
+            shq.update_ready(cycle, regs)
+            self.assertEqual(consumer.state, 'blocked')
+        shq.update_ready(consumer.ready_cycle, regs)
+        self.assertEqual(consumer.state, 'ready')
+
     def test_fu_round_robin_keeps_exu0_only_on_exq0(self):
         core = self._engine()
         core.shq.SHQ.append(self._uop(0, 'VPACK', form='b32', db=core.db))

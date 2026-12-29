@@ -258,8 +258,8 @@ class DynamicExpander:
         source_definition_ids: List[Any] | None=None
     ) -> None:
         active = self.dynamic_value_bindings if bindings is None else bindings
-        resolved_sources = list(inst.get('src', []))
-        raw_sources = resolved_sources if source_definition_ids is None else list(source_definition_ids)
+        resolved_sources = inst.get('src', ())
+        raw_sources = resolved_sources if source_definition_ids is None else source_definition_ids
         src_instances = [
             self._dynamic_instance_for_reference(raw, resolved, active) for raw,
             resolved in zip(raw_sources, resolved_sources)
@@ -472,7 +472,7 @@ class DynamicExpander:
         out = dict(n)
         loop_stack, iter_stack = self._snapshot()
         out['offset_update_id'] = self._offset_update_id(n)
-        raw_sources = list(out.get('src', []))
+        raw_sources = out.get('src', [])
         out['src'] = self._rewrite_dynamic_sources(raw_sources)
         iteration_path = self._iteration_path()
         self._attach_value_instances(out, iteration_path, source_definition_ids=raw_sources)
@@ -480,8 +480,8 @@ class DynamicExpander:
         self.inst_id += 1
         out['stream_seq'] = self.stream_seq
         self.stream_seq += 1
-        out['loop_stack'] = list(loop_stack)
-        out['iter_stack'] = list(iter_stack)
+        out['loop_stack'] = loop_stack
+        out['iter_stack'] = iter_stack
         out['iteration_path'] = iteration_path
         out['loop_depth'] = len(loop_stack)
         out['in_loop'] = bool(loop_stack)
@@ -583,19 +583,20 @@ class DynamicExpander:
         )
 
     def _annotate_structured_value_lifetimes(self, stream: List[Dict[str, Any]]) -> None:
-        remaining_uses: Dict[tuple[Any, tuple[tuple[str, int], ...]], int] = {}
-        for inst in stream:
-            for identity in inst.get('src_value_instances', []):
-                key = self._value_instance_key(identity)
-                remaining_uses[key] = remaining_uses.get(key, 0) + 1
-        for inst in stream:
-            inst['dst_value_instance_keep'] = [remaining_uses.get(self._value_instance_key(identity), 0) > 0 for identity in inst.get('dst_value_instances', [])]
-            release_sources = []
-            for identity in inst.get('src_value_instances', []):
-                key = self._value_instance_key(identity)
-                remaining_uses[key] = remaining_uses.get(key, 0) - 1
-                release_sources.append(remaining_uses[key] == 0)
-            inst['src_value_instance_release'] = release_sources
+        # Reverse operand order too: for ADD(x, x) only the second use releases x.
+        live = set()
+        for inst in reversed(stream):
+            dst = tuple(map(self._value_instance_key, inst.get('dst_value_instances', ())))
+            src = tuple(map(self._value_instance_key, inst.get('src_value_instances', ())))
+            inst['dst_value_keys'] = dst
+            inst['src_value_keys'] = src
+            inst['dst_value_instance_keep'] = [key in live for key in dst]
+            live.difference_update(dst)
+            release = [False] * len(src)
+            for i in range(len(src) - 1, -1, -1):
+                release[i] = src[i] not in live
+                live.add(src[i])
+            inst['src_value_instance_release'] = release
 
     def _next_inst_raw(self) -> Optional[Dict[str, Any]]:
         if self._pending:
