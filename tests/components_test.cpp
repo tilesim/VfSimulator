@@ -21,6 +21,46 @@ UopPtr compute(int64_t id, const std::string &op, const ParamDB &db,
   u->writebackBanks = {"vector"};
   return u;
 }
+void testSplitDispatch(const ParamDB &db) {
+  using K = ValueStorageKind;
+  const auto cfg = db.uarch();
+  PreparedProgram program;
+  LoopControl loops(cfg, program);
+  IDU idu(cfg, db, loops, ValueStorageLookup{});
+  IDUDispatchBudget budget{68, 58, 24, 58, 5};
+  DynamicInst masked;
+  masked.srcStorage = {K::Register, K::Register, K::PredicateRegister};
+  DynamicInst accumulate = masked;
+  accumulate.srcStorage.push_back(K::Register);
+  DynamicInst predicate;
+  predicate.srcStorage.assign(3, K::PredicateRegister);
+  DynamicInst dual;
+  dual.dst = {"a", "b"};
+  dual.dstStorage = {K::Register, K::Register};
+
+  for (int i = 0; i < 4; ++i)
+    idu.accept(masked);
+  idu.accept(accumulate);
+  idu.accept(masked);
+  require(idu.dispatch(100, budget).size() == 4, "Split cannot use slot five alone");
+  require(idu.dispatch(101, budget).size() == 1, "Split closes the group");
+  idu.accept(masked);
+  idu.accept(masked);
+  idu.accept(predicate);
+  idu.accept(dual);
+  idu.accept(masked);
+  require(idu.dispatch(102, budget).size() == 4, "Three masked ops fit before a predicate split");
+  require(idu.dispatch(103, budget).size() == 1, "Two destinations close the group");
+  require(idu.dispatch(104, budget).size() == 1 && idu.empty(), "No dropped instructions");
+
+  budget.issueBudget = 1;
+  idu.accept(accumulate);
+  require(idu.dispatch(105, budget).size() == 1, "Single-wide dispatch makes progress");
+  budget.theoreticalLimitMode = true;
+  idu.accept(predicate);
+  idu.accept(accumulate);
+  require(idu.dispatch(106, budget).size() == 2, "Theoretical mode bypasses split limits");
+}
 void testLoopSupply() {
   UarchConfig cfg;
   cfg.iduIssueWidth = 5;
@@ -405,6 +445,7 @@ void testRenameWritebackBanks(const ParamDB &db) {
 int main() {
   ParamDB db(VFSIM_SOURCE_ROOT);
   testLoopSupply();
+  testSplitDispatch(db);
   testIssueIntervals(db);
   testSubExecutionResources(db);
   testCompletionBandwidth(db);

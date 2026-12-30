@@ -52,6 +52,9 @@ COMPUTE→STORE 的 forwarding 使用当前 producer latency 减 `forwarding.com
 
 ## A5 资源与参数
 
+`IDU_window_width` 与 `IDU_issue_width` 分别指定 IDU 窗口容量与每周期派发位置数，默认值为 6 和 5。
+[拆分指令](execution_model.md)占两个位置并结束本拍派发。
+
 `isa.json.instructions.OP.memory_mode_latency` 可按 `catalog_mode` 覆盖访存 latency。
 `lsu_resource` 与正整数 `lsu_issue_interval` 定义共享 GSU 或块存储服务资源；
 `align_state_latency` 定义状态发布间隔，默认值为 1。
