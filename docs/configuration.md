@@ -54,7 +54,7 @@ Profile 对缓存，缓存值为相对周期数。
 | `load_ports` / `store_ports` | 2 / 1 | 每周期 LOAD / STORE 发射数 |
 | `ub_slots` | 2 | LOAD/STORE 共用的每周期发射槽 |
 | `ub_bandwidth_bytes_per_cycle` | 512 | 每周期共享 UB 传输预算，单位 B |
-| `IDU_window_width` / `IDU_issue_width` | 6 / 5 | IDU 窗口容量和每周期分发数 |
+| `IDU_window_width` / `IDU_issue_width` | 6 / 5 | IDU 窗口指令容量与每周期派发位置数。[拆分指令](execution_model.md)占两个位置并结束本拍派发。 |
 | `LDQ_width` | 2400000 | LSU 等待队列容量 |
 | `vreg_num` / `physical_predicate_registers` | 68 / 32 | vector / predicate 物理资源池容量 |
 | `shq_depth` / `exq_depth` | 58 / 26 | SHQ 深度和每端口 EXQ 深度 |

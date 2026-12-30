@@ -129,6 +129,18 @@ class IDU:
         if self.theoretical_limit_mode or len(self.window) < self.window_width:
             self.window.append(inst)
 
+    def _has_three_sources(self, inst: DynamicInstruction) -> bool:
+        # Count operand positions per register file, including repeated reads.
+        if len(inst.src) < 3:
+            return False
+        vectors = predicates = 0
+        for src in inst.src:
+            if self.value_storage.is_register(src):
+                vectors += 1
+            elif self.value_storage.is_predicate(src):
+                predicates += 1
+        return vectors >= 3 or predicates >= 3
+
     def dispatch(self, cycle: int, budget: DispatchBudget,
                  ifu: IFU | None = None) -> list[DynamicInstruction]:
         if not self.window:
@@ -188,6 +200,12 @@ class IDU:
                 if self.value_storage.is_register(d):
                     dst_count += 1
             predicate_count = sum((self.value_storage.is_predicate(d) for d in inst.dst))
+            split = not self.theoretical_limit_mode and (
+                dst_count + predicate_count >= 2 or self._has_three_sources(inst)
+            )
+            # A split needs two slots. A single-wide IDU can issue it alone.
+            if split and dispatched and len(dispatched) + 2 > issue_budget:
+                break
             if credits < dst_count or predicate_credits < predicate_count:
                 self.resource_block_log.append({
                     'cy': cycle,
@@ -241,6 +259,8 @@ class IDU:
             elif inst.op_class == 'COMPUTE':
                 shq_queue_free -= 1
                 shq_free -= 1
+            if split:
+                break  # Close this dispatch group, keeping one backend instruction.
         for inst, dependencies in zip(dispatched, address_dependencies):
             self.window.popleft()
             self.dispatch_log.append({
